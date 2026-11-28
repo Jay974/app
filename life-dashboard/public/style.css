@@ -266,3 +266,19 @@ table.table .field{width:100%;min-width:76px;padding:8px 6px;font-size:14px}
 .seg button{flex:1 1 auto;white-space:nowrap}
 .top .row{justify-content:flex-start}
 .hero .big{overflow-wrap:anywhere}
+
+/* Budget : saisie rapide */
+.amtwrap{display:flex;align-items:baseline;gap:8px;margin:2px 0 14px}
+.amtwrap input{font-size:44px;font-weight:800;width:100%;min-width:0;background:transparent;border:0;border-bottom:2px solid var(--card-b);outline:none;color:inherit;padding:4px 0;letter-spacing:-.03em}
+.amtwrap input:focus{border-color:var(--acc)}.amtwrap span{font-size:28px;color:var(--muted);font-weight:700}
+.catgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cat{border:1px solid var(--card-b);background:var(--field);border-radius:14px;padding:9px 2px;cursor:pointer;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s}
+.cat span{font-size:22px;line-height:1}.cat:active{transform:scale(.95)}
+.cat.on{background:rgba(var(--acc-rgb),.22);border-color:var(--acc)}
+#txform[data-mode=exp] .only-inc,#txform[data-mode=inc] .only-exp,#addcard .only-exp.hide{display:none}
+#addcard:has(#txform[data-mode=inc]) > .only-exp{display:none}
+.bigbtn{width:100%;justify-content:center;padding:15px;font-size:16px;margin-top:16px}
+.dayhead{display:flex;justify-content:space-between;margin:14px 0 6px;color:var(--muted);font-size:13px;text-transform:capitalize}
+.opr{cursor:pointer;margin-bottom:6px}.opr:hover{background:var(--card-h)}
+.toast{display:flex;align-items:center;gap:12px}.toastbtn{border:0;background:rgba(127,127,127,.25);color:inherit;border-radius:99px;padding:4px 12px;font-weight:700;cursor:pointer}
+@media (max-width:480px){.catgrid{grid-template-columns:repeat(4,1fr)}.amtwrap input{font-size:38px}}
