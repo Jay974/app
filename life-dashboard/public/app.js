@@ -411,9 +411,10 @@ function applyTheme() {
   const tc = light ? '#eef6f4' : '#0a1514';
   $('meta[name=theme-color]').content = tc;
 }
-function toast(msg) {
+function toast(msg, act) { // act = { label, fn } : bouton d'annulation
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
-  $('#toasts').appendChild(el); setTimeout(() => el.remove(), 2200);
+  if (act) { const b = document.createElement('button'); b.textContent = act.label; b.className = 'toastbtn'; b.onclick = () => { act.fn(); el.remove(); }; el.appendChild(b); }
+  $('#toasts').appendChild(el); setTimeout(() => el.remove(), act ? 6000 : 2200);
 }
 function go(tab, keep) { if (tab === 'reminders') refreshPush(); if (!keep) ui.date = today(); ui.anim = true; ui.tab = tab; history.replaceState(null, '', '#/' + tab); render(true); window.scrollTo(0, 0); }
 
@@ -828,25 +829,42 @@ function budgetStats(m) {
   return { tx, inc, rec, salary, extra, income, spent, byCat, bud, limit, creditM, debtM, dim, elapsed, proj: m === cur && elapsed ? spent / elapsed * dim : null, left: income - creditM - debtM - spent };
 }
 function vBudget() {
-  const m = ui.bmonth, s = budgetStats(m), c = cfg(), cur = today().slice(0, 7);
+  const m = ui.bmonth, s = budgetStats(m), c = cfg(), cur = today().slice(0, 7), t0 = today();
   const shift = n => { const d = parse(m + '-01'); d.setMonth(d.getMonth() + n); return ymd(d).slice(0, 7); };
   const days = monthDays(m), pct = s.income ? (s.spent + s.creditM + s.debtM) / s.income : 0;
   const perDay = days.map(d => ({ label: parse(d).getDate(), v: sumA(s.tx.filter(t => t.date === d && t.type !== 'inc')) }));
+  const allExp = txs().filter(t => t.type !== 'inc'), wk0 = weekStart(t0);
+  const todaySp = sumA(allExp.filter(t => t.date === t0)), weekSp = sumA(allExp.filter(t => t.date >= wk0 && t.date <= t0));
+  const selCat = ui.bcat || LS.get('ld_lastcat', 'Courses'), dayLabel = d => d === t0 ? 'Aujourd’hui' : d === addDays(t0, -1) ? 'Hier' : longDate(d);
+  const catInfo = n => { const sp = s.byCat[n] || 0, lim = Number(s.bud[n]) || 0; return lim ? `${n} : ${eur(sp)} dépensés sur ${eur(lim)}` : `${n} : ${eur(sp)} dépensés ce mois-ci`; };
+  const freq = {}; allExp.forEach(t => { const key = (t.note || t.cat || '').toLowerCase(); if (!key) return; const f = freq[key] = freq[key] || { n: 0 }; f.n++; f.note = t.note || ''; f.cat = t.cat || 'Autre'; f.amt = t.amount; });
+  const top = Object.values(freq).sort((a, b) => b.n - a.n).slice(0, 6);
+  const groups = {}; s.tx.forEach(t => (groups[t.date] = groups[t.date] || []).push(t));
+  const ops = Object.keys(groups).sort().reverse().map(d => `<div class="dayhead"><b>${dayLabel(d)}</b><span>${eur(sumA(groups[d].filter(t => t.type !== 'inc')))}</span></div>${groups[d].map(t => `<div class="item opr" data-act="edittx" data-id="${t.id}" role="button" tabindex="0"><span style="font-size:22px">${t.type === 'inc' ? '💰' : catIcon(t.cat)}</span><div class="grow"><div class="t">${esc(t.note || t.cat || 'Autre')}</div><div class="s">${esc(t.type === 'inc' ? 'Revenu' : t.cat || 'Autre')}</div></div><b style="white-space:nowrap;color:${t.type === 'inc' ? 'var(--ok)' : 'inherit'}">${t.type === 'inc' ? '+' : '−'}${eur(t.amount)}</b><button class="x" data-act="deltx" data-id="${t.id}" aria-label="Supprimer">${ic('x')}</button></div>`).join('')}`).join('');
+  const isCur = m === cur;
   return head('Budget', 'Revenus, dépenses et limites par catégorie', `<div class="datebar"><button data-act="bmonth" data-m="${shift(-1)}">${ic('l')}</button><span class="d">${monthName(m)}</span><button data-act="bmonth" data-m="${shift(1)}">${ic('r')}</button></div>`) + `<div class="grid">
   <div class="card c5 hero" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h3>Reste du mois</h3><div class="big">${eur(s.left)}</div><p>Revenus ${eur(s.income)}<br>Crédit ${eur(s.creditM)}${s.debtM ? ` · Dettes ${eur(s.debtM)}` : ''} · Dépenses ${eur(s.spent)}</p></div>${ring('bud', pct, Math.round(pct * 100) + '%', { size: 112 })}</div>
-  <div class="card c7"><h3>${ic('plus')}Ajouter</h3><form data-form="tx"><div class="f2" style="gap:10px"><div><label class="l">Montant (€)</label><input class="field" name="amount" type="number" step="0.01" inputmode="decimal" required></div><div><label class="l">Type</label><select class="field" name="type"><option value="exp">Dépense</option><option value="inc">Revenu</option></select></div>
-  <div><label class="l">Catégorie</label><select class="field" name="cat">${CATS.map(([n, e]) => `<option>${n}</option>`).join('')}</select></div><div><label class="l">Date</label><input class="field" name="date" type="date" value="${m === cur ? today() : m + '-01'}"></div></div>
-  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="field" name="note" placeholder="Note (ex. Carrefour)" maxlength="60"><button class="btn pri">${ic('plus')}Ajouter</button></div></form></div>
+  <div class="card c7" id="addcard"><div class="seg" style="margin-bottom:12px"><button type="button" class="on" data-act="bmode" data-v="exp">💸 Dépense</button><button type="button" data-act="bmode" data-v="inc">💰 Revenu</button></div>
+  <form data-form="tx" id="txform" data-mode="exp"><input type="hidden" name="type" value="exp"><input type="hidden" name="cat" value="${selCat}"><input type="hidden" name="date" value="${isCur ? t0 : m + '-01'}">
+  <label class="l">Montant</label><div class="amtwrap"><input name="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" required autocomplete="off" aria-label="Montant en euros"><span>€</span></div>
+  <div class="only-exp"><label class="l">Catégorie</label><div class="catgrid">${CATS.map(([n, e]) => `<button type="button" class="cat ${n === selCat ? 'on' : ''}" data-act="bcat" data-v="${n}" data-info="${esc(catInfo(n))}"><span>${e}</span>${n}</button>`).join('')}</div><div class="sub" id="catinfo" style="margin:6px 0 0">${esc(catInfo(selCat))}</div></div>
+  <div class="only-inc"><label class="l">Fréquence</label><select class="field" name="freq"><option value="once">Ponctuel (ce mois uniquement)</option><option value="monthly">Chaque mois (récurrent)</option></select></div>
+  <label class="l" style="margin-top:12px" id="notelbl">Note (facultatif)</label><input class="field" name="note" id="notein" placeholder="ex. Carrefour, essence…" maxlength="60" autocomplete="off">
+  ${isCur ? `<label class="l" style="margin-top:12px">Quand ?</label><div class="chips" id="daychips"><button type="button" class="on" data-act="bday" data-d="0">Aujourd’hui</button><button type="button" data-act="bday" data-d="-1">Hier</button><button type="button" data-act="bday" data-d="other">📅 Autre date</button></div><input class="field" type="date" id="bdate" value="${t0}" style="display:none;margin-top:8px">` : `<label class="l" style="margin-top:12px">Date</label><input class="field" type="date" id="bdate" value="${m}-01">`}
+  <button class="btn pri bigbtn" id="txsubmit">${ic('plus')}Ajouter la dépense</button></form>
+  ${top.length ? `<div class="only-exp" style="margin-top:14px"><label class="l">Dépenses fréquentes (touche pour préremplir)</label><div class="chips">${top.map(f => `<button type="button" data-act="bquick" data-note="${esc(f.note)}" data-cat="${esc(f.cat)}" data-amt="${f.amt}">${catIcon(f.cat)} ${esc(f.note || f.cat)} · ${fmt(f.amt, 0)} €</button>`).join('')}</div></div>` : ''}
+  <p class="sub" style="margin:14px 0 0">Aujourd’hui <b>${eur(todaySp)}</b> · Cette semaine <b>${eur(weekSp)}</b> · Ce mois <b>${eur(s.spent)}</b></p></div>
+  <div class="card c12"><h3>🧾 Opérations de ${monthName(m)} (${s.tx.length})</h3>${s.tx.length ? ops : '<div class="empty">Aucune opération ce mois-ci.<br>Saisis un montant ci-dessus, choisis une catégorie et valide : c’est tout.</div>'}<p class="sub" style="margin:10px 0 0">Touche une ligne pour la modifier ou la supprimer.</p></div>
   <div class="card c12"><h3>💰 Revenus de ${monthName(m)} · ${eur(s.income)}</h3>
     <div class="grid" style="gap:14px"><div class="c6"><div style="margin-bottom:14px">${salaryInput(m)}</div><div class="list"><div class="item"><div class="grow">💼 Salaire net</div><b>${eur(s.salary)}</b></div>
     ${s.rec.map(r => `<div class="item"><div class="grow"><div class="t">🔁 ${esc(r.name || 'Revenu mensuel')}</div><div class="s">chaque mois depuis ${monthName(r.from)}</div></div><b style="color:var(--ok)">+${eur(r.amount)}</b><button class="x" data-act="delrinc" data-id="${r.id}" aria-label="Arrêter">${ic('x')}</button></div>`).join('')}
     ${s.inc.map(t => `<div class="item"><div class="grow"><div class="t">💰 ${esc(t.note || 'Revenu')}</div><div class="s">${longDate(t.date)}</div></div><b style="color:var(--ok)">+${eur(t.amount)}</b><button class="x" data-act="deltx" data-id="${t.id}" aria-label="Supprimer">${ic('x')}</button></div>`).join('')}
     <div class="item" style="background:rgba(var(--acc-rgb),.14)"><div class="grow"><b>Total des revenus</b></div><b>${eur(s.income)}</b></div></div></div>
-    <form class="c6" data-form="inc"><label class="l">Ajouter un revenu supplémentaire</label><div class="f2" style="gap:10px"><div style="grid-column:span 2"><input class="field" name="name" placeholder="Nom (ex. Prime, Freelance, Aide…)" maxlength="60"></div><div><input class="field" name="amount" type="number" step="0.01" inputmode="decimal" placeholder="Montant (€)" required></div><div><input class="field" name="date" type="date" value="${m === cur ? today() : m + '-01'}"></div><div style="grid-column:span 2"><select class="field" name="freq"><option value="once">Ponctuel (ce mois uniquement)</option><option value="monthly">Chaque mois (récurrent)</option></select></div></div><button class="btn pri" style="margin-top:10px;width:100%;justify-content:center">${ic('plus')}Ajouter au revenu mensuel</button></form></div></div>
+    <div class="c6"><label class="l">Ajouter un revenu supplémentaire</label><p class="sub" style="margin:0 0 10px">Prime, freelance, aide… ponctuel ou récurrent (chaque mois).</p><button class="btn pri" data-act="addincome" style="width:100%;justify-content:center">${ic('plus')}Ajouter un revenu</button></div></div></div>
   <div class="card c7"><h3>Budget par catégorie</h3><div class="list" style="gap:12px">${CATS.map(([n, e]) => { const sp = s.byCat[n] || 0, lim = Number(s.bud[n]) || 0, over = lim && sp > lim; return `<div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;font-size:13px"><span>${e} ${n}${over ? ' <span class="chip down">dépassé</span>' : ''}</span><span style="white-space:nowrap"><b>${eur(sp)}</b> / <input class="field" style="width:88px;padding:4px 8px;display:inline-block" data-bud="${n}" data-num type="number" inputmode="decimal" placeholder="limite" value="${lim || ''}"></span></div><div class="bar" style="height:8px;margin-top:6px"><i style="width:${lim ? Math.min(sp / lim * 100, 100) : sp ? 100 : 0}%;${over ? 'background:var(--bad)' : lim ? '' : 'background:var(--faint)'}"></i></div></div>`; }).join('')}</div>
   <div class="row" style="margin-top:14px;justify-content:space-between"><span class="sub">Total des limites : <b>${eur(s.limit)}</b></span><button class="btn pri sm" data-act="coach" data-m="budget">✨ Conseils budget IA</button></div></div>
   <div class="card c5"><h3>Dépenses par jour</h3>${bars('bd', perDay, { unit: ' €' })}${s.proj != null ? `<p class="sub" style="margin-top:10px">À ce rythme : <b>${eur(s.proj)}</b> de dépenses fin de mois ${s.income && s.proj + s.creditM > s.income ? '<span class="chip down">au-dessus de tes revenus</span>' : '<span class="chip up">OK</span>'}</p>` : ''}</div>
-  <div class="card c12"><h3>Opérations du mois (${s.tx.length})</h3>${s.tx.length ? `<div class="list">${s.tx.map(t => `<div class="item"><span style="font-size:20px">${t.type === 'inc' ? '💰' : catIcon(t.cat)}</span><div class="grow"><div class="t">${esc(t.note || t.cat || 'Autre')}</div><div class="s">${esc(t.type === 'inc' ? 'Revenu' : t.cat || 'Autre')} · ${longDate(t.date)}</div></div><b style="color:${t.type === 'inc' ? 'var(--ok)' : 'inherit'}">${t.type === 'inc' ? '+' : '−'}${eur(t.amount)}</b><button class="x" data-act="deltx" data-id="${t.id}" aria-label="Supprimer">${ic('x')}</button></div>`).join('')}</div>` : '<div class="empty">Aucune opération ce mois-ci</div>'}${salaryFor(m, c) ? '' : '<p class="sub">Astuce : renseigne ton salaire net dans Réglages pour calculer ce qu’il te reste.</p>'}</div></div>`;
+  </div>`;
 }
 /* ---------- Rappels / notifications push ---------- */
 const WD = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
@@ -947,6 +965,7 @@ function render(local = false) {
       <a class="nav" style="display:flex"><button class="btn ghost" data-act="palette" style="width:100%;justify-content:space-between">${ic('search')}Rechercher<span class="kbd">⌘K</span></button></a><div class="sync" data-sync>${syncHtml()}</div></aside>
       <main>${VIEWS[ui.tab]()}</main></div><nav class="bottom">${nav}</nav>`;
     $('#app').classList.toggle('still', !ui.anim); ui.anim = false;
+    if (ui.focusAmount) { ui.focusAmount = false; $('#txform [name=amount]')?.focus(); }
     { const bn = $('.bottom'), on = bn && $('a.on', bn); if (on) bn.scrollLeft = on.offsetLeft - (bn.clientWidth - on.offsetWidth) / 2; }
     window.scrollTo(0, y); hydrate();
   });
@@ -988,7 +1007,13 @@ const ACTS = {
   clearsched: () => { if (confirm('Effacer l’emploi du temps type ?')) put('cfg', { sched: null }); },
   bmonth: el => { ui.bmonth = el.dataset.m; render(true); },
   delrinc: el => { put('rinc:' + el.dataset.id, { del: true }); toast('Revenu récurrent arrêté'); },
-  deltx: el => { put('tx:' + el.dataset.id, { del: true }); toast('Opération supprimée'); },
+  deltx: el => { const id = el.dataset.id; put('tx:' + id, { del: true }); toast('Opération supprimée', { label: 'Annuler', fn: () => put('tx:' + id, { del: false }) }); },
+  edittx: el => txModal(el.dataset.id),
+  addincome: () => { ACTS.bmode({ dataset: { v: 'inc' } }); $('#addcard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#txform [name=amount]')?.focus(), 350); },
+  bmode: el => { const f = $('#txform'); if (!f) return; const v = el.dataset.v; f.dataset.mode = v; f.elements.type.value = v; $$('#addcard .seg button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#notelbl').textContent = v === 'inc' ? 'Nom du revenu (ex. Prime, Freelance)' : 'Note (facultatif)'; $('#notein').placeholder = v === 'inc' ? 'ex. Prime, Freelance, Aide…' : 'ex. Carrefour, essence…'; $('#txsubmit').innerHTML = ic('plus') + (v === 'inc' ? 'Ajouter le revenu' : 'Ajouter la dépense'); },
+  bcat: el => { const f = $('#txform'); f.elements.cat.value = el.dataset.v; $$('.catgrid .cat').forEach(b => b.classList.toggle('on', b === el)); $('#catinfo').textContent = el.dataset.info; },
+  bday: el => { const f = $('#txform'), d = el.dataset.d, di = $('#bdate'); $$('#daychips button').forEach(b => b.classList.toggle('on', b === el)); if (d === 'other') { di.style.display = 'block'; di.focus(); } else { di.style.display = 'none'; f.elements.date.value = addDays(today(), Number(d)); di.value = f.elements.date.value; } },
+  bquick: el => { const f = $('#txform'); f.elements.amount.value = el.dataset.amt; f.elements.note.value = el.dataset.note; const b = $$('.catgrid .cat').find(x => x.dataset.v === el.dataset.cat); if (b) ACTS.bcat(b); f.elements.amount.focus(); f.elements.amount.select(); },
   remtoggle: el => { const k = el.dataset.k, R = REMS.find(x => x.k === k), cur = val('rem')[k], curOn = k === 'report' || k === 'debts' ? !(cur && cur.on === false) : !!(cur && cur.on); put('rem', { [k]: { ...R.def, ...(cur || {}), on: !curOn } }); },
   remday: el => { const k = el.dataset.k, i = Number(el.dataset.i), R = REMS.find(x => x.k === k), r = { ...R.def, ...(val('rem')[k] || {}) }, d = new Set(r.days || []); d.has(i) ? d.delete(i) : d.add(i); put('rem', { [k]: { ...r, days: [...d].sort() } }); },
   remfast: el => { const k = el.dataset.k, R = REMS.find(x => x.k === k); put('rem', { [k]: { ...R.def, ...(val('rem')[k] || {}), fasting: el.dataset.v === '1' } }); },
@@ -1051,6 +1076,7 @@ document.addEventListener('change', e => {
   if (el.dataset.day) setDay({ [el.dataset.day]: conv() });
   else if (el.dataset.sched !== undefined) { const sc = { ...(cfg().sched || {}) }, i = el.dataset.sched; sc[i] = { ...(sc[i] || {}), [el.dataset.k]: el.dataset.k === 'b' ? numv(el) : (el.value || null) }; put('cfg', { sched: sc }); }
   else if (el.dataset.rem !== undefined) { const k = el.dataset.rem, R = REMS.find(x => x.k === k), cur = { ...R.def, ...(val('rem')[k] || {}) }, t = el.type; cur[el.dataset.rk] = t === 'number' ? numv(el) : t === 'select-one' ? Number(el.value) : el.value; put('rem', { [k]: cur }); }
+  else if (el.id === 'bdate') { const f = $('#txform'); if (f) f.elements.date.value = el.value; }
   else if (el.dataset.sal !== undefined) put('sal:' + el.dataset.sal, { amount: numv(el) });
   else if (el.dataset.bud !== undefined) put('cfg', { budgets: { ...(cfg().budgets || {}), [el.dataset.bud]: numv(el) } });
   else if (el.dataset.cfg) put('cfg', { [el.dataset.cfg]: conv() });
@@ -1085,8 +1111,19 @@ document.addEventListener('submit', async e => {
     else put('tx:' + uid(), { date: d, amount: Number(fd.amount), cat: 'Autre', type: 'inc', note: fd.name?.trim() || 'Revenu' });
     toast(fd.freq === 'monthly' ? 'Revenu mensuel ajouté ✓' : 'Revenu ajouté ✓');
   } else if (f.dataset.form === 'tx') {
-    if (!(Number(fd.amount) > 0)) return;
-    put('tx:' + uid(), { date: fd.date || today(), amount: Number(fd.amount), cat: fd.cat, type: fd.type, note: fd.note?.trim() || null }); toast(fd.type === 'inc' ? 'Revenu ajouté ✓' : 'Dépense ajoutée ✓');
+    if (!(Number(fd.amount) > 0)) return toast('Saisis un montant');
+    const date = fd.date || today(), note = fd.note?.trim() || null, amount = Math.round(Number(fd.amount) * 100) / 100;
+    if (fd.type === 'inc') {
+      if (fd.freq === 'monthly') { put('rinc:' + uid(), { name: note, amount, from: date.slice(0, 7) }); toast('Revenu mensuel ajouté ✓'); }
+      else { const id = 'tx:' + uid(); put(id, { date, amount, cat: 'Autre', type: 'inc', note: note || 'Revenu' }); toast('Revenu ajouté ✓', { label: 'Annuler', fn: () => put(id, { del: true }) }); }
+    } else {
+      const id = 'tx:' + uid(); LS.set('ld_lastcat', fd.cat); ui.bcat = fd.cat;
+      put(id, { date, amount, cat: fd.cat, type: 'exp', note }); toast(`${eur(amount)} · ${fd.cat} ajouté ✓`, { label: 'Annuler', fn: () => put(id, { del: true }) });
+    }
+    if (matchMedia('(pointer:fine)').matches) ui.focusAmount = true;
+  } else if (f.dataset.form === 'txedit') {
+    const t = txs().find(x => x.id === fd.id); if (!t || !(Number(fd.amount) > 0)) return;
+    put('tx:' + fd.id, { amount: Math.round(Number(fd.amount) * 100) / 100, date: fd.date || t.date, cat: t.type === 'inc' ? t.cat : fd.cat, note: fd.note?.trim() || null }); closeModal(); toast('Modifié ✓');
   } else if (f.dataset.form === 'pay') {
     if (!fd.amount || Number(fd.amount) <= 0) return;
     const start = fd.date || today(), n = fd.repeat === 'monthly' ? Math.min(Math.max(parseInt(fd.count) || 12, 2), 120) : 1, name = (fd.name || '').trim() || null;
@@ -1142,6 +1179,16 @@ function openModal(html, cls = '') {
   document.body.appendChild(o); return o;
 }
 const closeModal = () => $('#ov')?.remove();
+function txModal(id) {
+  const t = txs().find(x => x.id === id); if (!t) return;
+  const o = openModal(`<form data-form="txedit"><input type="hidden" name="id" value="${id}"><h2 style="margin-bottom:12px">${t.type === 'inc' ? 'Modifier le revenu' : 'Modifier la dépense'}</h2>
+  <label class="l">Montant (€)</label><input class="field" name="amount" type="number" step="0.01" inputmode="decimal" value="${t.amount}" required>
+  ${t.type === 'inc' ? '' : `<label class="l" style="margin-top:10px">Catégorie</label><select class="field" name="cat">${CATS.map(([n]) => `<option ${n === t.cat ? 'selected' : ''}>${n}</option>`).join('')}</select>`}
+  <label class="l" style="margin-top:10px">Date</label><input class="field" type="date" name="date" value="${t.date}">
+  <label class="l" style="margin-top:10px">Note</label><input class="field" name="note" value="${esc(t.note || '')}" maxlength="60">
+  <div class="row" style="margin-top:16px;justify-content:space-between"><button type="button" class="btn danger" id="txdel">Supprimer</button><div class="row"><button type="button" class="btn" onclick="document.getElementById('ov').remove()">Annuler</button><button class="btn pri">Enregistrer</button></div></div></form>`);
+  $('#txdel', o).onclick = () => { closeModal(); ACTS.deltx({ dataset: { id } }); };
+}
 function payModal() {
   const o = openModal(`<form data-form="pay"><h2 style="margin-bottom:14px">Nouveau remboursement</h2>
   <label class="l">Nom</label><input class="field" name="name" placeholder="ex. Mensualité, Remboursement anticipé…" maxlength="60">
