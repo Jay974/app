@@ -220,20 +220,52 @@ function weights() { // [{date, w}] triés
 }
 function score(d) {
   const x = day(d), c = cfg();
-  const items = [x.weight != null, !!x.sport, !!x.work, (waterOf(d) || 0) >= waterGoal(c), (x.meals || []).length > 0, x.sleep != null, x.mood != null];
+  const items = [x.weight != null, !!(x.sport || hasSport(d)), !!x.work, (waterOf(d) || 0) >= waterGoal(c), (x.meals || []).length > 0, x.sleep != null, x.mood != null];
   return items.filter(Boolean).length / items.length;
 }
-const MET = { Muscu: 5, Cardio: 7, Course: 9.8, Marche: 3.8, Vélo: 7.5, Natation: 7, Yoga: 2.5, Autre: 5 }; // équivalents métaboliques (MET)
-function burnedAuto(d) { // kcal = MET × poids (kg) × heures
-  const x = day(d); if (x.sport !== 'done' || !x.sportMin) return 0;
-  const w = [...weights()].filter(k => k.date <= d).pop()?.w ?? cfg().startWeight ?? 70;
-  return Math.round((MET[x.sportType || 'Autre'] || 5) * w * x.sportMin / 60);
+const SPORT_KINDS = { cardio: ['Cardio', '🏃'], muscu: ['Musculation', '💪'], collectif: ['Sport co.', '⚽'], souple: ['Souplesse', '🧘'], autre: ['Autre', '✨'] };
+// [activité, MET (compendium des activités physiques), icône] — MET = dépense en multiples du métabolisme de repos
+const SPORT_ACTS = {
+  cardio: [['Course à pied', 9.8, '🏃'], ['Marche rapide', 4.5, '🚶'], ['Marche', 3.5, '🚶'], ['Corde à sauter', 11.8, '🪢'], ['Vélo (route)', 8, '🚴'], ['Vélo d’appartement', 6.8, '🚴'], ['Natation', 7, '🏊'], ['Rameur', 7, '🚣'], ['Elliptique', 5, '🏃'], ['Stepper / escaliers', 8.8, '🪜'], ['HIIT', 8, '🔥'], ['Boxe / sac de frappe', 7.8, '🥊'], ['Aérobic / danse', 6.5, '💃'], ['Randonnée', 6, '🥾']],
+  muscu: [['Musculation (haltères, machines)', 5, '🏋️'], ['Poids du corps (pompes, tractions)', 4, '💪'], ['Circuit training / CrossFit', 8, '🏋️'], ['Force lourde / haltérophilie', 5.5, '🏋️']],
+  collectif: [['Football', 7, '⚽'], ['Basket', 6.5, '🏀'], ['Tennis', 7.3, '🎾'], ['Badminton', 5.5, '🏸'], ['Volley', 4, '🏐'], ['Rugby', 8.3, '🏉'], ['Arts martiaux', 8, '🥋']],
+  souple: [['Yoga', 2.5, '🧘'], ['Pilates', 3, '🧘'], ['Étirements', 2.3, '🤸']],
+  autre: [['Autre activité', 5, '✨']]
+};
+const INTENS = [[0.8, 'Léger'], [1, 'Modéré'], [1.25, 'Intense']];
+const LEGACY_KIND = { Muscu: ['muscu', 'Musculation (haltères, machines)'], Cardio: ['cardio', 'Cardio'], Course: ['cardio', 'Course à pied'], Marche: ['cardio', 'Marche'], 'Vélo': ['cardio', 'Vélo (route)'], Natation: ['cardio', 'Natation'], Yoga: ['souple', 'Yoga'], Autre: ['autre', 'Autre activité'] };
+const metOf = (kind, act) => (SPORT_ACTS[kind] || []).find(a => a[0] === act)?.[1] ?? (act === 'Cardio' ? 7 : { muscu: 5, cardio: 7, collectif: 6.5, souple: 2.5, autre: 5 }[kind] || 5);
+function sessionsOf(d) { // séances du jour (anciennes données : une seule séance reconstituée)
+  const x = day(d); if (Array.isArray(x.sessions)) return x.sessions;
+  if (x.sport !== 'done') return [];
+  const lg = LEGACY_KIND[x.sportType || 'Autre'] || LEGACY_KIND.Autre; return [{ id: 'legacy', kind: lg[0], act: lg[1], min: x.sportMin || 0, int: 1, kcal: x.sportKcal ?? null }];
 }
-const burned = d => day(d).sport === 'done' ? (day(d).sportKcal ?? burnedAuto(d)) : 0;
-const burnLine = d => `<div style="margin-top:12px"><label class="l">Calories brûlées (auto, modifiable)</label><input class="field" data-day="sportKcal" data-num type="number" inputmode="numeric" placeholder="${burnedAuto(d) || 'auto'}" value="${day(d).sportKcal ?? ''}"></div><div class="sub" style="margin-top:8px" title="Estimation : MET du sport × poids × durée">🔥 ≈ <b>${fmt(burned(d), 0)} kcal</b> brûlées</div>`;
+const weightOn = d => [...weights()].filter(k => k.date <= d).pop()?.w ?? cfg().startWeight ?? 70;
+const sessKcal = (s, d) => s.kcal != null ? Math.round(Number(s.kcal)) : Math.round(metOf(s.kind, s.act) * (Number(s.int) || 1) * weightOn(d) * (Number(s.min) || 0) / 60); // kcal = MET × intensité × poids × heures
+const burned = d => sessionsOf(d).reduce((a, s) => a + sessKcal(s, d), 0); // total de TOUTES les séances du jour
+const sportMin = d => sessionsOf(d).reduce((a, s) => a + (Number(s.min) || 0), 0);
+const hasSport = d => sessionsOf(d).length > 0;
+const sessLabel = s => `${s.act} · ${s.min} min${s.int && s.int !== 1 ? ' · ' + (INTENS.find(i => i[0] === s.int) || [0, ''])[1].toLowerCase() : ''}`;
+function sportEntry(d) { // formulaire d'ajout de séances + liste du jour
+  const x = day(d), ss = sessionsOf(d), sd = ui.sd = ui.sd || { kind: LS.get('ld_skind', 'cardio'), act: null, min: 30, int: 1 };
+  if (!SPORT_ACTS[sd.kind]) sd.kind = 'cardio'; if (!sd.act || !SPORT_ACTS[sd.kind].some(a => a[0] === sd.act)) sd.act = SPORT_ACTS[sd.kind][0][0];
+  const pv = Math.round(metOf(sd.kind, sd.act) * sd.int * weightOn(d) * sd.min / 60);
+  return `<h3>${ic('sport')}Sport · ${ss.length ? `${ss.length} séance${ss.length > 1 ? 's' : ''} · ${sportMin(d)} min · 🔥 ${fmt(burned(d), 0)} kcal` : x.sport === 'rest' ? 'jour de repos' : 'aucune séance'}</h3>
+  ${ss.length ? `<div class="list" style="margin-bottom:12px">${ss.map(s => `<div class="item"><span style="font-size:20px">${((SPORT_ACTS[s.kind] || []).find(a => a[0] === s.act) || [0, 0, SPORT_KINDS[s.kind]?.[1] || '🏃'])[2]}</span><div class="grow"><div class="t">${esc(sessLabel(s))}</div><div class="s">${(SPORT_KINDS[s.kind] || ['Autre'])[0]}${s.kcal != null ? ' · calories saisies' : ''}</div></div><b style="white-space:nowrap">🔥 ${sessKcal(s, d)} kcal</b><button class="x" data-act="sessdel" data-id="${s.id}" aria-label="Supprimer">${ic('x')}</button></div>`).join('')}</div>` : ''}
+  <div class="mealbox"><label class="l">Ajouter une séance</label><div class="chips" id="skinds">${Object.entries(SPORT_KINDS).map(([k, [l, e]]) => `<button type="button" class="${k === sd.kind ? 'on' : ''}" data-act="skind" data-v="${k}">${e} ${l}</button>`).join('')}</div>
+  <div class="chips" id="sacts" style="margin:12px 0">${sportActChips(sd)}</div>
+  <div class="f2" style="gap:10px"><div><label class="l">Durée (minutes)</label><input class="field" id="smin" type="number" min="1" step="1" inputmode="numeric" value="${sd.min}"><div class="chips" id="smins" style="margin-top:8px">${[10, 20, 30, 45, 60, 90].map(m => `<button type="button" class="${m === sd.min ? 'on' : ''}" data-act="smin" data-v="${m}">${m}</button>`).join('')}</div></div>
+  <div><label class="l">Intensité</label><div class="seg" id="sints">${INTENS.map(([v, l]) => `<button type="button" class="${v === sd.int ? 'on' : ''}" data-act="sint" data-v="${v}">${l}</button>`).join('')}</div></div></div>
+  <div class="item" style="background:rgba(var(--acc-rgb),.14);margin-top:12px"><div class="grow">🔥 ≈ <b id="spv">${pv}</b> kcal <span class="sub" id="spmet">· MET ${fmt(metOf(sd.kind, sd.act) * sd.int, 1)}</span></div><button type="button" class="btn sm" data-act="skcaltoggle">Corriger</button></div>
+  <input class="field" id="skcal" type="number" min="0" inputmode="numeric" placeholder="Calories réelles (montre, appli…)" style="display:none;margin-top:8px">
+  <button class="btn pri" data-act="sessadd" style="width:100%;justify-content:center;margin-top:12px">${ic('plus')}Ajouter la séance</button></div>
+  <button class="btn sm" data-act="sessrest" style="margin-top:10px">${x.sport === 'rest' ? '✓ Jour de repos (annuler)' : '😴 Jour de repos'}</button>`;
+}
+const sportActChips = sd => SPORT_ACTS[sd.kind].map(a => `<button type="button" class="${a[0] === sd.act ? 'on' : ''}" data-act="sact" data-v="${esc(a[0])}">${a[2]} ${a[0]}</button>`).join('');
+function sportPreview() { const sd = ui.sd, m = Number($('#smin')?.value) || 0; sd.min = m; const pv = Math.round(metOf(sd.kind, sd.act) * sd.int * weightOn(ui.date) * m / 60); const a = $('#spv'), b = $('#spmet'); if (a) a.textContent = pv; if (b) b.textContent = `· MET ${fmt(metOf(sd.kind, sd.act) * sd.int, 1)}`; $$('#smins button').forEach(x => x.classList.toggle('on', Number(x.dataset.v) === m)); }
 function weekStats(d0) {
   const ws = weekStart(d0); let n = 0, min = 0, kcal = 0;
-  for (let i = 0; i < 7; i++) { const x = day(addDays(ws, i)); if (x.sport === 'done') { n++; min += x.sportMin || 0; kcal += burned(addDays(ws, i)); } }
+  for (let i = 0; i < 7; i++) { const dd = addDays(ws, i); n += sessionsOf(dd).length; min += sportMin(dd); kcal += burned(dd); }
   return { n, min, kcal };
 }
 function monthDays(m) { // m = 'YYYY-MM'
@@ -291,7 +323,7 @@ function creditScenarios() {
 function coachData(mode) {
   const c = cfg(), t = today(), cr = creditStats();
   if (mode === 'week') {
-    const days = Array.from({ length: 14 }, (_, i) => addDays(t, i - 13)).map(d => { const x = day(d); return { date: d, poids: x.weight, sport: x.sport, sportType: x.sportType, minutes: x.sportMin, travail: x.work, kcal: kcalOf(d) || undefined, eauLitres: waterOf(d), sommeil: x.sleep, humeur: x.mood, kcalBrulees: burned(d) || undefined }; });
+    const days = Array.from({ length: 14 }, (_, i) => addDays(t, i - 13)).map(d => { const x = day(d); return { date: d, poids: x.weight, seances: sessionsOf(d).map(s => ({ activite: s.act, type: s.kind, minutes: s.min, kcal: sessKcal(s, d) })), reposComplet: x.sport === 'rest' || undefined, travail: x.work, kcal: kcalOf(d) || undefined, eauLitres: waterOf(d), sommeil: x.sleep, humeur: x.mood, kcalBrulees: burned(d) || undefined }; });
     const f = weightForecast();
     return { jours: days, objectifs: { poidsCible: c.goalWeight, kcal: kcalBase(c), objectif: profileData(), eauLitres: waterGoal(c), seancesParSemaine: c.sportTarget, tailleCm: c.height }, tendancePoidsKgParSemaine: f.ok ? Number(f.perWeek.toFixed(2)) : null };
   }
@@ -464,8 +496,7 @@ function vToday() {
     <div class="sub" style="margin-top:8px">${x.weight != null && lastW ? `${x.weight > lastW.w ? '▲' : x.weight < lastW.w ? '▼' : '='} ${fmt(Math.abs(x.weight - lastW.w))} kg vs ${shortDate(lastW.date)}` : lastW ? `Dernier : ${fmt(lastW.w)} kg (${shortDate(lastW.date)})` : 'Entre ton poids du jour'}</div></div>
   <div class="card c4"><h3>${ic('work')}Travail</h3><div class="seg" data-seg="work">${[['work', 'Travaillé'], ['off', 'Repos'], ['leave', 'Congé']].map(([k, l]) => `<button class="${x.work === k ? 'on' : ''}" data-act="set" data-k="work" data-v="${k}">${l}</button>`).join('')}</div>
     ${x.work === 'work' ? (() => { const t = tpl(c, d) || {}; return `<div class="f2" style="margin-top:12px;grid-template-columns:1fr 1fr 1fr"><div><label class="l">Début</label><input class="field" type="time" data-day="workS" value="${x.workS ?? t.s ?? ''}"></div><div><label class="l">Fin</label><input class="field" type="time" data-day="workE" value="${x.workE ?? t.e ?? ''}"></div><div><label class="l">Pause (min)</label><input class="field" data-day="workB" data-num type="number" inputmode="numeric" placeholder="0" value="${x.workB ?? t.b ?? ''}"></div></div><div class="sub" style="margin-top:8px">= <b>${fmt(workedHours(d, c), 2)} h</b> travaillées${tpl(c, d) && x.workS == null ? ' (horaires types)' : ''}</div>`; })() : ''}</div>
-  <div class="card c6"><h3>${ic('sport')}Sport</h3><div class="seg">${[['done', '✅ Séance faite'], ['rest', '😴 Repos']].map(([k, l]) => `<button class="${x.sport === k ? 'on' : ''}" data-act="set" data-k="sport" data-v="${k}">${l}</button>`).join('')}</div>
-    ${x.sport === 'done' ? `<div class="chips" style="margin-top:12px">${SPORTS.map(s => `<button class="${x.sportType === s ? 'on' : ''}" data-act="set" data-k="sportType" data-v="${s}">${s}</button>`).join('')}</div><div style="margin-top:12px"><label class="l">Durée (minutes)</label><input class="field" data-day="sportMin" data-num type="number" inputmode="numeric" placeholder="45" value="${x.sportMin ?? ''}"></div>${burnLine(d)}` : ''}</div>
+  <div class="card c6">${sportEntry(d)}</div>
   <div class="card c3"><h3>💧 Eau</h3>${(() => { const w = r2(waterOf(d) || 0), g = r2(waterGoal(c)); return `<div class="val">${fmt(w, 2)}<small>/ ${fmt(g, 2)} L</small></div><div class="bar" style="margin:12px 0"><i style="width:${Math.min(w / g * 100, 100)}%;background:#38bdf8"></i></div><div class="chips">${[0.2, 0.3, 0.5, 0.75, 1, 1.5].map(v => `<button data-act="water" data-n="${v}">+${fmt(v, 2)} L</button>`).join('')}</div><div class="row" style="margin-top:12px;flex-wrap:nowrap"><input class="field" data-day="waterL" data-num type="number" step="0.05" min="0" inputmode="decimal" placeholder="Total (L)" value="${w || ''}"><button class="btn sm" data-act="water" data-n="-0.2" aria-label="Retirer 0,2 litre">−0,2</button></div>`; })()}</div>
   <div class="card c3"><h3>🌙 Sommeil</h3><div class="big-in"><input data-day="sleep" data-num type="number" step="0.25" inputmode="decimal" placeholder="--" style="width:90px" value="${x.sleep ?? ''}"><span>h</span></div><h3 style="margin-top:14px">Humeur</h3><div class="moods">${MOODS.map((m, i) => `<button class="${x.mood === i + 1 ? 'on' : ''}" data-act="set" data-k="mood" data-v="${i + 1}" data-num aria-label="Humeur ${i + 1}">${m}</button>`).join('')}</div></div>
   ${mealsCard(d)}
@@ -487,8 +518,8 @@ function vHome() {
   const waterArr = Array.from({ length: 7 }, (_, i) => waterOf(addDays(t, -i))).filter(v => v != null);
   const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
   const x = day(t);
-  const todo = [['Poids', x.weight != null], ['Sport', !!x.sport], ['Travail', !!x.work], ['Eau', (waterOf(t) || 0) >= waterGoal(c)], ['Repas', (x.meals || []).length > 0], ['Sommeil', x.sleep != null], ['Humeur', x.mood != null]];
-  const heatRows = [['Sport', d => day(d).sport === 'done' ? 'on' : day(d).sport === 'rest' ? 'mid' : ''], ['Travail', d => day(d).work === 'work' ? 'on' : day(d).work ? 'mid' : ''], ['Poids', d => day(d).weight != null ? 'on' : ''], ['Repas', d => kcalOf(d) > 0 ? 'on' : ''], ['Eau', d => (waterOf(d) || 0) >= waterGoal(c) ? 'on' : (waterOf(d) || 0) > 0 ? 'mid' : '']];
+  const todo = [['Poids', x.weight != null], ['Sport', !!(x.sport || hasSport(t))], ['Travail', !!x.work], ['Eau', (waterOf(t) || 0) >= waterGoal(c)], ['Repas', (x.meals || []).length > 0], ['Sommeil', x.sleep != null], ['Humeur', x.mood != null]];
+  const heatRows = [['Sport', d => hasSport(d) ? 'on' : day(d).sport === 'rest' ? 'mid' : ''], ['Travail', d => day(d).work === 'work' ? 'on' : day(d).work ? 'mid' : ''], ['Poids', d => day(d).weight != null ? 'on' : ''], ['Repas', d => kcalOf(d) > 0 ? 'on' : ''], ['Eau', d => (waterOf(d) || 0) >= waterGoal(c) ? 'on' : (waterOf(d) || 0) > 0 ? 'mid' : '']];
   const wdays = Array.from({ length: 7 }, (_, i) => addDays(wkS, i));
   return head(greet(), longDate(t), `<button class="btn pri" data-act="coach" data-m="week">✨ Bilan IA</button><button class="btn" data-act="palette">${ic('search')}<span class="kbd">⌘K</span></button>`) + `<div class="grid">
   ${reportCard()}
@@ -529,21 +560,20 @@ function vWeight() {
 function vSport() {
   const c = cfg(), t = today(), wk = weekStats(t), ws0 = weekStart(t);
   const weeks = Array.from({ length: 8 }, (_, i) => addDays(ws0, (i - 7) * 7));
-  const mdays = monthDays(t.slice(0, 7)), mCount = mdays.filter(d => day(d).sport === 'done').length, mMin = mdays.reduce((s, d) => s + (day(d).sport === 'done' ? day(d).sportMin || 0 : 0), 0), mBurn = mdays.reduce((s, d) => s + burned(d), 0);
+  const mdays = monthDays(t.slice(0, 7)), mCount = mdays.reduce((s, d) => s + sessionsOf(d).length, 0), mMin = mdays.reduce((s, d) => s + sportMin(d), 0), mBurn = mdays.reduce((s, d) => s + burned(d), 0);
   let streak = 0; for (let i = 1; i < 60; i++) { if (weekStats(addDays(ws0, -7 * i)).n >= c.sportTarget) streak++; else break; } if (wk.n >= c.sportTarget) streak++;
-  const types = {}; dayIds().forEach(d => { const x = day(d); if (x.sport === 'done') types[x.sportType || 'Autre'] = (types[x.sportType || 'Autre'] || 0) + 1; });
+  const types = {}; dayIds().forEach(d => sessionsOf(d).forEach(se => { types[se.act] = (types[se.act] || 0) + 1; }));
   const tmax = Math.max(1, ...Object.values(types));
-  const recent = dayIds().filter(d => day(d).sport === 'done').reverse().slice(0, 8);
+  const recent = dayIds().filter(d => hasSport(d)).reverse().slice(0, 8);
   return head('Sport', 'Coche tes séances, garde la série', dateBar()) + `<div class="grid">
   ${goalCard()}${verdictCard('sport')}
   <div class="card c4 hero" style="display:flex;align-items:center;justify-content:space-between"><div><h3>Cette semaine</h3><div class="big">${wk.n} / ${c.sportTarget}</div><p>${wk.n >= c.sportTarget ? 'Objectif atteint 🔥' : `Encore ${c.sportTarget - wk.n} séance(s)`}</p></div>${ring('sportw', wk.n / c.sportTarget, Math.round(Math.min(wk.n / c.sportTarget, 1) * 100) + '%', { size: 110 })}</div>
   <div class="card c4"><h3>Ce mois-ci</h3><div class="val">${mCount}<small>séances</small></div><div class="sub">${mMin} min · 🔥 ${fmt(mBurn, 0)} kcal brûlées</div></div>
   <div class="card c4"><h3>Série</h3><div class="val">${streak}<small>semaine(s) d’objectif</small></div><div class="sub">Objectif : ${c.sportTarget} séances / semaine</div></div>
-  <div class="card c6" id="sportday"><h3>Séance du ${shortDate(ui.date)}</h3><div class="seg">${[['done', '✅ Faite'], ['rest', '😴 Repos']].map(([k, l]) => `<button class="${day(ui.date).sport === k ? 'on' : ''}" data-act="set" data-k="sport" data-v="${k}">${l}</button>`).join('')}</div>
-    ${day(ui.date).sport === 'done' ? `<div class="chips" style="margin-top:12px">${SPORTS.map(s => `<button class="${day(ui.date).sportType === s ? 'on' : ''}" data-act="set" data-k="sportType" data-v="${s}">${s}</button>`).join('')}</div><div style="margin-top:12px"><label class="l">Durée (min)</label><input class="field" data-day="sportMin" data-num type="number" inputmode="numeric" value="${day(ui.date).sportMin ?? ''}"></div>${burnLine(ui.date)}` : ''}</div>
-  <div class="card c6"><h3>8 dernières semaines · touche un jour pour le modifier</h3><div class="heat"><span></span>${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(l => `<span class="hd">${l}</span>`).join('')}${weeks.map(w => `<span>${shortDate(w)}</span>${Array.from({ length: 7 }, (_, i) => { const d = addDays(w, i), s = day(d).sport; return `<span class="c ${s === 'done' ? 'on' : s === 'rest' ? 'mid' : ''}" data-act="pickday" data-d="${d}" style="cursor:pointer;${d > t ? 'opacity:.35;' : ''}${d === ui.date ? 'outline:2px solid var(--acc);outline-offset:1px;' : ''}">${s === 'done' ? '✓' : ''}</span>`; }).join('')}`).join('')}</div></div>
+  <div class="card c6" id="sportday">${sportEntry(ui.date)}</div>
+  <div class="card c6"><h3>8 dernières semaines · touche un jour pour le modifier</h3><div class="heat"><span></span>${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(l => `<span class="hd">${l}</span>`).join('')}${weeks.map(w => `<span>${shortDate(w)}</span>${Array.from({ length: 7 }, (_, i) => { const d = addDays(w, i), s = hasSport(d) ? 'done' : day(d).sport; return `<span class="c ${s === 'done' ? 'on' : s === 'rest' ? 'mid' : ''}" data-act="pickday" data-d="${d}" style="cursor:pointer;${d > t ? 'opacity:.35;' : ''}${d === ui.date ? 'outline:2px solid var(--acc);outline-offset:1px;' : ''}">${s === 'done' ? '✓' : ''}</span>`; }).join('')}`).join('')}</div></div>
   <div class="card c6"><h3>Types de séance</h3><div class="list">${Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div><div class="row" style="justify-content:space-between"><span>${k}</span><b>${n}</b></div><div class="bar"><i style="width:${n / tmax * 100}%"></i></div></div>`).join('') || '<div class="empty">Pas encore de séance</div>'}</div></div>
-  <div class="card c6"><h3>Dernières séances</h3><div class="list">${recent.map(d => `<div class="item"><div class="grow"><div class="t">${esc(day(d).sportType || 'Séance')}</div><div class="s">${longDate(d)}</div></div><b>${day(d).sportMin ? day(d).sportMin + ' min' : ''}</b></div>`).join('') || '<div class="empty">—</div>'}</div></div></div>`;
+  <div class="card c6"><h3>Dernières séances</h3><div class="list">${recent.map(d => `<div class="item"><div class="grow"><div class="t">${esc(sessionsOf(d).map(se => se.act).join(' + '))}</div><div class="s">${longDate(d)}</div></div><b>${sportMin(d)} min · 🔥 ${burned(d)}</b></div>`).join('') || '<div class="empty">—</div>'}</div></div></div>`;
 }
 
 function profileData() {
@@ -590,7 +620,7 @@ function verdictRows(kind) {
       }
     }
   } else {
-    const l7 = Array.from({ length: 7 }, (_, i) => addDays(t, -i)), done = l7.filter(d => day(d).sport === 'done'), muscu = done.filter(d => day(d).sportType === 'Muscu').length;
+    const l7 = Array.from({ length: 7 }, (_, i) => addDays(t, -i)), done = l7.flatMap(d => sessionsOf(d)), muscu = done.filter(se => se.kind === 'muscu').length;
     const need = { cut: 2, bulk: 3, recomp: 3, maintain: 0, gain: 3 }[c.goalType];
     if (need) row(muscu >= need ? 'ok' : 'warn', '🏋️', 'Musculation', `${muscu} séance(s) sur 7 jours (recommandé : ${need}+)${muscu < need ? ' : ajoute-en pour ' + (want === 'deficit' ? 'conserver ton muscle' : 'stimuler la prise de muscle') : ''}.`);
     if (c.goalType === 'cut') { const cardio = done.length - muscu; row(cardio >= 1 ? 'ok' : 'warn', '🏃', 'Cardio / activité', `${cardio} séance(s) hors musculation sur 7 jours${cardio < 1 ? ' : 1 à 2 séances de cardio ou de marche soutiennent le déficit' : ''}.`); }
@@ -622,7 +652,7 @@ function weeklyReport(w) {
     else if (want === 'balance') add('trend', '⚖️', 'Stabilité du poids', Math.abs(dl) <= 0.4 ? 'ok' : 'bad', v, 'Ton poids varie plus que prévu : garde des repas réguliers et évite les gros écarts du week-end.');
     else add('trend', '⚖️', 'Évolution du poids', 'na', v, '');
   }
-  const done = ds.filter(d => day(d).sport === 'done'), n = done.length, muscu = done.filter(d => day(d).sportType === 'Muscu').length;
+  const sess = ds.flatMap(d => sessionsOf(d)), n = sess.length, muscu = sess.filter(se => se.kind === 'muscu').length;
   add('sport', '🏋️', 'Séances de sport', n >= c.sportTarget ? 'ok' : 'bad', `${n} / ${c.sportTarget} séance(s)`, `Il te manque ${c.sportTarget - n} séance(s) : planifie-les à l’avance dans ton agenda, même 20 minutes valent mieux que rien.`);
   const need = c.goalType ? { cut: 2, bulk: 3, recomp: 3, maintain: 0, gain: 3 }[c.goalType] : 0;
   if (need) add('muscu', '💪', 'Musculation', muscu >= need ? 'ok' : 'bad', `${muscu} séance(s) (recommandé : ${need}+)`, `Ajoute une séance de musculation avec des mouvements polyarticulaires (squat, développé, tirage) pour ${want === 'deficit' ? 'conserver ton muscle' : 'progresser'}.`);
@@ -644,7 +674,7 @@ function weeklyReport(w) {
   if (wc && wh > 0) add('work', '💼', 'Heures de travail', wh <= wc * 1.15 ? 'ok' : 'bad', `${fmt(wh, 1)} h pour ${fmt(wc, 1)} h prévues`, `Tu as dépassé de ${fmt(wh - wc, 1)} h : prévois une vraie coupure et une soirée sans travail pour récupérer.`);
   const lim = Object.values(c.budgets || {}).reduce((a, v) => a + (Number(v) || 0), 0);
   if (lim > 0) { const sp = sumA(txs().filter(t => t.type !== 'inc' && ds.includes(t.date))), wl = lim * 7 / 30; add('budget', '💶', 'Dépenses', sp <= wl ? 'ok' : 'bad', `${eur(sp)} pour une enveloppe d’environ ${eur(wl)}`, 'Repère dans Budget la catégorie qui dérape, fixe-lui une limite et reporte les achats non urgents à la semaine suivante.'); }
-  const act = ds.filter(d => { const x = day(d); return x.weight != null || x.sport || kcalOf(d) > 0 || x.water != null || x.waterL != null || x.sleep != null || x.mood != null; }).length;
+  const act = ds.filter(d => { const x = day(d); return x.weight != null || x.sport || hasSport(d) || kcalOf(d) > 0 || x.water != null || x.waterL != null || x.sleep != null || x.mood != null; }).length;
   add('track', '📝', 'Régularité du suivi', act >= 5 ? 'ok' : 'bad', `${act} jour(s) renseigné(s) sur 7`, 'Active les rappels (onglet Rappels) et remplis ta journée en 1 minute le soir : la régularité fait toute la différence.');
   const ok = items.filter(i => i.state === 'ok').length, bad = items.filter(i => i.state === 'bad').length;
   return { w, items, ok, bad, score: ok + bad ? Math.round(ok / (ok + bad) * 100) : 0 };
@@ -653,7 +683,7 @@ function dailyReport(d) {
   const c = cfg(), pl = plan(c), G = GOALS[c.goalType], want = G && G.want, x = day(d), isToday = d === today(), items = [];
   const add = (k, icon, label, state, value, tip = '', missing = false) => items.push({ k, icon, label, state: missing && isToday && state === 'bad' ? 'na' : state, value: missing && isToday && state === 'bad' ? 'Pas encore renseigné' : value, tip: state === 'bad' && !(missing && isToday) ? tip : '' });
   add('weigh', '⚖️', 'Pesée', x.weight != null ? 'ok' : 'bad', x.weight != null ? `${fmt(x.weight)} kg${x.wCond ? (x.wCond === 'fasting' ? ' (à jeun)' : ' (pas à jeun)') : ''}` : 'Aucune pesée', 'Pèse-toi demain matin, à la même heure et dans les mêmes conditions (idéalement à jeun).', true);
-  if (x.sport === 'done') add('sport', '🏋️', 'Sport', 'ok', `${x.sportType || 'Séance'}${x.sportMin ? ' · ' + x.sportMin + ' min' : ''}${burned(d) ? ' · 🔥 ' + burned(d) + ' kcal' : ''}`);
+  if (hasSport(d)) add('sport', '🏋️', 'Sport', 'ok', `${sessionsOf(d).map(se => se.act + ' ' + se.min + ' min').join(' + ')}${burned(d) ? ' · 🔥 ' + burned(d) + ' kcal' : ''}`);
   else if (x.sport === 'rest') add('sport', '😴', 'Sport', 'ok', 'Jour de repos');
   else add('sport', '🏋️', 'Sport', 'na', 'Aucune séance notée');
   const meals = x.meals || [], inn = kcalOf(d), tg = goalKcal(d, c);
@@ -1006,6 +1036,20 @@ const ACTS = {
   'water-today': () => { put('day:' + today(), { waterL: r2((waterOf(today()) || 0) + 0.25) }); toast('💧 +0,25 L'); },
   water: el => setDay({ waterL: r2(Math.max(0, (waterOf(ui.date) || 0) + Number(el.dataset.n))) }),
   delmeal: el => setDay({ meals: (day(ui.date).meals || []).filter(m => m.id !== el.dataset.id) }),
+  skind: el => { const sd = ui.sd; sd.kind = el.dataset.v; sd.act = SPORT_ACTS[sd.kind][0][0]; $$('#skinds button').forEach(b => b.classList.toggle('on', b === el)); $('#sacts').innerHTML = sportActChips(sd); sportPreview(); localStorage.setItem('ld_skind', JSON.stringify(sd.kind)); },
+  sact: el => { ui.sd.act = el.dataset.v; $$('#sacts button').forEach(b => b.classList.toggle('on', b === el)); sportPreview(); },
+  smin: el => { $('#smin').value = el.dataset.v; sportPreview(); },
+  sint: el => { ui.sd.int = Number(el.dataset.v); $$('#sints button').forEach(b => b.classList.toggle('on', b === el)); sportPreview(); },
+  skcaltoggle: () => { const i = $('#skcal'); i.style.display = i.style.display === 'none' ? 'block' : 'none'; if (i.style.display === 'block') i.focus(); else i.value = ''; },
+  sessadd: () => {
+    const sd = ui.sd, min = Number($('#smin')?.value) || 0; if (min <= 0) return toast('Indique la durée en minutes');
+    const manual = $('#skcal')?.value, se = { id: uid(), kind: sd.kind, act: sd.act, min, int: sd.int, kcal: manual !== '' && manual != null ? Math.max(0, Number(manual)) : null };
+    const cur = sessionsOf(ui.date).map(x => x.id === 'legacy' ? { ...x, id: uid() } : x);
+    setDay({ sessions: [...cur, se], sport: 'done', sportType: null, sportMin: null, sportKcal: null }); ui.sd.min = min;
+    toast(`${se.act} · ${min} min · 🔥 ${sessKcal(se, ui.date)} kcal ajouté ✓`, { label: 'Annuler', fn: () => put('day:' + ui.date, { sessions: cur, sport: cur.length ? 'done' : null }) });
+  },
+  sessdel: el => { const cur = sessionsOf(ui.date).map(x => x.id === 'legacy' ? { ...x, id: uid() } : x).filter(x => x.id !== el.dataset.id); setDay({ sessions: cur, sport: cur.length ? 'done' : null, sportType: null, sportMin: null, sportKcal: null }); },
+  sessrest: () => { const x = day(ui.date); if (x.sport === 'rest') return setDay({ sport: null }); if (sessionsOf(ui.date).length && !confirm('Remplacer tes séances du jour par un jour de repos ?')) return; setDay({ sessions: [], sport: 'rest', sportType: null, sportMin: null, sportKcal: null }); },
   mslot: el => { const i = Number(el.dataset.i); ui.mslot = i; if (ui.meal) ui.meal.slot = i; $$('[data-act=mslot]').forEach(b => b.classList.toggle('on', Number(b.dataset.i) === i)); },
   mealanalyze: async () => {
     const text = $('#mtext')?.value.trim(); if (!text) return toast('Écris ce que tu as mangé');
@@ -1276,6 +1320,7 @@ function palette() {
   list.addEventListener('click', e => { const el = e.target.closest('.opt'); if (el) run(Number(el.dataset.i)); });
   draw(); q.focus();
 }
+document.addEventListener('input', e => { if (e.target.id === 'smin' && ui.sd) sportPreview(); });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && S.token) { e.preventDefault(); $('#ov') ? closeModal() : palette(); }
   else if (e.key === 'Escape') closeModal();
