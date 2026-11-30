@@ -287,3 +287,12 @@ table.table .field{width:100%;min-width:76px;padding:8px 6px;font-size:14px}
 .mealbox{background:var(--field);border-radius:18px;padding:14px;border:1px solid var(--card-b)}
 .gwrap{display:flex;align-items:center;gap:6px;color:var(--muted)}.gin{width:84px;text-align:right;padding:8px 10px}
 .mi .t{word-break:break-word}
+
+/* Notifications : bulles lisibles (plus de grande ellipse), en haut sur téléphone pour ne rien masquer */
+#toasts{width:max-content;max-width:min(92vw,440px)}
+.toast{border-radius:16px;padding:10px 14px;text-align:left;line-height:1.35;font-size:14px;max-width:100%;gap:12px}
+.toast span{flex:1;min-width:0}.toastbtn{flex:none;white-space:nowrap}
+@media (max-width:900px){#toasts{top:calc(12px + var(--sat));bottom:auto}}
+/* Saisie du sport : pastilles plus compactes */
+#skinds button,#sacts button,#smins button{padding:6px 11px;font-size:13.5px}
+#skinds,#sacts{gap:6px}

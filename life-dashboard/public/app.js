@@ -245,7 +245,7 @@ const sessKcal = (s, d) => s.kcal != null ? Math.round(Number(s.kcal)) : Math.ro
 const burned = d => sessionsOf(d).reduce((a, s) => a + sessKcal(s, d), 0); // total de TOUTES les séances du jour
 const sportMin = d => sessionsOf(d).reduce((a, s) => a + (Number(s.min) || 0), 0);
 const hasSport = d => sessionsOf(d).length > 0;
-const sessLabel = s => `${s.act} · ${s.min} min${s.int && s.int !== 1 ? ' · ' + (INTENS.find(i => i[0] === s.int) || [0, ''])[1].toLowerCase() : ''}`;
+const sessLabel = s => `${s.act.replace(/\s*\(.*\)/, '')} · ${s.min} min${s.int && s.int !== 1 ? ' · ' + (INTENS.find(i => i[0] === s.int) || [0, ''])[1].toLowerCase() : ''}`;
 function sportEntry(d) { // formulaire d'ajout de séances + liste du jour
   const x = day(d), ss = sessionsOf(d), sd = ui.sd = ui.sd || { kind: LS.get('ld_skind', 'cardio'), act: null, min: 30, int: 1 };
   if (!SPORT_ACTS[sd.kind]) sd.kind = 'cardio'; if (!sd.act || !SPORT_ACTS[sd.kind].some(a => a[0] === sd.act)) sd.act = SPORT_ACTS[sd.kind][0][0];
@@ -261,7 +261,7 @@ function sportEntry(d) { // formulaire d'ajout de séances + liste du jour
   <button class="btn pri" data-act="sessadd" style="width:100%;justify-content:center;margin-top:12px">${ic('plus')}Ajouter la séance</button></div>
   <button class="btn sm" data-act="sessrest" style="margin-top:10px">${x.sport === 'rest' ? '✓ Jour de repos (annuler)' : '😴 Jour de repos'}</button>`;
 }
-const sportActChips = sd => SPORT_ACTS[sd.kind].map(a => `<button type="button" class="${a[0] === sd.act ? 'on' : ''}" data-act="sact" data-v="${esc(a[0])}">${a[2]} ${a[0]}</button>`).join('');
+const sportActChips = sd => SPORT_ACTS[sd.kind].map(a => `<button type="button" class="${a[0] === sd.act ? 'on' : ''}" data-act="sact" data-v="${esc(a[0])}">${a[2]} ${a[0].replace(/\s*\(.*\)/, '')}</button>`).join('');
 function sportPreview() { const sd = ui.sd, m = Number($('#smin')?.value) || 0; sd.min = m; const pv = Math.round(metOf(sd.kind, sd.act) * sd.int * weightOn(ui.date) * m / 60); const a = $('#spv'), b = $('#spmet'); if (a) a.textContent = pv; if (b) b.textContent = `· MET ${fmt(metOf(sd.kind, sd.act) * sd.int, 1)}`; $$('#smins button').forEach(x => x.classList.toggle('on', Number(x.dataset.v) === m)); }
 function weekStats(d0) {
   const ws = weekStart(d0); let n = 0, min = 0, kcal = 0;
@@ -444,7 +444,7 @@ function applyTheme() {
   $('meta[name=theme-color]').content = tc;
 }
 function toast(msg, act) { // act = { label, fn } : bouton d'annulation
-  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  const el = document.createElement('div'); el.className = 'toast'; const sp = document.createElement('span'); sp.textContent = msg; el.appendChild(sp);
   if (act) { const b = document.createElement('button'); b.textContent = act.label; b.className = 'toastbtn'; b.onclick = () => { act.fn(); el.remove(); }; el.appendChild(b); }
   $('#toasts').appendChild(el); setTimeout(() => el.remove(), act ? 6000 : 2200);
 }
