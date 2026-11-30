@@ -29,3 +29,6 @@ Variables Vercel : `ANTHROPIC_API_KEY` (optionnelle), `GEMINI_API_KEY` (gratuite
 1. Supabase → SQL Editor : colle `supabase/billing.sql` (remplace `VOTRE_EMAIL` par l'email de ton compte), Run.
 2. Déconnecte-toi puis reconnecte-toi dans l'app : l'onglet **Facturation** apparaît (uniquement pour le compte marqué propriétaire ; la base refuse aussi tout accès aux autres comptes).
 3. Renseigne « Mon entreprise » (nom, SIREN/SIRET, adresse, IBAN, mentions). Aucune donnée personnelle n'est écrite dans le code du dépôt : tout est stocké dans Supabase.
+
+## Saisie des repas (api/food.js)
+Texte libre → l'IA découpe en aliments + grammes → les produits de marque sont vérifiés dans **Open Food Facts** (gratuit, sans clé) ; sinon estimation IA (tables nutritionnelles). Valeurs pour 100 g, quantités modifiables dans l'app avant d'enregistrer ; un code-barres (8 à 14 chiffres) est reconnu directement. Variables optionnelles : `FOOD_MODEL`, `OFF_BASE`.

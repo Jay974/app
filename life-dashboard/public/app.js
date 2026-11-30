@@ -423,16 +423,34 @@ const head = (title, sub, right = '') => `<div class="top"><div><h1>${title}</h1
 const dateBar = () => `<div class="datebar"><button data-act="dday" data-n="-1" aria-label="Jour précédent">${ic('l')}</button><span class="d">${ui.date === today() ? 'Aujourd’hui' : longDate(ui.date)}</span><button data-act="dday" data-n="1" aria-label="Jour suivant">${ic('r')}</button>${ui.date !== today() ? '<button data-act="dtoday" style="width:auto;padding:0 12px;font-weight:600">Auj.</button>' : ''}</div>`;
 const greet = () => { const h = new Date().getHours(), n = cfg().name; return `${h < 5 || h >= 18 ? 'Bonsoir' : h < 12 ? 'Bonjour' : 'Bon après-midi'}${n ? ', ' + esc(n) : ''}`; };
 
+const itemTot = it => ({ k: it.g * it.k100 / 100, p: it.g * it.p100 / 100, c: it.g * it.c100 / 100, f: it.g * it.f100 / 100 });
+const mealTot = items => items.reduce((a, it) => { const t = itemTot(it); return { k: a.k + t.k, p: a.p + t.p, c: a.c + t.c, f: a.f + t.f }; }, { k: 0, p: 0, c: 0, f: 0 });
+const macroTxt = t => `${fmt(t.k, 0)} kcal · P ${fmt(t.p, 1)} · G ${fmt(t.c, 1)} · L ${fmt(t.f, 1)}`;
+function mealBox(d) { // assistant de saisie : texte → analyse → quantités ajustables → enregistrement
+  const M = ui.meal, slot = ui.mslot ?? defaultSlot();
+  if (!M) return `<div class="mealbox"><label class="l">Qu’as-tu mangé ?</label><textarea class="field" id="mtext" rows="2" placeholder="Ex : 2 œufs, 100 g de riz, une pomme — ou un code-barres" maxlength="400"></textarea>
+    <div class="chips" id="mslots" style="margin:10px 0">${SLOTS.map((n, i) => `<button type="button" class="${i === slot ? 'on' : ''}" data-act="mslot" data-i="${i}">${n}</button>`).join('')}</div>
+    <div class="row"><button class="btn pri" data-act="mealanalyze">✨ Analyser</button><button class="btn" data-act="mealmanual">Saisie manuelle</button></div>
+    <p class="sub" style="margin:10px 0 0">Tu pourras corriger les quantités avant d’enregistrer. Plus tu précises (grammes, marque), plus c’est juste.</p></div>`;
+  if (M.manual) { const v = M.vals || {}; return `<form class="mealbox" data-form="mealmanual"><div class="row" style="justify-content:space-between"><b>Saisie manuelle</b><button type="button" class="x" data-act="mealcancel" aria-label="Annuler">${ic('x')}</button></div>
+    <div class="f2" style="gap:8px;margin-top:10px"><input class="field" name="name" placeholder="Nom du repas" required maxlength="60" value="${esc(v.name || '')}" style="grid-column:1/-1"><input class="field" name="kcal" type="number" step="1" min="0" inputmode="numeric" placeholder="kcal" required value="${v.kcal ?? ''}"><input class="field" name="p" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Protéines (g)" value="${v.p ?? ''}"><input class="field" name="c" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Glucides (g)" value="${v.c ?? ''}"><input class="field" name="f" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Lipides (g)" value="${v.f ?? ''}"></div>
+    <div class="chips" style="margin:10px 0">${SLOTS.map((n, i) => `<button type="button" class="${i === (M.slot ?? slot) ? 'on' : ''}" data-act="mslot" data-i="${i}">${n}</button>`).join('')}</div><button class="btn pri" style="width:100%;justify-content:center">${M.editId ? 'Mettre à jour' : 'Enregistrer le repas'}</button></form>`; }
+  const tot = mealTot(M.items || []);
+  return `<div class="mealbox"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(M.text)}</b><div class="sub">${esc(SLOTS[M.slot ?? slot])}</div></div><button class="x" data-act="mealcancel" aria-label="Annuler">${ic('x')}</button></div>
+  ${M.loading ? '<div class="empty">✨ Analyse en cours…</div>' : ''}${M.err ? `<div class="empty" style="color:var(--bad)">${esc(M.err)}<br><button class="btn sm" data-act="mealmanual" style="margin-top:8px">Saisie manuelle</button></div>` : ''}
+  <div class="list" style="margin:10px 0">${(M.items || []).map((it, i) => `<div class="item mi" style="flex-wrap:wrap;gap:8px"><div class="grow" style="min-width:150px"><div class="t">${esc(it.name)}${it.brand ? ` <span class="sub">· ${esc(it.brand)}</span>` : ''}</div><div class="s">${it.src === 'off' ? '✅ Open Food Facts' : it.src === 'manual' ? '✍️ Saisi' : '🤖 Estimation IA'} · ${fmt(it.k100, 0)} kcal / 100 g</div>${it.note ? `<div class="tipline">ℹ️ ${esc(it.note)}</div>` : ''}<div class="s" data-mitot="${i}"><b>${macroTxt(itemTot(it))}</b></div></div><div class="gwrap"><input class="field gin" type="number" min="1" step="5" inputmode="numeric" data-mi="${i}" value="${Math.round(it.g)}" aria-label="Grammes"><span>g</span></div><button class="x" data-act="mealrm" data-i="${i}" aria-label="Retirer">${ic('x')}</button></div>`).join('')}</div>
+  ${M.loading ? '' : `<div class="row" style="flex-wrap:nowrap"><input class="field" id="maddtext" placeholder="Ajouter un aliment (ex. 1 yaourt nature)" maxlength="200"><button class="btn sm" data-act="mealadd" style="flex:none">+ Ajouter</button></div>`}
+  ${(M.items || []).length ? `<div class="item" style="background:rgba(var(--acc-rgb),.14);margin-top:10px"><div class="grow"><b id="mealtot">${macroTxt(tot)}</b></div></div><button class="btn pri" data-act="mealsave" style="width:100%;justify-content:center;margin-top:10px">${M.editId ? 'Mettre à jour le repas' : '✅ Enregistrer le repas'}</button>` : ''}</div>`;
+}
 function mealsCard(d) {
   const x = day(d), meals = x.meals || [], c = cfg(), tot = kcalOf(d);
-  const freq = {}; dayIds().forEach(k => (day(k).meals || []).forEach(m => { const f = freq[m.name.toLowerCase()] = freq[m.name.toLowerCase()] || { n: 0, name: m.name, kcal: m.kcal, slot: m.slot }; f.n++; f.kcal = m.kcal; f.p = m.p; f.c = m.c; f.f = m.f; }));
+  const freq = {}; dayIds().forEach(k => (day(k).meals || []).forEach(m => { const f = freq[m.name.toLowerCase()] = freq[m.name.toLowerCase()] || { n: 0, name: m.name }; f.n++; }));
   const top = Object.values(freq).sort((a, b) => b.n - a.n).slice(0, 6);
   return `<div class="card c6"><h3>${ic('food')}Repas · ${fmt(tot, 0)} / ${fmt(goalKcal(d, c), 0)} kcal${goalBonus(d, c) ? ` (🔥 +${goalBonus(d, c)})` : ''}</h3>
   <div class="bar" style="margin-bottom:12px"><i style="width:${Math.min(tot / goalKcal(d, c) * 100, 100)}%"></i></div>${meals.length ? macroBars(d) : ''}
-  <div class="list">${meals.length ? meals.map(m => `<div class="item"><div class="grow"><div class="t">${esc(m.name)}</div><div class="s">${esc(m.slot)}${m.kcal ? ' · ' + fmt(m.kcal, 0) + ' kcal' : ''}${m.p != null ? ` · P ${fmt(m.p, 0)} · G ${fmt(m.c, 0)} · L ${fmt(m.f, 0)}` : ''}</div></div><button class="x" data-act="delmeal" data-id="${m.id}" aria-label="Supprimer">${ic('x')}</button></div>`).join('') : '<div class="empty">Rien noté pour ce jour</div>'}</div>
-  <form data-form="meal" style="margin-top:12px;display:grid;grid-template-columns:1fr 90px;gap:8px"><input class="field" name="name" placeholder="Ex : 2 œufs, 100 g de riz, 1 pomme" required maxlength="60"><input class="field" name="kcal" type="number" inputmode="numeric" min="0" placeholder="kcal ✨ auto">
-  <select class="field" name="slot">${SLOTS.map((s, i) => `<option ${i === defaultSlot() ? 'selected' : ''}>${s}</option>`).join('')}</select><button class="btn pri" style="justify-content:center" data-ai>${ic('plus')}Ajouter</button></form><p class="sub" style="margin:8px 0 0">Laisse « kcal » vide : l’IA estime les calories pour toi ✨</p>
-  ${top.length ? `<div class="chips" style="margin-top:12px">${top.map(t => `<button data-act="quickmeal" data-name="${esc(t.name)}" data-kcal="${t.kcal || ''}" data-p="${t.p ?? ''}" data-c="${t.c ?? ''}" data-f="${t.f ?? ''}" data-slot="${esc(t.slot)}">+ ${esc(t.name)}</button>`).join('')}</div>` : ''}</div>`;
+  <div class="list">${meals.length ? meals.map(m => `<div class="item opr" data-act="editmeal" data-id="${m.id}" role="button" tabindex="0"><div class="grow"><div class="t">${esc(m.name)}</div><div class="s">${esc(m.slot)}${m.kcal != null ? ' · ' + fmt(m.kcal, 0) + ' kcal' : ''}${m.p != null ? ` · P ${fmt(m.p, 0)} · G ${fmt(m.c, 0)} · L ${fmt(m.f, 0)}` : ''}</div>${m.items && m.items.length ? `<div class="s" style="opacity:.8">${esc(m.items.map(i => Math.round(i.g) + ' g ' + i.n).join(' · '))}</div>` : ''}</div><button class="x" data-act="delmeal" data-id="${m.id}" aria-label="Supprimer">${ic('x')}</button></div>`).join('') : '<div class="empty">Rien noté pour ce jour</div>'}</div>
+  <div style="margin-top:12px">${mealBox(d)}</div>
+  ${!ui.meal && top.length ? `<div class="chips" style="margin-top:12px">${top.map(t => `<button data-act="quickmeal" data-name="${esc(t.name)}">+ ${esc(t.name)}</button>`).join('')}</div>` : ''}</div>`;
 }
 const defaultSlot = () => { const h = new Date().getHours(); return h < 10 ? 0 : h < 15 ? 1 : h < 17 ? 3 : 2; };
 
@@ -988,7 +1006,33 @@ const ACTS = {
   'water-today': () => { put('day:' + today(), { waterL: r2((waterOf(today()) || 0) + 0.25) }); toast('💧 +0,25 L'); },
   water: el => setDay({ waterL: r2(Math.max(0, (waterOf(ui.date) || 0) + Number(el.dataset.n))) }),
   delmeal: el => setDay({ meals: (day(ui.date).meals || []).filter(m => m.id !== el.dataset.id) }),
-  quickmeal: el => setDay({ meals: [...(day(ui.date).meals || []), { id: uid(), name: el.dataset.name, kcal: Number(el.dataset.kcal) || 0, ...(el.dataset.p !== '' ? { p: Number(el.dataset.p), c: Number(el.dataset.c), f: Number(el.dataset.f) } : {}), slot: el.dataset.slot }] }),
+  mslot: el => { const i = Number(el.dataset.i); ui.mslot = i; if (ui.meal) ui.meal.slot = i; $$('[data-act=mslot]').forEach(b => b.classList.toggle('on', Number(b.dataset.i) === i)); },
+  mealanalyze: async () => {
+    const text = $('#mtext')?.value.trim(); if (!text) return toast('Écris ce que tu as mangé');
+    ui.meal = { text, slot: ui.mslot ?? defaultSlot(), items: [], loading: true }; render(true);
+    try { const j = await analyzeFood(text); ui.meal.items = j.items || []; if (j.notFound || !ui.meal.items.length) ui.meal.err = j.notFound ? 'Code-barres introuvable dans Open Food Facts.' : 'Aucun aliment reconnu. Reformule ou utilise la saisie manuelle.'; } catch (e) { ui.meal.err = e.message; }
+    if (ui.meal) { ui.meal.loading = false; render(true); }
+  },
+  mealadd: async () => {
+    const text = $('#maddtext')?.value.trim(); if (!text || !ui.meal) return; const M = ui.meal; M.loading = true; M.err = ''; render(true);
+    try { const j = await analyzeFood(text); M.items = [...M.items, ...(j.items || [])]; M.text = M.text + ' + ' + text; } catch (e) { M.err = e.message; }
+    M.loading = false; render(true);
+  },
+  mealmanual: () => { ui.meal = { manual: true, slot: ui.mslot ?? defaultSlot(), vals: { name: $('#mtext')?.value.trim() || '' } }; render(true); },
+  mealcancel: () => { ui.meal = null; render(true); },
+  mealrm: el => { ui.meal.items.splice(Number(el.dataset.i), 1); render(true); },
+  mealsave: () => {
+    const M = ui.meal; if (!M || !M.items.length) return; const t = mealTot(M.items), r1 = v => Math.round(v * 10) / 10;
+    const meal = { id: M.editId || uid(), name: M.text.slice(0, 80), kcal: Math.round(t.k), p: r1(t.p), c: r1(t.c), f: r1(t.f), slot: SLOTS[M.slot ?? ui.mslot ?? defaultSlot()], items: M.items.map(i => ({ n: i.name, g: Math.round(i.g), k100: i.k100, p100: i.p100, c100: i.c100, f100: i.f100, src: i.src })) };
+    const cur = day(ui.date).meals || [], list = M.editId ? cur.map(m => m.id === M.editId ? meal : m) : [...cur, meal]; ui.meal = null;
+    setDay({ meals: list }); toast(`${meal.kcal} kcal · P ${meal.p} · G ${meal.c} · L ${meal.f} ✓`, M.editId ? undefined : { label: 'Annuler', fn: () => put('day:' + ui.date, { meals: (day(ui.date).meals || []).filter(m => m.id !== meal.id) }) });
+  },
+  editmeal: el => {
+    const m = (day(ui.date).meals || []).find(x => x.id === el.dataset.id); if (!m) return; const slot = Math.max(0, SLOTS.indexOf(m.slot));
+    ui.meal = m.items && m.items.length ? { text: m.name, slot, editId: m.id, items: m.items.map(i => ({ name: i.n, brand: '', g: i.g, k100: i.k100, p100: i.p100, c100: i.c100, f100: i.f100, src: i.src, note: '' })) } : { manual: true, slot, editId: m.id, vals: { name: m.name, kcal: m.kcal, p: m.p, c: m.c, f: m.f } };
+    ui.mslot = slot; render(true); setTimeout(() => $('.mealbox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+  },
+  quickmeal: el => { let src = null; for (const k of dayIds().reverse()) { src = (day(k).meals || []).find(m => m.name.toLowerCase() === el.dataset.name.toLowerCase()); if (src) break; } if (!src) return; setDay({ meals: [...(day(ui.date).meals || []), { ...src, id: uid(), slot: SLOTS[ui.mslot ?? defaultSlot()] }] }); toast('Repas ajouté ✓'); },
   delweight: el => put('day:' + el.dataset.d, { weight: null }),
   calcycle: el => { const d = el.dataset.d, order = [undefined, 'work', 'off', 'leave'], cur = day(d).work; put('day:' + d, { work: order[(order.indexOf(cur) + 1) % 4] }); },
   savecfg: async () => {
@@ -1076,6 +1120,7 @@ document.addEventListener('change', e => {
   if (el.dataset.day) setDay({ [el.dataset.day]: conv() });
   else if (el.dataset.sched !== undefined) { const sc = { ...(cfg().sched || {}) }, i = el.dataset.sched; sc[i] = { ...(sc[i] || {}), [el.dataset.k]: el.dataset.k === 'b' ? numv(el) : (el.value || null) }; put('cfg', { sched: sc }); }
   else if (el.dataset.rem !== undefined) { const k = el.dataset.rem, R = REMS.find(x => x.k === k), cur = { ...R.def, ...(val('rem')[k] || {}) }, t = el.type; cur[el.dataset.rk] = t === 'number' ? numv(el) : t === 'select-one' ? Number(el.value) : el.value; put('rem', { [k]: cur }); }
+  else if (el.dataset.mi !== undefined && ui.meal) { const i = Number(el.dataset.mi), g = Math.max(1, Number(el.value) || 1); ui.meal.items[i].g = g; $$('[data-mitot]').forEach(n => { const it = ui.meal.items[Number(n.dataset.mitot)]; if (it) n.innerHTML = `<b>${macroTxt(itemTot(it))}</b>`; }); const tn = $('#mealtot'); if (tn) tn.textContent = macroTxt(mealTot(ui.meal.items)); }
   else if (el.id === 'bdate') { const f = $('#txform'); if (f) f.elements.date.value = el.value; }
   else if (el.dataset.sal !== undefined) put('sal:' + el.dataset.sal, { amount: numv(el) });
   else if (el.dataset.bud !== undefined) put('cfg', { budgets: { ...(cfg().budgets || {}), [el.dataset.bud]: numv(el) } });
@@ -1085,7 +1130,10 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', async e => {
   const f = e.target; if (!f.dataset.form) return; e.preventDefault();
   const fd = Object.fromEntries(new FormData(f));
-  if (f.dataset.form === 'meal') {
+  if (f.dataset.form === 'mealmanual') {
+    const M = ui.meal, k = Number(fd.kcal) || 0, n = v => (v === '' || v == null ? null : Number(v)), meal = { id: M.editId || uid(), name: fd.name.trim(), kcal: Math.round(k), p: n(fd.p), c: n(fd.c), f: n(fd.f), slot: SLOTS[M.slot ?? 0] };
+    const cur = day(ui.date).meals || []; ui.meal = null; setDay({ meals: M.editId ? cur.map(m => m.id === M.editId ? meal : m) : [...cur, meal] }); toast('Repas enregistré ✓');
+  } else if (f.dataset.form === 'meal') {
     const typed = Number(fd.kcal) || 0, meal = { id: uid(), name: fd.name.trim(), kcal: typed, slot: fd.slot };
     const btn = $('[data-ai]', f); btn.disabled = true; btn.textContent = '✨ Calcul…';
     try { const r = await estimate(fd.name); meal.kcal = typed || r.total; Object.assign(meal, { p: r.p, c: r.c, f: r.f }); toast(`✨ ≈ ${meal.kcal} kcal · P ${r.p} · G ${r.c} · L ${r.f}`); } catch (err) { toast(err.message || 'Estimation indisponible'); }
@@ -1135,13 +1183,17 @@ document.addEventListener('submit', async e => {
     closeModal(); toast(n > 1 ? `${n} remboursements planifiés ✓` : start > today() ? 'Remboursement planifié ✓' : 'Remboursement ajouté ✓');
   }
 });
-async function estimate(text) {
+async function analyzeFood(text) { // → { items: [{ name, brand, g, k100, p100, c100, f100, src, note }] }
   const { data } = await sb.auth.getSession();
-  const r = await fetch('/api/kcal', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (data.session?.access_token || '') }, body: JSON.stringify({ text }) }).catch(() => null);
-  if (!r) throw new Error('Hors-ligne : kcal à saisir à la main');
+  const r = await fetch('/api/food', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (data.session?.access_token || '') }, body: JSON.stringify({ text }) }).catch(() => null);
+  if (!r) throw new Error('Hors-ligne : utilise la saisie manuelle');
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Estimation indisponible');
+  if (!r.ok) throw new Error(j.error || 'Analyse indisponible');
   return j;
+}
+async function estimate(text) { // compatibilité (ancien format) : totaux du repas
+  const j = await analyzeFood(text), t = mealTot((j.items || []).map(i => ({ ...i })));
+  return { total: Math.round(t.k), p: Math.round(t.p * 10) / 10, c: Math.round(t.c * 10) / 10, f: Math.round(t.f * 10) / 10, items: j.items };
 }
 async function coach(mode) {
   const o = openModal(`<h2>${{ week: '✨ Bilan de ma semaine', finance: '✨ Conseils financiers', nutrition: '✨ Conseils nutrition', report: '✨ Résumé du rapport', debts: '✨ Stratégie de remboursement', budget: '✨ Conseils budget' }[mode]}</h2><div id="coach" class="sub" style="white-space:pre-wrap;margin-top:12px;line-height:1.6;font-size:15px;color:var(--text)">Analyse en cours…</div><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="document.getElementById('ov').remove()">Fermer</button></div>`, 'wide');
