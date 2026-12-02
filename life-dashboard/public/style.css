@@ -296,3 +296,6 @@ table.table .field{width:100%;min-width:76px;padding:8px 6px;font-size:14px}
 /* Saisie du sport : pastilles plus compactes */
 #skinds button,#sacts button,#smins button{padding:6px 11px;font-size:13.5px}
 #skinds,#sacts{gap:6px}
+
+.seg button{flex:1 0 auto}
+#smins{flex-wrap:wrap}
