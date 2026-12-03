@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
       const docs = {}; (rows || []).forEach(r => { (docs[r.doc] = docs[r.doc] || {})[r.field] = r.v; });
       const items = computeDue({ rem: docs.rem || {}, cfg: docs.cfg || {}, credit: docs.credit || {}, day: docs['day:' + local.date] || {}, local });
       if (debtsDue(docs.rem || {}, local)) { // charge l'historique seulement ce jour-là (1×/mois), pas chaque minute
-        const { data: more } = await db.from('fields').select('doc,field,v').eq('uid', uid).or('doc.like.sal:*,doc.like.rinc:*,doc.like.tx:*,doc.like.pay:*,doc.like.debt:*').limit(5000);
+        const { data: more } = await db.from('fields').select('doc,field,v').eq('uid', uid).or('doc.like.sal:*,doc.like.rinc:*,doc.like.tx:*,doc.like.pay:*,doc.like.debt:*,doc.like.rfix:*').limit(5000);
         const all = { ...docs }; (more || []).forEach(r => { (all[r.doc] = all[r.doc] || {})[r.field] = r.v; });
         const n = debtNotice(all, local, docs.rem || {}); if (n) items.push(n);
       }

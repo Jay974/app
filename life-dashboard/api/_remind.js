@@ -66,10 +66,11 @@ function availForMonth(docs, m) { // même formule que l'app : revenus − créd
   const tx = get('tx:').filter(t => !t.del && t.amount != null && (t.date || '').startsWith(m));
   const extra = sumBy(get('rinc:').filter(r => !r.del && r.amount != null && (r.from || '') <= m), r => r.amount) + sumBy(tx.filter(t => t.type === 'inc'), t => t.amount);
   const spent = sumBy(tx.filter(t => t.type !== 'inc'), t => t.amount);
+  const fixed = sumBy(get('rfix:').filter(f => !f.del && f.amount != null && (f.from || '0000-00') <= m && (!f.until || f.until >= m)), f => f.amount); // charges fixes mensuelles
   const monthly = credit.monthly || (credit.months && credit.total ? credit.total / credit.months : 0);
   const paid = credit.total ? get('pay:').filter(p => !p.del && p.amount != null && !p.debt && (p.date || '').startsWith(m)) : [];
   const creditM = paid.length ? sumBy(paid, p => p.amount) : monthly;
-  return Math.max(0, Math.round((salary || 0) + extra - creditM - Math.max(Number(cfg.expenses) || 0, spent)));
+  return Math.max(0, Math.round((salary || 0) + extra - creditM - Math.max(Number(cfg.expenses) || 0, spent + fixed)));
 }
 function debtNotice(docs, local, rem = {}) {
   const r = { minAvail: 50, margin: 20, ...(rem.debts || {}) }, m = local.date.slice(0, 7), pays = Object.keys(docs).filter(k => k.startsWith('pay:')).map(k => docs[k]).filter(p => !p.del && p.amount != null && p.debt);
