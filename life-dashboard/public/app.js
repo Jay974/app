@@ -337,7 +337,7 @@ function coachData(mode) {
   if (mode === 'debts') { const av = availableForDebts(curMonth()); return { disponibleCeMoisEur: av.avail, revenusDuMois: av.income, mensualiteCredit: av.creditM, depensesRetenues: av.typical, dettes: debts().filter(d => d.status !== 'paid').map(d => { const st = debtState(d); return { nom: d.name, creancier: d.creditor, montantInitial: d.amount, resteDu: st.rest, tauxPct: d.rate, statut: st.status, versementsAVenir: st.planned.length }; }) }; }
   if (mode === 'budget') {
     const m = ui.bmonth, b = budgetStats(m), pm = (() => { const d = parse(m + '-01'); d.setMonth(d.getMonth() - 1); return budgetStats(ymd(d).slice(0, 7)); })();
-    return { mois: m, revenuNetMensuel: salaryFor(m, c), revenusSupplementaires: [...b.rec.map(r => ({ nom: r.name, montant: r.amount, recurrent: true })), ...b.inc.map(t => ({ nom: t.note, montant: t.amount, date: t.date }))], revenusDuMois: b.income, mensualiteCredit: b.creditM, depensesDuMois: Math.round(b.spent), soldeRestant: Math.round(b.left), joursEcoules: b.elapsed, joursDuMois: b.dim, projectionDepensesFinDeMois: b.proj && Math.round(b.proj), depensesParCategorie: Object.entries(b.byCat).map(([cat, v]) => ({ cat, depense: Math.round(v), limite: b.bud[cat] || null })), limitesSansDepense: CATS.filter(([n]) => b.bud[n] && !b.byCat[n]).map(x => x[0]), moisPrecedent: { depenses: Math.round(pm.spent), parCategorie: pm.byCat }, epargneDisponible: c.savings, depensesFixesDeclarees: c.expenses };
+    return { mois: m, revenuNetMensuel: salaryFor(m, c), revenusSupplementaires: [...b.rec.map(r => ({ nom: r.name, montant: r.amount, recurrent: true })), ...b.inc.map(t => ({ nom: t.note, montant: t.amount, date: t.date }))], revenusDuMois: b.income, mensualiteCredit: b.creditM, depensesDuMois: Math.round(b.spent), chargesFixesDuMois: b.fixed.map(f => ({ nom: f.name, montant: f.amount, categorie: f.cat })), soldeRestant: Math.round(b.left), joursEcoules: b.elapsed, joursDuMois: b.dim, projectionDepensesFinDeMois: b.proj && Math.round(b.proj), depensesParCategorie: Object.entries(b.byCat).map(([cat, v]) => ({ cat, depense: Math.round(v), limite: b.bud[cat] || null })), limitesSansDepense: CATS.filter(([n]) => b.bud[n] && !b.byCat[n]).map(x => x[0]), moisPrecedent: { depenses: Math.round(pm.spent), parCategorie: pm.byCat }, epargneDisponible: c.savings, depensesFixesDeclarees: c.expenses };
   }
   const ms = monthDays(t.slice(0, 7)), worked = ms.filter(d => day(d).work === 'work').length;
   return { credit: { nom: cr.c.name, total: cr.c.total, mensualite: cr.c.monthly, tauxAnnuelPct: cr.c.rate, rembourse: cr.paid, reste: cr.remaining, mensualitesRestantes: cr.monthsLeft, dureeTotaleMois: cr.c.months, finPrevue: cr.end && cr.end.toISOString().slice(0, 10), debut: cr.c.start, derniersVersements: cr.pays.slice(0, 6).map(p => ({ date: p.date, montant: p.amount })) }, salaireNetMensuel: salaryFor(t.slice(0, 7), c), heuresHebdo: weeklyHours(c), emploiDuTemps: c.sched || null, heuresTravailleesCeMois: Math.round(ms.reduce((a, d) => a + workedHours(d, c), 0)), objectifHeuresMois: monthTarget(c) && Math.round(monthTarget(c)), tauxHoraireNet: salaryFor(t.slice(0, 7), c) && monthTarget(c) ? Number((salaryFor(t.slice(0, 7), c) / monthTarget(c)).toFixed(2)) : null, partMensualiteSurSalairePct: salaryFor(t.slice(0, 7), c) && cr.c.monthly ? Number((cr.c.monthly / salaryFor(t.slice(0, 7), c) * 100).toFixed(1)) : null, depensesMensuelles: c.expenses, epargne: c.savings, joursTravaillesCeMois: worked };
@@ -861,6 +861,9 @@ function debtState(d) { // restant dû (versements échus déduits) + statut
   const status = d.status === 'paid' || (paid > 0 && rest <= 0) ? 'paid' : (planned.length || d.status === 'scheduled') ? 'scheduled' : 'pending';
   return { rest, paid, planned, status };
 }
+const prevMonth = m => { const d = parse(m + '-01'); d.setMonth(d.getMonth() - 1); return ymd(d).slice(0, 7); };
+const fixedAll = () => ids('rfix:').map(id => ({ id: id.slice(5), ...val(id) })).filter(f => !f.del && f.amount != null);
+const fixedFor = m => fixedAll().filter(f => (f.from || '0000-00') <= m && (!f.until || f.until >= m)).sort((a, b) => (a.day || 1) - (b.day || 1)); // une seule saisie : elle revient chaque mois
 const sumA = a => a.reduce((s, t) => s + Number(t.amount || 0), 0);
 function budgetStats(m) {
   const c = cfg(), cr = credit(), tx = txs().filter(t => (t.date || '').startsWith(m)).sort((a, b) => b.date.localeCompare(a.date));
@@ -868,13 +871,41 @@ function budgetStats(m) {
   const paid = cr.total ? payments().filter(p => (p.date || '').startsWith(m)) : [];
   const creditM = paid.length ? sumA(paid) : (cr.monthly || 0); // versement réel du mois, sinon la mensualité
   const rec = recurring().filter(r => (r.from || '') <= m), salary = salaryFor(m, c) || 0, extra = sumA(inc) + sumA(rec);
-  const income = salary + extra, spent = sumA(exp), byCat = {};
+  const fixed = fixedFor(m), fixedM = sumA(fixed), spentVar = sumA(exp), income = salary + extra, spent = spentVar + fixedM, byCat = {};
   exp.forEach(t => { byCat[t.cat || 'Autre'] = (byCat[t.cat || 'Autre'] || 0) + Number(t.amount); });
+  fixed.forEach(f => { byCat[f.cat || 'Autre'] = (byCat[f.cat || 'Autre'] || 0) + Number(f.amount); });
   const bud = c.budgets || {}, limit = Object.values(bud).reduce((a, v) => a + (Number(v) || 0), 0);
   const [y, mo] = m.split('-').map(Number), dim = new Date(y, mo, 0).getDate(), cur = today().slice(0, 7);
   const elapsed = m === cur ? new Date().getDate() : m < cur ? dim : 0;
   const debtM = sumA(allPays().filter(p => p.debt && (p.date || '').startsWith(m)));
-  return { tx, inc, rec, salary, extra, income, spent, byCat, bud, limit, creditM, debtM, dim, elapsed, proj: m === cur && elapsed ? spent / elapsed * dim : null, left: income - creditM - debtM - spent };
+  return { fixed, fixedM, spentVar, tx, inc, rec, salary, extra, income, spent, byCat, bud, limit, creditM, debtM, dim, elapsed, proj: m === cur && elapsed ? spentVar / elapsed * dim + fixedM : null, left: income - creditM - debtM - spent };
+}
+function fixedCard(m, s) {
+  const cur = curMonth(), todayD = new Date().getDate();
+  return `<div class="card c12"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">🔁 Charges fixes · ${eur(s.fixedM)} / mois</h3></div>
+  <p class="sub" style="margin:8px 0 12px">Loyer, électricité, internet, assurance, abonnements… : saisis-les <b>une seule fois</b>, elles sont automatiquement comptées chaque mois.</p>
+  <div class="list">${s.fixed.map(f => `<div class="item opr" data-act="fixedit" data-id="${f.id}" role="button" tabindex="0"><span style="font-size:22px">${catIcon(f.cat)}</span><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${esc(f.cat || 'Autre')} · le ${f.day || 1} du mois${f.remind != null ? ` · 🔔 ${f.remind} j avant` : ''}${m === cur ? ((f.day || 1) <= todayD ? ' · <span style="color:var(--ok)">✓ échue</span>' : ' · à venir') : ''}</div></div><b style="white-space:nowrap">−${eur(f.amount)}</b></div>`).join('') || '<div class="empty">Aucune charge fixe pour ce mois</div>'}</div>
+  <form data-form="fix" style="margin-top:14px"><div class="f2" style="gap:8px"><input class="field" name="name" placeholder="Nom (ex. Loyer, Internet…)" required maxlength="50" style="grid-column:1/-1"><input class="field" name="amount" type="number" step="0.01" inputmode="decimal" placeholder="Montant (€)" required><input class="field" name="day" type="number" min="1" max="31" inputmode="numeric" placeholder="Jour du mois (ex. 5)" required>
+  <select class="field" name="cat">${CATS.map(([n]) => `<option ${n === 'Logement' ? 'selected' : ''}>${n}</option>`).join('')}</select><input class="field" name="remind" type="number" min="0" max="14" inputmode="numeric" placeholder="🔔 Prévenir X jours avant (option)"></div>
+  <button class="btn pri" style="width:100%;justify-content:center;margin-top:10px">${ic('plus')}Ajouter la charge fixe</button></form></div>`;
+}
+function fixModal(id, m) {
+  const f = fixedAll().find(x => x.id === id); if (!f) return;
+  const o = openModal(`<form data-form="fixedit"><input type="hidden" name="id" value="${id}"><h2 style="margin-bottom:12px">Modifier la charge fixe</h2>
+  <label class="l">Nom</label><input class="field" name="name" value="${esc(f.name)}" required maxlength="50">
+  <div class="f2" style="margin-top:10px;gap:10px"><div><label class="l">Montant (€)</label><input class="field" name="amount" type="number" step="0.01" inputmode="decimal" value="${f.amount}" required></div><div><label class="l">Jour du mois</label><input class="field" name="day" type="number" min="1" max="31" value="${f.day || 1}" required></div></div>
+  <label class="l" style="margin-top:10px">Catégorie</label><select class="field" name="cat">${CATS.map(([n]) => `<option ${n === f.cat ? 'selected' : ''}>${n}</option>`).join('')}</select>
+  <label class="l" style="margin-top:10px">Rappel (jours avant, vide = aucun)</label><input class="field" name="remind" type="number" min="0" max="14" value="${f.remind ?? ''}">
+  <label class="l" style="margin-top:10px">Appliquer les changements à partir de</label><input class="field" type="month" name="apply" value="${m}" min="${f.from || ''}">
+  <p class="sub" style="margin:6px 0 0">Les mois précédents gardent l’ancien montant (utile quand le loyer augmente).</p>
+  <div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button type="button" class="btn sm danger" id="fixstop">Arrêter dès ${monthName(m)}</button><button type="button" class="btn sm danger" id="fixdel">Supprimer</button></div><div class="row"><button type="button" class="btn" onclick="document.getElementById('ov').remove()">Annuler</button><button class="btn pri">Enregistrer</button></div></div></form>`);
+  $('#fixstop', o).onclick = () => { closeModal(); syncFixBill(f, true); put('rfix:' + id, { until: prevMonth(m) }); toast(`Charge arrêtée à partir de ${monthName(m)}`); };
+  $('#fixdel', o).onclick = () => { if (!confirm('Supprimer cette charge fixe de tous les mois (y compris les mois passés) ?')) return; closeModal(); syncFixBill(f, true); put('rfix:' + id, { del: true }); toast('Charge supprimée'); };
+}
+function syncFixBill(f, remove) { // rappel optionnel avant le prélèvement (réutilise « Autres charges » des Rappels)
+  const cur = { time: '09:00', items: [], ...(val('rem').bills || {}) }, items = (cur.items || []).filter(b => b.id !== f.id);
+  if (!remove && f.remind != null && f.remind !== '') items.push({ id: f.id, name: f.name, day: Number(f.day) || 1, lead: Number(f.remind) || 0, amount: Number(f.amount) || null });
+  put('rem', { bills: { ...cur, items, on: items.length ? true : cur.on } });
 }
 function vBudget() {
   const m = ui.bmonth, s = budgetStats(m), c = cfg(), cur = today().slice(0, 7), t0 = today();
@@ -891,7 +922,7 @@ function vBudget() {
   const ops = Object.keys(groups).sort().reverse().map(d => `<div class="dayhead"><b>${dayLabel(d)}</b><span>${eur(sumA(groups[d].filter(t => t.type !== 'inc')))}</span></div>${groups[d].map(t => `<div class="item opr" data-act="edittx" data-id="${t.id}" role="button" tabindex="0"><span style="font-size:22px">${t.type === 'inc' ? '💰' : catIcon(t.cat)}</span><div class="grow"><div class="t">${esc(t.note || t.cat || 'Autre')}</div><div class="s">${esc(t.type === 'inc' ? 'Revenu' : t.cat || 'Autre')}</div></div><b style="white-space:nowrap;color:${t.type === 'inc' ? 'var(--ok)' : 'inherit'}">${t.type === 'inc' ? '+' : '−'}${eur(t.amount)}</b><button class="x" data-act="deltx" data-id="${t.id}" aria-label="Supprimer">${ic('x')}</button></div>`).join('')}`).join('');
   const isCur = m === cur;
   return head('Budget', 'Revenus, dépenses et limites par catégorie', `<div class="datebar"><button data-act="bmonth" data-m="${shift(-1)}">${ic('l')}</button><span class="d">${monthName(m)}</span><button data-act="bmonth" data-m="${shift(1)}">${ic('r')}</button></div>`) + `<div class="grid">
-  <div class="card c5 hero" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h3>Reste du mois</h3><div class="big">${eur(s.left)}</div><p>Revenus ${eur(s.income)}<br>Crédit ${eur(s.creditM)}${s.debtM ? ` · Dettes ${eur(s.debtM)}` : ''} · Dépenses ${eur(s.spent)}</p></div>${ring('bud', pct, Math.round(pct * 100) + '%', { size: 112 })}</div>
+  <div class="card c5 hero" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h3>Reste du mois</h3><div class="big">${eur(s.left)}</div><p>Revenus ${eur(s.income)}<br>Crédit ${eur(s.creditM)}${s.debtM ? ` · Dettes ${eur(s.debtM)}` : ''} · Dépenses ${eur(s.spent)}${s.fixedM ? ` (dont fixes ${eur(s.fixedM)})` : ''}</p></div>${ring('bud', pct, Math.round(pct * 100) + '%', { size: 112 })}</div>
   <div class="card c7" id="addcard"><div class="seg" style="margin-bottom:12px"><button type="button" class="on" data-act="bmode" data-v="exp">💸 Dépense</button><button type="button" data-act="bmode" data-v="inc">💰 Revenu</button></div>
   <form data-form="tx" id="txform" data-mode="exp"><input type="hidden" name="type" value="exp"><input type="hidden" name="cat" value="${selCat}"><input type="hidden" name="date" value="${isCur ? t0 : m + '-01'}">
   <label class="l">Montant</label><div class="amtwrap"><input name="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" required autocomplete="off" aria-label="Montant en euros"><span>€</span></div>
@@ -901,7 +932,8 @@ function vBudget() {
   ${isCur ? `<label class="l" style="margin-top:12px">Quand ?</label><div class="chips" id="daychips"><button type="button" class="on" data-act="bday" data-d="0">Aujourd’hui</button><button type="button" data-act="bday" data-d="-1">Hier</button><button type="button" data-act="bday" data-d="other">📅 Autre date</button></div><input class="field" type="date" id="bdate" value="${t0}" style="display:none;margin-top:8px">` : `<label class="l" style="margin-top:12px">Date</label><input class="field" type="date" id="bdate" value="${m}-01">`}
   <button class="btn pri bigbtn" id="txsubmit">${ic('plus')}Ajouter la dépense</button></form>
   ${top.length ? `<div class="only-exp" style="margin-top:14px"><label class="l">Dépenses fréquentes (touche pour préremplir)</label><div class="chips">${top.map(f => `<button type="button" data-act="bquick" data-note="${esc(f.note)}" data-cat="${esc(f.cat)}" data-amt="${f.amt}">${catIcon(f.cat)} ${esc(f.note || f.cat)} · ${fmt(f.amt, 0)} €</button>`).join('')}</div></div>` : ''}
-  <p class="sub" style="margin:14px 0 0">Aujourd’hui <b>${eur(todaySp)}</b> · Cette semaine <b>${eur(weekSp)}</b> · Ce mois <b>${eur(s.spent)}</b></p></div>
+  <p class="sub" style="margin:14px 0 0">Aujourd’hui <b>${eur(todaySp)}</b> · Cette semaine <b>${eur(weekSp)}</b> · Ce mois <b>${eur(s.spent)}</b>${s.fixedM ? ` (dont ${eur(s.fixedM)} de charges fixes)` : ''}</p></div>
+  ${fixedCard(m, s)}
   <div class="card c12"><h3>🧾 Opérations de ${monthName(m)} (${s.tx.length})</h3>${s.tx.length ? ops : '<div class="empty">Aucune opération ce mois-ci.<br>Saisis un montant ci-dessus, choisis une catégorie et valide : c’est tout.</div>'}<p class="sub" style="margin:10px 0 0">Touche une ligne pour la modifier ou la supprimer.</p></div>
   <div class="card c12"><h3>💰 Revenus de ${monthName(m)} · ${eur(s.income)}</h3>
     <div class="grid" style="gap:14px"><div class="c6"><div style="margin-bottom:14px">${salaryInput(m)}</div><div class="list"><div class="item"><div class="grow">💼 Salaire net</div><b>${eur(s.salary)}</b></div>
@@ -1094,6 +1126,7 @@ const ACTS = {
   copymon: () => { const m = cfg().sched?.[0]; if (!m) return toast('Renseigne d’abord le lundi'); const sc = { ...(cfg().sched) }; for (let i = 1; i < 5; i++) sc[i] = { ...m }; put('cfg', { sched: sc }); toast('Lundi copié sur lun–ven'); },
   clearsched: () => { if (confirm('Effacer l’emploi du temps type ?')) put('cfg', { sched: null }); },
   bmonth: el => { ui.bmonth = el.dataset.m; render(true); },
+  fixedit: el => fixModal(el.dataset.id, ui.bmonth),
   delrinc: el => { put('rinc:' + el.dataset.id, { del: true }); toast('Revenu récurrent arrêté'); },
   deltx: el => { const id = el.dataset.id; put('tx:' + id, { del: true }); toast('Opération supprimée', { label: 'Annuler', fn: () => put('tx:' + id, { del: false }) }); },
   edittx: el => txModal(el.dataset.id),
@@ -1196,6 +1229,16 @@ document.addEventListener('submit', async e => {
     const rest = debtState(d).rest, n = fd.repeat === 'once' ? 1 : Math.min(Math.ceil(rest / amt), 120), [y, m, d0] = fd.date.split('-').map(Number); let left = rest;
     for (let i = 0; i < n; i++) { const last = new Date(y, m - 1 + i + 1, 0).getDate(), dt = new Date(y, m - 1 + i, Math.min(d0, last)), a = fd.repeat === 'once' ? amt : Math.min(amt, left); left -= a; put('pay:' + uid(), { date: ymd(dt), amount: Math.round(a * 100) / 100, name: `${d.name} (${i + 1}/${n})`, debt: d.id }); }
     put('debt:' + d.id, { status: 'scheduled' }); closeModal(); toast(`${n} versement(s) programmé(s) ✓`);
+  } else if (f.dataset.form === 'fix') {
+    if (!(Number(fd.amount) > 0)) return toast('Saisis un montant');
+    const id = uid(), rec = { name: fd.name.trim(), amount: Math.round(Number(fd.amount) * 100) / 100, cat: fd.cat, day: Math.min(Math.max(parseInt(fd.day) || 1, 1), 31), from: ui.bmonth, remind: fd.remind === '' ? null : Number(fd.remind) };
+    put('rfix:' + id, rec); if (rec.remind != null) syncFixBill({ id, ...rec }); toast('Charge fixe ajoutée : comptée chaque mois ✓');
+  } else if (f.dataset.form === 'fixedit') {
+    const old = fixedAll().find(x => x.id === fd.id); if (!old) return;
+    const rec = { name: fd.name.trim(), amount: Math.round(Number(fd.amount) * 100) / 100, cat: fd.cat, day: Math.min(Math.max(parseInt(fd.day) || 1, 1), 31), remind: fd.remind === '' ? null : Number(fd.remind) }, apply = fd.apply || ui.bmonth;
+    if (apply > (old.from || '0000-00')) { put('rfix:' + old.id, { until: prevMonth(apply) }); const nid = uid(); put('rfix:' + nid, { ...rec, from: apply, until: old.until || null }); syncFixBill(old, true); syncFixBill({ id: nid, ...rec }); }
+    else { put('rfix:' + old.id, rec); syncFixBill({ id: old.id, ...rec }); }
+    closeModal(); toast('Charge fixe modifiée ✓');
   } else if (f.dataset.form === 'inc') {
     if (!(Number(fd.amount) > 0)) return;
     const d = fd.date || today();
