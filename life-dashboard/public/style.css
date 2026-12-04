@@ -222,7 +222,8 @@ select.field option,select.field optgroup{background:var(--bg);color:var(--text)
   main{padding:20px 16px 40px;max-width:none}
   .grid{gap:14px;grid-auto-flow:dense}
   .c3,.c4,.c6{grid-column:span 6}
-  .c5,.c7,.c8,.c12{grid-column:span 12}
+  .c5,.c7,.c8,.c12,.wkcard,.spcard{grid-column:span 12}
+  .wkcard .seg{max-width:420px}
   #toasts{bottom:24px}
 }
 
