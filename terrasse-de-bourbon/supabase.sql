@@ -597,3 +597,36 @@ exception when duplicate_object then null; end $$;
 -- 1. Supabase > Authentication > Users > Add user (e-mail + mot de passe).
 -- 2. Puis ici, avec son e-mail :
 -- insert into public.staff (user_id) select id from auth.users where email = 'prenom@exemple.re';
+
+
+-- ── Clôture de caisse (fiche de caisse numérique, une par jour et par service) ──
+-- Relevé de fin de service : comptage (espèces, tickets restaurant, CB) face aux totaux du ticket X, écarts calculés.
+-- Ce n'est pas un logiciel d'encaissement. Remplie par l'équipe ; une fiche validée n'est modifiable que par un administrateur.
+create table if not exists public.cash_closings (
+  id          uuid primary key default gen_random_uuid(),
+  day         date not null,
+  service     text not null default 'journee' check (service in ('journee', 'midi', 'soir')),
+  manager     text not null default '',
+  data        jsonb not null default '{}'::jsonb,   -- fond d'ouverture, billets, lignes ticket X, tickets restau, CB, sorties, fond de fermeture
+  total_ca    numeric(10,2),                        -- CA compté (espèces + tickets restau + CB)
+  total_ca_x  numeric(10,2),                        -- CA du ticket X
+  status      text not null default 'draft' check (status in ('draft', 'closed')),
+  closed_at   timestamptz,
+  closed_by   uuid,
+  updated_at  timestamptz not null default now(),
+  updated_by  uuid default auth.uid(),
+  unique (day, service)
+);
+alter table public.cash_closings enable row level security;
+drop trigger if exists cash_closings_touch on public.cash_closings;
+create trigger cash_closings_touch before update on public.cash_closings
+  for each row execute function public.touch_updated_at();
+drop policy if exists cash_read on public.cash_closings;
+create policy cash_read on public.cash_closings for select to authenticated using (public.is_staff());
+drop policy if exists cash_insert on public.cash_closings;
+create policy cash_insert on public.cash_closings for insert to authenticated with check (public.is_staff());
+drop policy if exists cash_update on public.cash_closings;
+create policy cash_update on public.cash_closings for update to authenticated
+  using (public.is_staff() and (status = 'draft' or public.is_admin())) with check (public.is_staff());
+drop policy if exists cash_delete on public.cash_closings;
+create policy cash_delete on public.cash_closings for delete to authenticated using (public.is_admin());
