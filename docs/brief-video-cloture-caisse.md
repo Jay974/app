@@ -98,6 +98,21 @@ Voix calme et posée, masculine ou féminine, débit d'environ 150 mots par minu
 
 ## 9. Ressources à fournir au générateur
 
+Les captures sont prêtes dans `docs/captures-cloture-caisse/` (téléphone, 1170 × 2532, données fictives) :
+
+| Fichier | Scène |
+|---|---|
+| `0-fiche-papier-actuelle.jpg` | 1 — la fiche papier actuelle |
+| `1-onglet-caisse-vide.png` | 2 — l'onglet Caisse, fiche vierge |
+| `2-comptage-especes.png` | 3 — comptage des billets face au ticket X |
+| `3-ecart-cb-en-rouge.png` | 4 — écarts : tickets restaurant justes, CB −10 € en rouge |
+| `4-total-ca-et-remarque.png` | 4 — total CA, écart total et remarque |
+| `5-fiche-complete.png` | (plan large, fiche entière) |
+| `6-fiche-validee.png` | 5 — fiche validée et verrouillée |
+| `7-historique-du-mois.png` | 6 — historique du mois, badges « Juste » / « Écart », total du mois |
+
+Autres ressources :
+
 - Captures d'écran de l'onglet Caisse en mode démo (remplir la fiche avec les données ci-dessus), de l'historique du mois et de la fiche validée.
 - Logo et icône « Hub Terrasse » (dossier `terrasse-de-bourbon/icons/` du projet).
 - Une photo de la fiche papier actuelle pour la scène 1.
