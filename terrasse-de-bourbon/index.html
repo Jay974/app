@@ -376,12 +376,13 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 .cash-col + .cash-col { border-left: 1px solid var(--line); }
 .cash-col h4 { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .cash-row { display: flex; align-items: center; gap: 6px; }
-.cash-row .lbl { font-size: 13px; white-space: nowrap; min-width: 46px; }
+.cash-row .lbl { font-size: 13px; white-space: nowrap; min-width: 44px; }
 .cash-row input { flex: 1; min-width: 0; padding: 8px 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
-.cash-row .eq { font-size: 13px; color: var(--muted); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+.cash-row input[data-bill] { flex: none; width: 46px; padding: 8px 2px; text-align: center; }
+.cash-row .eq { font-size: 12px; color: var(--muted); min-width: 0; flex: 1; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .cash-row .mini { flex: none; }
 .cash-add { align-self: flex-start; font-size: 12px; }
-.cash-tot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; padding-top: 6px; border-top: 1px dashed var(--line); margin-top: auto; font-variant-numeric: tabular-nums; }
+.cash-tot { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 700; padding-top: 6px; border-top: 1px dashed var(--line); margin-top: auto; font-variant-numeric: tabular-nums; }
 .cash-ecart { display: flex; justify-content: space-between; padding: 9px 14px; font-weight: 700; font-size: 14px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .cash-ecart.ok { color: var(--ok, #2E7D4F); } .cash-ecart.bad { color: var(--busy); background: var(--busy-soft); }
 .cash-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; }
@@ -2411,19 +2412,19 @@ function renderCashSheet(){
     '<div class="field"><label for="cash-open">Fond de caisse ouverture</label><input class="input" id="cash-open" inputmode="decimal" data-cf="opening" value="' + esc(d.opening) + '" placeholder="0,00"' + dis + '></div></div>' +
     // espèces
     '<div class="cash-sec"><h3>Espèces</h3><div class="cash-cols">' +
-      col('Comptage', BILLS.map(b => '<div class="cash-row"><span class="lbl">' + b + ' € ×</span><input class="input" inputmode="numeric" data-bill="' + b + '" value="' + esc(d.bills[b] == null ? '' : d.bills[b]) + '" placeholder="0"' + dis + '><span class="eq" data-billtot="' + b + '">' + eur(b * num(d.bills[b])) + '</span></div>').join('') +
-        '<div class="cash-row"><span class="lbl">Pièces</span><input class="input" inputmode="decimal" data-cf="coins" value="' + esc(d.coins) + '" placeholder="0,00"' + dis + '></div>', ['cash', t.cash], 'Total espèces') +
-      col('Ticket X', cashListHTML('cash_x', d, locked), ['cashX', t.cashX], 'Total espèces') +
+      col('Comptage', BILLS.map(b => '<div class="cash-row"><span class="lbl">' + b + ' € ×</span><input class="input" inputmode="numeric" data-bill="' + b + '" value="' + esc(d.bills[b] == null ? '' : d.bills[b]) + '" placeholder="0"' + dis + '><span class="eq" data-billtot="' + b + '">' + (b * num(d.bills[b])) + ' €</span></div>').join('') +
+        '<div class="cash-row"><span class="lbl">Pièces</span><input class="input" inputmode="decimal" data-cf="coins" value="' + esc(d.coins) + '" placeholder="0,00"' + dis + '></div>', ['cash', t.cash], 'Total') +
+      col('Ticket X', cashListHTML('cash_x', d, locked), ['cashX', t.cashX], 'Total') +
     '</div><div data-ecart="cash">' + ecartHTML('Écart espèces', t.cash, t.cashX) + '</div></div>' +
     // tickets restaurant
     '<div class="cash-sec"><h3>Tickets restaurant</h3><div class="cash-cols">' +
-      col('Comptage', cashListHTML('tr', d, locked), ['tr', t.tr], 'Total tickets restau') +
-      col('Ticket X', cashListHTML('tr_x', d, locked), ['trX', t.trX], 'Total tickets restau') +
+      col('Comptage', cashListHTML('tr', d, locked), ['tr', t.tr], 'Total') +
+      col('Ticket X', cashListHTML('tr_x', d, locked), ['trX', t.trX], 'Total') +
     '</div><div data-ecart="tr">' + ecartHTML('Écart tickets restaurant', t.tr, t.trX) + '</div></div>' +
     // CB
     '<div class="cash-sec"><h3>Carte bancaire</h3><div class="cash-cols">' +
-      col('CB (TPE)', cashListHTML('cb', d, locked), ['cb', t.cb], 'Total CB') +
-      col('CB ticket X', cashListHTML('cb_x', d, locked), ['cbX', t.cbX], 'Total CB ticket X') +
+      col('CB (TPE)', cashListHTML('cb', d, locked), ['cb', t.cb], 'Total') +
+      col('CB ticket X', cashListHTML('cb_x', d, locked), ['cbX', t.cbX], 'Total') +
     '</div><div data-ecart="cb">' + ecartHTML('Écart CB', t.cb, t.cbX) + '</div></div>' +
     // sorties
     '<div class="cash-sec"><h3>Factures / sorties de caisse</h3><div class="cash-col">' +
@@ -2446,7 +2447,7 @@ function renderCashSheet(){
 /* Recalcule les totaux et écarts sans redessiner la fiche (le clavier reste ouvert). */
 function cashRefresh(){
   const d = CASH.rec.data, t = cashTotals(d);
-  BILLS.forEach(b => { const el = document.querySelector('[data-billtot="' + b + '"]'); if(el) el.textContent = eur(b * num(d.bills[b])); });
+  BILLS.forEach(b => { const el = document.querySelector('[data-billtot="' + b + '"]'); if(el) el.textContent = (b * num(d.bills[b])) + ' €'; });
   Object.keys(t).forEach(k => document.querySelectorAll('[data-tot="' + k + '"]').forEach(el => { el.textContent = eur(t[k]); }));
   const set = (k, lbl, a, b) => { const el = document.querySelector('[data-ecart="' + k + '"]'); if(el) el.innerHTML = ecartHTML(lbl, a, b); };
   set('cash', 'Écart espèces', t.cash, t.cashX); set('tr', 'Écart tickets restaurant', t.tr, t.trX); set('cb', 'Écart CB', t.cb, t.cbX); set('ca', 'Écart total', t.ca, t.caX);
