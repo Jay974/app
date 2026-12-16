@@ -621,14 +621,6 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
   .chips { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; overflow: visible; }
   .items { column-count: 2; column-gap: 36px; padding: 4px 20px; }
   .item { break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
-  /* Réserver : la scène à gauche, le formulaire à droite */
-  #v-book { display: grid; grid-template-columns: 1fr 440px; column-gap: 32px; row-gap: 18px; align-items: start;
-    grid-template-areas: "top top" "title form" "scene form" "cap form" ". form"; grid-template-rows: auto auto auto auto 1fr; }
-  #v-book > .topbar { grid-area: top; }
-  #v-book > .title-block { grid-area: title; }
-  #v-book > .scene { grid-area: scene; }
-  #v-book > .scene-cap { grid-area: cap; margin-top: 0; }
-  #v-book > .sheet { grid-area: form; }
 }
 
 /* iPad : le hub profite de la largeur, demandes sur deux colonnes */
@@ -644,6 +636,178 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 @media (max-width: 520px) { .install { flex-wrap: wrap; } .install .acts { width: 100%; } .install .acts > * { flex: 1; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* ════ Site client, refonte 2026 : en-tête logo centré, carrousel, rubriques rondes, réservation en 3 étapes, e-ticket ════ */
+#client .app { gap: 20px; }
+body:not(.is-hub)::before { background: var(--bg); }
+.ahead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-top: 6px; }
+.ahead .lang-sel { justify-self: start; color: var(--ink); border-color: var(--line-strong); }
+.ahead-r { justify-self: end; display: flex; gap: 2px; position: relative; }
+.ahead-r .dot { top: 0; left: auto; right: 0; }
+.wordmark { text-decoration: none; text-align: center; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.wordmark b { font-family: var(--font-display); font-weight: 700; font-size: 21px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.wordmark small { font-size: 10px; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); margin-top: 5px; white-space: nowrap; }
+.wordmark small::before, .wordmark small::after { content: "·"; margin: 0 6px; }
+.ctop { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 8px; padding-top: 6px; }
+.ctop-t { font-family: var(--font-body); font-size: 16px; font-weight: 600; text-align: center; margin: 0; }
+.ctop .lang-sel { color: var(--ink); border-color: var(--line-strong); padding: 7px 10px; }
+.icon-btn.round { border: 1px solid var(--line-strong); background: var(--surface); }
+.searchrow { display: flex; gap: 10px; align-items: center; }
+.searchrow .search { flex: 1; border-radius: 99px; box-shadow: none; border: 1px solid var(--line); background: var(--surface); }
+.filter-btn { position: relative; width: 50px; height: 50px; flex: none; border-radius: 50%; background: var(--band); color: var(--orange); display: grid; place-items: center; text-decoration: none; }
+:root[data-theme="dark"] .filter-btn { background: var(--surface); border: 1px solid var(--line-strong); }
+.filter-btn .dot { top: 2px; left: auto; right: 2px; }
+/* carrousel */
+.hero-car { display: flex; flex-direction: column; gap: 10px; }
+.hero-track { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 24px; }
+.hero-track::-webkit-scrollbar { display: none; }
+.hslide { scroll-snap-align: start; position: relative; min-height: 236px; border-radius: 24px; overflow: hidden; background: var(--band); color: #F5F2EA; display: grid; grid-template-columns: 1.15fr 1fr; text-decoration: none; }
+.hslide .hs-txt { padding: 20px 4px 20px 20px; display: flex; flex-direction: column; gap: 8px; justify-content: center; position: relative; z-index: 1; }
+.hslide .hs-eye { font-family: 'Parisienne', cursive; font-size: 22px; color: #E8B44C; line-height: 1; }
+.hslide .hs-title { font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1.12; text-transform: uppercase; letter-spacing: .01em; }
+.hslide .hs-title em { color: #E8B44C; font-style: normal; display: block; }
+.hslide p { font-size: 12px; line-height: 1.45; color: rgba(245,242,234,.82); margin: 0; }
+.hslide .hs-cta { align-self: flex-start; margin-top: 4px; display: inline-flex; align-items: center; gap: 8px; background: #C8963E; color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 9px 10px 9px 14px; border-radius: 99px; white-space: nowrap; }
+.hslide .hs-cta .ico { width: 18px; height: 18px; background: #fff; color: #C8963E; border-radius: 50%; padding: 3px; stroke-width: 2.4; }
+.hslide .hs-img { position: relative; }
+.hslide .hs-img img, .hslide .hs-img svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hslide .hs-img::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--band) 0%, transparent 38%); }
+.hero-dots { display: flex; justify-content: center; gap: 6px; }
+.hero-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line-strong); transition: width .2s; }
+.hero-dots i.on { width: 20px; background: var(--gold); }
+/* rubriques rondes */
+.cat-circles { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 2px max(16px, env(safe-area-inset-left, 0px)) 4px; }
+.cat-circles::-webkit-scrollbar { display: none; }
+.ccat { flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+.ccat i { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--ink); font-style: normal; }
+.ccat i svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ccat span { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.2; }
+.ccat.active i { background: var(--band); border-color: var(--band); color: #E8B44C; }
+:root[data-theme="dark"] .ccat.active i { background: var(--gold); border-color: var(--gold); color: #10200F; }
+/* incontournables */
+.pop-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 172px; gap: 12px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 2px max(16px, env(safe-area-inset-left, 0px)) 10px; }
+.pop-scroll::-webkit-scrollbar { display: none; }
+.pop-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); text-decoration: none; color: var(--ink); min-width: 0; }
+.pop-card .pc-img { aspect-ratio: 1.25; background: var(--field); display: grid; place-items: center; }
+.pop-card .pc-img img { width: 100%; height: 100%; object-fit: cover; }
+.pop-card .pc-img .thumb { width: 100%; height: 100%; border-radius: 0; }
+.pc-badge { position: absolute; top: 10px; left: 10px; background: var(--band); color: #F5F2EA; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; }
+.pc-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.pc-body b { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.pc-body small { font-size: 11px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; }
+.pc-foot .price { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
+.fav { width: 34px; height: 34px; border-radius: 50%; background: var(--band); color: #F5F2EA; display: grid; place-items: center; flex: none; }
+.fav .ico { width: 17px; height: 17px; stroke-width: 2; }
+.fav.on { background: var(--gold); color: #fff; }
+.fav.on .ico { fill: currentColor; }
+.item .fav { width: 30px; height: 30px; background: var(--field); color: var(--muted); align-self: center; }
+.item .fav.on { background: var(--gold); color: #fff; }
+.item.has-fav { grid-template-columns: 1fr auto auto; align-items: start; }
+.item.has-photo.has-fav { grid-template-columns: 64px 1fr auto auto; }
+/* carte : bandeau, plan, services */
+.map-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--band); color: #F5F2EA; text-decoration: none; }
+.map-card > .ico { color: #E8B44C; }
+.map-card div { flex: 1; display: flex; flex-direction: column; }
+.map-card div span { font-size: 12px; color: rgba(245,242,234,.75); }
+.map-go { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #E8B44C; }
+.zone-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.zone-card { border-radius: 18px; }
+.svc-row { gap: 10px; }
+.svc-card { border-radius: 18px; }
+.foot { padding-top: 6px; }
+/* filtres */
+.fsheet { position: fixed; inset: 0; z-index: 90; background: rgba(10,20,10,.45); display: flex; align-items: flex-end; justify-content: center; }
+.fsheet > div { width: 100%; max-width: 480px; background: var(--sheet); border-radius: 26px 26px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; max-height: 86vh; overflow: auto; }
+.fsheet h3 { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.fchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fchip { padding: 8px 14px; border-radius: 99px; background: var(--field); font-size: 13px; font-weight: 600; color: var(--ink); border: 1px solid transparent; }
+.fchip.on { background: var(--band); color: #F5F2EA; }
+:root[data-theme="dark"] .fchip.on { background: var(--gold); color: #10200F; }
+.fbar { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+/* réservation en étapes */
+.bsteps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; counter-reset: s; }
+.bsteps li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--faint); text-align: center; position: relative; }
+.bsteps li span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--field); color: var(--muted); font-weight: 700; font-size: 13px; position: relative; z-index: 1; }
+.bsteps li + li::before { content: ""; position: absolute; top: 14px; right: 50%; width: 100%; height: 2px; background: var(--line); }
+.bsteps li.on, .bsteps li.done { color: var(--ink); }
+.bsteps li.on span, .bsteps li.done span { background: var(--band); color: #E8B44C; }
+.bsteps li.done + li::before, .bsteps li.on::before { background: var(--gold); }
+:root[data-theme="dark"] .bsteps li.on span, :root[data-theme="dark"] .bsteps li.done span { background: var(--gold); color: #10200F; }
+.bform { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.bform .bstep, .bform .q { min-width: 0; }
+.bstep { display: flex; flex-direction: column; gap: 22px; }
+.bstep .q { display: flex; flex-direction: column; gap: 10px; }
+.bstep .h3 { font-family: var(--font-body); font-size: 14px; font-weight: 700; }
+.gstep { display: grid; grid-template-columns: 52px 1fr 52px; gap: 10px; align-items: center; }
+.gstep .step-btn { width: 52px; height: 52px; border: 0; background: var(--band); color: #E8B44C; font-size: 24px; }
+:root[data-theme="dark"] .gstep .step-btn { background: var(--gold); color: #10200F; }
+.gstep .step-val { background: var(--field); border-radius: 99px; padding: 13px 0; font-size: 18px; }
+.days { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); gap: 8px; }
+.day { width: 64px; border-radius: 99px; padding: 10px 0; background: var(--field); }
+.day.other { width: 80px; }
+#slots .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#slots .slots .chip { justify-content: center; padding: 11px 0; border-radius: 99px; font-size: 14px; }
+#slots .slots .note { grid-column: 1 / -1; }
+.ztabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+.ztab { padding: 10px 2px; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ztab.active { color: var(--ink); border-color: var(--gold); }
+.zprev { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); display: grid; grid-template-columns: 120px 1fr; align-items: center; background: var(--surface); }
+.zprev .scene svg { aspect-ratio: 1; }
+.zprev div.txt { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.zprev b { font-size: 15px; } .zprev span { font-size: 12px; color: var(--muted); }
+.bbar { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 5; padding-top: 6px; background: linear-gradient(transparent, var(--bg) 30%); }
+.bbar .btn-primary { width: 100%; border-radius: 99px; }
+.rsum { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+.rsum-head { display: flex; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px dashed var(--line-strong); }
+.rsum-head img { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; }
+.rsum-head div { display: flex; flex-direction: column; } .rsum-head span { font-size: 12px; color: var(--muted); }
+.rgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.rgrid div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rgrid dt { font-size: 11px; color: var(--faint); }
+.rgrid dd { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.rgrid .wide { grid-column: 1 / -1; }
+/* suivi / e-ticket */
+.t-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: 4px; }
+.t-hero .mark { width: 84px; height: 84px; border: 0; }
+.t-hero .mark .ico { width: 38px; height: 38px; stroke-width: 2.4; }
+.t-hero .mark.ok { background: var(--band); color: #E8B44C; }
+:root[data-theme="dark"] .t-hero .mark.ok { background: var(--gold); color: #10200F; }
+.t-hero .h1 { font-size: 24px; }
+.t-code { font-size: 12px; color: var(--muted); letter-spacing: .04em; } .t-code b { color: var(--gold); }
+.eticket { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; border: 1px dashed var(--line-strong); border-radius: 18px; background: #fff; }
+.eticket .qr { width: 168px; height: 168px; } .eticket .qr svg { width: 100%; height: 100%; }
+.eticket p { font-size: 12px; color: #1A2F1A; }
+.t-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.t-acts .btn-line { justify-content: center; text-decoration: none; }
+/* mes résas */
+.mtabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+.mtabs button { padding: 10px 0; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.mtabs button.active { color: var(--ink); border-color: var(--gold); }
+.mcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+.mcard-top { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); }
+.mcard-top img { width: 58px; height: 58px; border-radius: 14px; object-fit: cover; }
+.mcard-top div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mcard-top b { font-size: 15px; } .mcard-top span { font-size: 12px; color: var(--muted); }
+.mcard-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mcard-acts > * { justify-content: center; text-decoration: none; padding: 10px; font-size: 13px; border-radius: 99px; }
+/* navigation : bouton central */
+#client-nav .nav-inner { grid-template-columns: repeat(5, 1fr); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(15,26,15,.14); border-radius: 26px; overflow: visible; }
+#client-nav .nav-btn { color: var(--muted); }
+#client-nav .nav-btn.active { color: var(--gold); }
+#client-nav .nav-fab { color: var(--ink); }
+#client-nav .fab { width: 58px; height: 58px; margin-top: -30px; margin-bottom: 2px; border-radius: 50%; background: var(--band); color: #E8B44C; display: grid; place-items: center; border: 5px solid var(--bg); box-shadow: 0 6px 18px rgba(15,26,15,.25); }
+:root[data-theme="dark"] #client-nav .fab { background: var(--gold); color: #10200F; }
+#client-nav .nav-fab.active .fab { background: var(--gold); color: #fff; }
+.status-bar { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 900px) {
+  #v-home { display: flex; max-width: 1040px; }
+  .hslide { min-height: 320px; } .hslide .hs-title { font-size: 34px; } .hslide .hs-txt { padding: 36px; }
+  .pop-scroll { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .cat-circles { flex-wrap: wrap; justify-content: center; margin-inline: 0; overflow: visible; padding-inline: 0; }
+  #v-book { display: flex; max-width: 620px; }
+  #v-menu { max-width: 1040px; }
+  .bbar { bottom: 100px; }
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -663,6 +827,8 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
   <symbol id="i-plan" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="4.5" ry="3"/><rect x="10" y="3.5" width="4" height="3" rx="1"/><rect x="10" y="17.5" width="4" height="3" rx="1"/><rect x="2.5" y="10.5" width="3" height="3" rx="1"/><rect x="18.5" y="10.5" width="3" height="3" rx="1"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2m0 8v2a2 2 0 0 1-2 2h-2m-8 0H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
   <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></symbol>
   <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.3.2 4 1.8 4.5 4.4"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
@@ -692,148 +858,157 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 
   <!-- Accueil -->
   <div id="v-home" class="app cpad" hidden>
-    <header class="band lift">
-      <div class="band-top">
-        <span class="brand"><span class="brand-mark"><svg><use href="#i-pin"/></svg></span><span data-c="name">La Terrasse de Bourbon</span></span>
-        <span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span>
-      </div>
-      <div class="title-block">
-        <p class="hello" id="hello">Bonsoir</p>
-        <h1 class="h1"><span data-c="tagline">Restaurant &amp; cocktail bar</span> <em data-c="city">à Saint-Denis</em></h1>
-      </div>
-      <label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="home-search" type="search" placeholder="Un plat, un cocktail…" aria-label="Chercher dans la carte" enterkeyhint="search"></label>
+    <header class="ahead">
+      <select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select>
+      <a class="wordmark" href="#" id="wordmark" aria-label="La Terrasse de Bourbon"><b>La Terrasse</b><small>de Bourbon</small></a>
+      <span class="ahead-r"><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button><a class="icon-btn" href="#favoris" aria-label="Mes favoris"><svg class="ico"><use href="#i-heart"/></svg><span class="dot" id="fav-dot" hidden></span></a></span>
     </header>
-    <a class="hero" href="#reserver">
-      <div class="scene" id="scene-home" aria-hidden="true"></div>
-      <div class="hero-txt"><span class="hero-eyebrow" id="hero-eyebrow">Ce soir à Saint-Denis</span><span class="hero-title">Réserver une table</span></div>
-      <span class="hero-go"><svg class="ico"><use href="#i-arrow"/></svg></span>
-    </a>
-    <div id="home-promo"></div>
+    <div class="searchrow">
+      <label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="home-search" type="search" placeholder="Un plat, un cocktail…" aria-label="Chercher dans la carte" enterkeyhint="search"></label>
+      <a class="filter-btn" href="#carte" data-open-filter aria-label="Filtrer la carte"><svg class="ico"><use href="#i-filter"/></svg></a>
+    </div>
+    <section class="hero-car" aria-label="À la une">
+      <div class="hero-track" id="hero-track"></div>
+      <div class="hero-dots" id="hero-dots"></div>
+    </section>
+    <div class="cat-circles" id="home-cats" role="group" aria-label="Catégories"></div>
     <div id="home-hh"></div>
+    <section class="sec">
+      <div class="sec-head"><h2 class="h2">Les incontournables</h2><a href="#carte">Voir tout →</a></div>
+      <div class="pop-scroll" id="home-dishes"></div>
+    </section>
     <section class="sec" id="home-bar-sec" hidden>
       <div class="sec-head"><h2 class="h2">Les suggestions du bar</h2><a href="#carte" data-pick-cat="cocktails">Voir les cocktails →</a></div>
       <div class="dish-scroll bar-scroll" id="home-bar"></div>
       <p class="legal">L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
     </section>
+    <div id="home-promo"></div>
     <div id="home-loyal"></div>
-    <section class="sec">
-      <div class="sec-head"><h2 class="h2">Les services</h2></div>
-      <div class="svc-row" id="svc-row"></div>
-      <p class="note" data-c="hoursText" data-hide-empty></p>
-    </section>
     <section class="sec">
       <div class="sec-head"><h2 class="h2">Où vous installer</h2></div>
       <div class="zone-row" id="zone-row"></div>
     </section>
     <section class="sec">
-      <div class="sec-head"><h2 class="h2">À la carte</h2><a href="#carte">Voir la carte →</a></div>
-      <div class="dish-scroll" id="home-dishes"></div>
+      <div class="sec-head"><h2 class="h2">Les services</h2></div>
+      <div class="svc-row" id="svc-row"></div>
+      <p class="note" data-c="hoursText" data-hide-empty></p>
     </section>
+    <a class="map-card" id="home-map" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg><div><b>Nous trouver</b><span data-c="city">à Saint-Denis</span></div><span class="map-go">Itinéraire <svg class="ico"><use href="#i-arrow"/></svg></span></a>
     <div class="foot"><span>Réservations : <b class="num" data-c="phone">+262 692 25 35 38</b></span><span data-c="address" data-hide-empty></span><span data-c="instagram" data-hide-empty>@LaTerrasseDeBourbon</span><span class="foot-links"><a href="#mentions-legales">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="/equipe">Espace équipe</a></span></div>
   </div>
 
   <!-- Carte -->
   <div id="v-menu" class="app cpad" hidden>
-    <header class="band">
-      <div class="band-top">
-        <span class="brand"><span class="brand-mark"><svg><use href="#i-pin"/></svg></span>La carte</span>
-        <span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span>
-      </div>
+    <header class="ctop"><a class="icon-btn round" href="#" aria-label="Accueil"><svg class="ico"><use href="#i-back"/></svg></a><h1 class="ctop-t">La carte</h1><span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span></header>
+    <div class="searchrow">
       <label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="menu-search" type="search" placeholder="Un plat, un cocktail…" aria-label="Chercher dans la carte"></label>
-      <div class="chips" id="menu-cats" role="group" aria-label="Catégories"></div>
-    </header>
+      <button class="filter-btn" type="button" id="btn-filter" aria-label="Filtrer la carte"><svg class="ico"><use href="#i-filter"/></svg><span class="dot" id="filter-dot" hidden></span></button>
+    </div>
+    <div class="cat-circles" id="menu-cats" role="group" aria-label="Catégories"></div>
     <div class="stack" id="menu-body" style="gap:14px"></div>
+  </div>
+
+  <!-- Favoris -->
+  <div id="v-favs" class="app cpad" hidden>
+    <header class="ctop"><a class="icon-btn round" href="#" aria-label="Accueil"><svg class="ico"><use href="#i-back"/></svg></a><h1 class="ctop-t">Mes favoris</h1><span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span></header>
+    <p class="note">Touchez le cœur d'un plat ou d'un cocktail pour le retrouver ici et le montrer au serveur.</p>
+    <div class="stack" id="favs-body" style="gap:14px"></div>
   </div>
 
   <!-- Réserver -->
   <div id="v-book" class="app cpad" hidden>
-    <div class="topbar">
-      <a class="icon-btn" href="#" aria-label="Accueil"><svg class="ico"><use href="#i-back"/></svg></a>
-      <span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span>
-    </div>
-    <div class="title-block"><span class="eyebrow">La Terrasse de Bourbon</span><h1 class="h1">Réserver une table</h1></div>
-    <div class="scene framed" id="scene-book" aria-hidden="true"></div>
-    <p class="scene-cap" id="scene-cap"></p>
-    <form class="sheet" id="book-form" novalidate>
-      <div class="q">
-        <h2 class="h3">Quel jour ?</h2>
-        <div class="days" id="days" role="group" aria-label="Date"></div>
-      </div>
-      <div class="q">
-        <h2 class="h3">À quelle heure ?</h2>
-        <div id="slots" class="stack" style="gap:12px"></div>
-      </div>
-      <div class="q">
-        <div class="row-between">
-          <h2 class="h3">Combien serez-vous ?</h2>
-          <div class="stepper">
+    <header class="ctop"><button class="icon-btn round" type="button" id="btn-book-back" aria-label="Retour"><svg class="ico"><use href="#i-back"/></svg></button><h1 class="ctop-t">Réserver une table</h1><span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span></header>
+    <ol class="bsteps" id="bsteps"><li class="on"><span>1</span>Votre table</li><li><span>2</span>Vos coordonnées</li><li><span>3</span>Récapitulatif</li></ol>
+    <div class="scene framed" id="scene-book" aria-hidden="true" hidden></div>
+    <p class="scene-cap" id="scene-cap" hidden></p>
+    <form class="bform" id="book-form" novalidate>
+      <section class="bstep" data-step="1">
+        <div class="q">
+          <h2 class="h3">Personnes</h2>
+          <div class="gstep">
             <button type="button" class="step-btn" data-guests="-1" aria-label="Une personne de moins">−</button>
             <span class="step-val" id="guest-count" aria-live="polite">2</span>
             <button type="button" class="step-btn" data-guests="1" aria-label="Une personne de plus">+</button>
           </div>
         </div>
-      </div>
-      <div class="q">
-        <h2 class="h3">Votre préférence</h2>
-        <div class="slots" role="group" aria-label="Espace souhaité">
-          <button type="button" class="chip active" data-zone="">Peu importe</button>
-          <button type="button" class="chip" data-zone="int">Intérieur</button>
-          <button type="button" class="chip" data-zone="ter">Terrasse</button>
-          <button type="button" class="chip" data-zone="rof">Rooftop</button>
+        <div class="q">
+          <h2 class="h3">Date</h2>
+          <div class="days" id="days" role="group" aria-label="Date"></div>
         </div>
-        <p class="note">L'équipe vous place selon les disponibilités du service.</p>
-      </div>
-      <div class="divider"></div>
-      <div class="fields">
-        <div class="row2">
+        <div class="q">
+          <h2 class="h3">Heure</h2>
+          <div id="slots" class="stack" style="gap:14px"></div>
+        </div>
+        <div class="q">
+          <h2 class="h3">Où souhaitez-vous vous installer ?</h2>
+          <div class="ztabs" role="group" aria-label="Espace souhaité">
+            <button type="button" class="ztab active" data-zone="">Peu importe</button>
+            <button type="button" class="ztab" data-zone="int">Intérieur</button>
+            <button type="button" class="ztab" data-zone="ter">Terrasse</button>
+            <button type="button" class="ztab" data-zone="rof">Rooftop</button>
+          </div>
+          <div class="zprev" id="zone-preview"></div>
+          <p class="note">L'équipe vous place selon les disponibilités du service.</p>
+        </div>
+      </section>
+      <section class="bstep" data-step="2" hidden>
+        <div class="fields">
           <div class="field"><label for="f-name">Nom *</label><input class="input" id="f-name" autocomplete="family-name" placeholder="Votre nom" maxlength="80" required></div>
           <div class="field"><label for="f-tel">Téléphone *</label><input class="input" id="f-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0692 00 00 00" maxlength="30" required></div>
+          <div class="field" id="f-email-field" hidden><label for="f-email">E-mail (facultatif)</label><input class="input" id="f-email" type="email" inputmode="email" autocomplete="email" placeholder="Pour recevoir la confirmation par e-mail" maxlength="120"></div>
+          <div class="field"><label for="f-occasion">Occasion</label><select class="input" id="f-occasion"><option value="">Aucune en particulier</option><option value="Anniversaire">Anniversaire</option><option value="Dîner en amoureux">Dîner en amoureux</option><option value="Entre amis">Entre amis</option><option value="En famille">En famille</option><option value="Repas d'affaires">Repas d'affaires</option><option value="Afterwork">Afterwork</option><option value="Autre fête">Autre fête</option></select></div>
+          <div class="field"><label for="f-notes">Allergies, demande particulière</label><textarea class="input" id="f-notes" placeholder="Anniversaire, poussette, intolérance…" maxlength="480"></textarea></div>
+          <label class="consent" for="f-optin"><input type="checkbox" id="f-optin"><span>J'accepte de recevoir les offres et l'actualité de La Terrasse de Bourbon par SMS, WhatsApp ou e-mail. Désinscription possible à tout moment.</span></label>
+          <p class="privacy">Vos coordonnées servent à gérer votre réservation<span data-email-only hidden> (votre e-mail, si vous l'indiquez, à vous envoyer la confirmation)</span> et, seulement si vous cochez la case, à vous envoyer nos offres. Elles ne sont jamais cédées.</p>
         </div>
-        <div class="field" id="f-email-field" hidden><label for="f-email">E-mail (facultatif)</label><input class="input" id="f-email" type="email" inputmode="email" autocomplete="email" placeholder="Pour recevoir la confirmation par e-mail" maxlength="120"></div>
-        <div class="field"><label for="f-notes">Occasion, allergies, demande</label><textarea class="input" id="f-notes" placeholder="Anniversaire, poussette, intolérance…" maxlength="500"></textarea></div>
-        <label class="consent" for="f-optin"><input type="checkbox" id="f-optin"><span>J'accepte de recevoir les offres et l'actualité de La Terrasse de Bourbon par SMS, WhatsApp ou e-mail. Désinscription possible à tout moment.</span></label>
-        <p class="privacy">Vos coordonnées servent à gérer votre réservation<span data-email-only hidden> (votre e-mail, si vous l'indiquez, à vous envoyer la confirmation)</span> et, seulement si vous cochez la case, à vous envoyer nos offres. Elles ne sont jamais cédées.</p>
-      </div>
+      </section>
+      <section class="bstep" data-step="3" hidden>
+        <div class="rsum">
+          <div class="rsum-head"><img src="/icons/icon-192.png" alt=""><div><b data-c="name">La Terrasse de Bourbon</b><span data-c="city">à Saint-Denis</span></div></div>
+          <dl class="rgrid" id="book-recap"></dl>
+        </div>
+        <p class="note" id="book-note">Chaque demande est confirmée par l'équipe. Vous suivez la réponse en direct.</p>
+      </section>
       <p class="st err" id="f-err" role="alert"></p>
-      <button class="btn-primary" type="submit" id="btn-book">Envoyer ma demande</button>
-      <p class="note" style="text-align:center;margin-top:-8px" id="book-note">Chaque demande est confirmée par l'équipe. Vous suivez la réponse en direct.</p>
+      <div class="bbar"><button class="btn-primary" type="button" id="btn-book-next">Continuer</button><button class="btn-primary" type="submit" id="btn-book" hidden>Confirmer ma demande</button></div>
     </form>
   </div>
 
   <!-- Mes réservations -->
   <div id="v-mine" class="app cpad" hidden>
-    <div class="topbar">
-      <a class="icon-btn" href="#" aria-label="Accueil"><svg class="ico"><use href="#i-back"/></svg></a>
-      <span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span>
-    </div>
-    <div class="title-block"><span class="eyebrow">Sur cet appareil</span><h1 class="h1">Mes réservations</h1></div>
+    <header class="ctop"><a class="icon-btn round" href="#" aria-label="Accueil"><svg class="ico"><use href="#i-back"/></svg></a><h1 class="ctop-t">Mes réservations</h1><span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span></header>
+    <div class="mtabs" role="tablist"><button class="active" data-mtab="up" type="button">À venir</button><button data-mtab="past" type="button">Passées</button><button data-mtab="off" type="button">Annulées</button></div>
     <div class="list" id="mine-list"></div>
+    <p class="note" style="text-align:center">Réservations faites depuis cet appareil.</p>
   </div>
 
   <!-- Suivi -->
   <div id="v-legal" class="app cpad" hidden>
-    <div class="topbar">
-      <a class="icon-btn" href="#" aria-label="Accueil"><svg class="ico"><use href="#i-back"/></svg></a>
-      <span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span>
-    </div>
+    <header class="ctop"><a class="icon-btn round" href="#" aria-label="Accueil"><svg class="ico"><use href="#i-back"/></svg></a><span class="ctop-t"></span><span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span></header>
     <div class="legal-page" id="legal-body"></div>
   </div>
 
   <div id="v-track" class="app cpad" hidden>
-    <div class="topbar">
-      <a class="icon-btn" href="#mes-reservations" aria-label="Mes réservations"><svg class="ico"><use href="#i-back"/></svg></a>
-      <span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span>
-    </div>
-    <div class="mark" id="t-mark"><svg class="ico"><use href="#i-clock"/></svg></div>
-    <div class="title-block">
+    <header class="ctop"><a class="icon-btn round" href="#mes-reservations" aria-label="Mes réservations"><svg class="ico"><use href="#i-back"/></svg></a><h1 class="ctop-t">Ma réservation</h1><span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span></header>
+    <div class="t-hero">
+      <div class="mark" id="t-mark"><svg class="ico"><use href="#i-clock"/></svg></div>
+      <h2 class="h1" id="t-title">Chargement…</h2>
       <span class="eyebrow" id="t-eyebrow">Votre réservation</span>
-      <h1 class="h1" id="t-title">Chargement…</h1>
+      <span class="t-code" id="t-code" hidden></span>
     </div>
     <div class="sheet" id="t-sheet" hidden>
       <span class="status pending" id="t-status">En attente de confirmation</span>
       <div class="steps" id="t-steps"><span class="on"></span><span></span><span></span></div>
       <div class="steps-lbl" id="t-steps-lbl"><span>Envoyée</span><span>Vue par l'équipe</span><span>Confirmée</span></div>
-      <dl class="recap" id="t-recap"></dl>
+      <dl class="rgrid" id="t-recap"></dl>
+      <div class="eticket" id="t-ticket" hidden>
+        <div class="qr" id="t-qr" aria-label="QR code de la réservation"></div>
+        <p>Présentez ce code à l'accueil</p>
+      </div>
+      <div class="t-acts" id="t-acts">
+        <a class="btn-line" id="btn-route" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg>Itinéraire</a>
+        <button class="btn-line" id="btn-ics" type="button"><svg class="ico"><use href="#i-cal"/></svg>Calendrier</button>
+      </div>
       <p class="note" id="t-note"></p>
       <div id="t-edit" class="stack" style="gap:12px" hidden>
         <div class="row2"><div class="field"><label for="e-date">Jour</label><input class="input" type="date" id="e-date"></div>
@@ -858,8 +1033,9 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
     <div class="nav-inner">
       <a class="nav-btn" href="#" data-nav="home"><svg class="ico"><use href="#i-home"/></svg>Accueil</a>
       <a class="nav-btn" href="#carte" data-nav="menu"><svg class="ico"><use href="#i-menu"/></svg>Carte</a>
-      <a class="nav-btn" href="#reserver" data-nav="book"><svg class="ico"><use href="#i-cal"/></svg>Réserver</a>
+      <a class="nav-btn nav-fab" href="#reserver" data-nav="book"><span class="fab"><svg class="ico"><use href="#i-cal"/></svg></span>Réserver</a>
       <a class="nav-btn" href="#mes-reservations" data-nav="mine"><svg class="ico"><use href="#i-ticket"/></svg>Mes résas<span class="dot" id="mine-dot" hidden></span></a>
+      <a class="nav-btn" href="#favoris" data-nav="favs"><svg class="ico"><use href="#i-heart"/></svg>Favoris</a>
     </div>
   </nav>
 </div>
@@ -1413,14 +1589,14 @@ function tr(fr, vars){
 function loadI18n(){
   if(I18N_READY || curLang() === 'fr') return Promise.resolve();
   if(loadI18n._p) return loadI18n._p;
-  return loadI18n._p = new Promise(ok => { const sc = document.createElement('script'); sc.src = '/i18n.js?v=1'; sc.onload = () => { I18N_READY = true; ok(); }; sc.onerror = () => ok(); document.head.appendChild(sc); });
+  return loadI18n._p = new Promise(ok => { const sc = document.createElement('script'); sc.src = '/i18n.js?v=2'; sc.onload = () => { I18N_READY = true; ok(); }; sc.onerror = () => ok(); document.head.appendChild(sc); });
 }
 const L10N_ATTRS = ['placeholder', 'aria-label', 'title'];
 let l10nBusy = false;
 function localize(root){
   root = root || $('client'); if(!root) return;
   l10nBusy = true;
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && (/^(SCRIPT|STYLE|OPTION)$/.test(n.parentNode.nodeName) || (n.parentNode.closest && n.parentNode.closest('[data-no-l10n="1"],.lang-sel'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) || (n.parentNode.closest && n.parentNode.closest('[data-no-l10n="1"],.lang-sel'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   let n;
   while((n = w.nextNode())){
     const v = n.nodeValue; if(!v || !v.trim()) continue;
@@ -1885,14 +2061,14 @@ function tileSVG(t){ const n = Math.min(t.cap, 10); return '<svg viewBox="0 0 12
 const EMPTY_SVG = '<svg viewBox="0 0 120 70">' + seatsSVG(4, 60, 35, 1.1) + '</svg>';
 
 /* ── ROUTAGE ────────────────────────────────────────────── */
-const ROUTES = { '': 'home', accueil: 'home', carte: 'menu', reserver: 'book', 'mes-reservations': 'mine', equipe: 'hub', 'mentions-legales': 'legal', confidentialite: 'legal' };
+const ROUTES = { '': 'home', accueil: 'home', carte: 'menu', reserver: 'book', 'mes-reservations': 'mine', equipe: 'hub', 'mentions-legales': 'legal', confidentialite: 'legal', favoris: 'favs' };
 function route(){
   const h = location.hash.slice(1);
   const view = location.pathname.indexOf('/equipe') === 0 ? 'hub' : h.indexOf('suivi-') === 0 ? 'track' : (ROUTES[h] || 'home');
   const hub = view === 'hub';
   document.body.classList.toggle('is-hub', hub);
   $('client').hidden = hub; $('view-hub').hidden = !hub;
-  ['home','menu','book','mine','track','legal'].forEach(v => $('v-' + v).hidden = v !== view);
+  ['home','menu','book','mine','track','legal','favs'].forEach(v => $('v-' + v).hidden = v !== view);
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === view || (view === 'track' && a.dataset.nav === 'mine')));
   clearInterval(trackTimer);
   if(view === 'home') renderHome();
@@ -1901,6 +2077,9 @@ function route(){
   if(view === 'mine') renderMine();
   if(view === 'track') openTrack(h.slice(6));
   if(view === 'legal') renderLegal(h);
+  if(view === 'favs') renderFavs();
+  clearInterval(heroTimer);
+  if(view === 'home') startHero();
   if(hub) openHub();
   renderStatusBar(view);
   if(!hub) document.title = RESTO;
@@ -1921,17 +2100,74 @@ function themeColor(){
 }
 
 /* ── CLIENT : ACCUEIL ───────────────────────────────────── */
+/* Lien itinéraire (Google Maps) vers le restaurant. */
+function mapsUrl(){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(RESTO + ' ' + (CONTACT.address || 'Saint-Denis, La Réunion')); }
+/* Favoris (sur cet appareil) : clé = rubrique + nom du plat. */
+function favs(){ try { return JSON.parse(localStorage.getItem('tdb_favs') || '[]'); } catch(e){ return []; } }
+const favKey = (c, it) => c.id + '|' + ((it[5] && it[5].id) || it[0]);
+function favBtn(key){ const on = favs().indexOf(key) >= 0; return '<button class="fav' + (on ? ' on' : '') + '" type="button" data-fav="' + esc(key) + '" aria-label="' + (on ? 'Retirer des favoris' : 'Ajouter aux favoris') + '" aria-pressed="' + on + '"><svg class="ico"><use href="#i-heart"/></svg></button>'; }
+function toggleFav(key){
+  const l = favs(), k = l.indexOf(key);
+  if(k >= 0) l.splice(k, 1); else l.push(key);
+  try { localStorage.setItem('tdb_favs', JSON.stringify(l.slice(-80))); } catch(e){}
+  document.querySelectorAll('[data-fav="' + CSS.escape(key) + '"]').forEach(b => { b.classList.toggle('on', k < 0); b.setAttribute('aria-pressed', k < 0); });
+  updateFavDot();
+  if(location.hash === '#favoris') renderFavs();
+  toast(k < 0 ? 'Ajouté à vos favoris' : 'Retiré de vos favoris');
+}
+function updateFavDot(){ const n = favs().length; const d = $('fav-dot'); if(d){ d.hidden = !n; d.textContent = n; } }
+function allItems(){ const out = []; MENU_CATS.forEach(c => c.groups.forEach(g => g[1].forEach(it => out.push([c, g[0], it])))); return out; }
+function renderFavs(){
+  const keys = favs(), its = allItems().filter(([c, , it]) => keys.indexOf(favKey(c, it)) >= 0);
+  $('favs-body').innerHTML = its.length ? '<div class="items">' + its.map(([c, , it]) => itemHTML(it, c)).join('') + '</div>' + (its.some(([c]) => c.alcohol) ? '<p class="legal">L\'abus d\'alcool est dangereux pour la santé, à consommer avec modération.</p>' : '')
+    : '<div class="empty">' + EMPTY_SVG + 'Aucun favori pour l\'instant.<a class="btn-primary btn-sm" href="#carte" style="margin-top:4px">Voir la carte</a></div>';
+}
+/* Rubriques en cercles (accueil et carte). */
+function catCircles(active, withAll){
+  return (withAll ? '<button class="ccat' + (!active ? ' active' : '') + '" type="button" data-cat=""><i>' + ico('i-menu', '') + '</i><span>Toute la carte</span></button>' : '') +
+    MENU_CATS.map(c => '<button class="ccat' + (active === c.id ? ' active' : '') + '" type="button" ' + (withAll ? 'data-cat' : 'data-go-cat') + '="' + c.id + '"><i>' + ico(c.icon, '') + '</i><span>' + esc(c.label) + '</span></button>').join('');
+}
+/* Carrousel de l'accueil : réservation, offre du moment, happy hour / bar. */
+let heroTimer = null;
+function heroSlides(){
+  const svc = autoSvc(), photos = allItems().filter(([, , it]) => it[5] && it[5].photo && it[5].available !== false);
+  const food = photos.find(([c, , it]) => c.food && it[4]) || photos.find(([c]) => c.food), drink = photos.find(([c]) => !c.food);
+  const img = (x, fallback) => x ? '<img src="' + esc(x[2][5].photo) + '" alt="" loading="lazy">' : fallback;
+  const slides = [];
+  slides.push({ href: '#reserver', eye: ({ midi: 'Ce midi', hh: 'Ce soir', soir: 'Ce soir' })[svc], title: 'Sous les guirlandes.<em>Face à la ville.</em>', text: 'Terrasse, rooftop et cocktails au cœur de Saint-Denis.', cta: 'Réserver une table', img: img(food, sceneSVG('home', svc, 'rof', svc === 'midi' ? 0 : 14)) });
+  if(PROMO && PROMO.on && PROMO.title && !(PROMO.until && PROMO.until < today()))
+    slides.push({ href: '#reserver', eye: PROMO.tag || 'Offre limitée', title: esc(PROMO.title), text: PROMO.text || PROMO.dates || '', cta: PROMO.cta || 'Réserver ma table', img: img(drink || food, sceneSVG('home', 'soir', 'ter', 14)), raw: true });
+  slides.push({ href: '#carte', cat: hhNow() ? 'hh' : 'cocktails', eye: hhNow() ? 'Happy hour' : 'Au bar', title: (hhNow() ? 'Happy hour<em>en ce moment.</em>' : 'Cocktails<em>de la maison.</em>'), text: hhNow() ? tr('Jusqu\'à {t} · cocktails dès 5 €', { t: hhNow()[1] }) : 'Rhums Isautier, signatures et mocktails.', cta: 'Voir les cocktails', img: img(drink, sceneSVG('home', 'hh', 'ter', 10)) });
+  return slides;
+}
+function renderHero(){
+  const sl = heroSlides();
+  $('hero-track').innerHTML = sl.map(x => '<a class="hslide" href="' + x.href + '"' + (x.cat ? ' data-pick-cat="' + x.cat + '"' : '') + '><div class="hs-txt"><span class="hs-eye">' + esc(x.eye) + '</span><span class="hs-title">' + (x.raw ? x.title : x.title) + '</span>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+    '<span class="hs-cta">' + esc(x.cta) + ico('i-arrow') + '</span></div><div class="hs-img">' + x.img + '</div></a>').join('');
+  $('hero-dots').innerHTML = sl.map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('');
+}
+function heroIndex(){ const t = $('hero-track'); return t.clientWidth ? Math.round(t.scrollLeft / t.clientWidth) : 0; }
+function startHero(){
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => {
+    const t = $('hero-track'); if(!t || document.hidden || $('v-home').hidden) return;
+    const n = t.children.length; if(n < 2) return;
+    t.scrollTo({ left: ((heroIndex() + 1) % n) * t.clientWidth, behavior: 'smooth' });
+  }, 5500);
+}
 function renderHome(){
-  const h = new Date().getHours(), svc = autoSvc();
-  $('hello').textContent = h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour';
-  $('hero-eyebrow').textContent = tr(({ midi: 'Ce midi à Saint-Denis', hh: 'À l\'happy hour à Saint-Denis', soir: 'Ce soir à Saint-Denis' })[svc]);
-  $('scene-home').innerHTML = sceneSVG('home', svc, 'ter', svc === 'midi' ? 0 : 14);
+  const svc = autoSvc(), wm = String(RESTO).match(/^(.+?)\s+((?:de|du|des|d')\s*.+)$/i);
+  $('wordmark').innerHTML = wm ? '<b>' + esc(wm[1]) + '</b><small>' + esc(wm[2]) + '</small>' : '<b>' + esc(RESTO) + '</b>';
+  renderHero();
+  $('home-cats').innerHTML = catCircles('', false);
+  $('home-map').href = mapsUrl();
   $('svc-row').innerHTML = Object.keys(SVC).map(k => '<button class="svc-card' + (k === svc ? ' now' : '') + '" data-pick-svc="' + k + '"><b>' + SVC[k].label + '</b><span class="svc-hours">' + SVC[k].hours + '</span><span>' + SVC[k].what + '</span></button>').join('');
   $('zone-row').innerHTML = ['int','ter','rof'].map(z => '<button class="zone-card" data-pick-zone="' + z + '"><div class="scene">' + sceneSVG('z' + z, svc, z, svc === 'midi' ? 0 : 14) + '</div><div class="txt"><b>' + zoneLabel(z) + '</b><span>' + ZONE_TXT[z] + '</span></div></button>').join('');
   $('home-hh').innerHTML = hhBanner();
   $('home-promo').innerHTML = promoHTML();
   $('home-loyal').innerHTML = loyaltyHTML();
   loyaltyProgress();
+  updateFavDot();
   const bar = [];
   MENU_CATS.forEach(c => { if(c.food) return; c.groups.forEach(g => g[1].forEach(it => { const m = it[5] || {}; if(m.photo && m.available !== false && (it[4] || m.badge)) bar.push([c, g[0], it]); })); });
   bar.sort((a, b) => ((b[2][5].badge === 'top') - (a[2][5].badge === 'top')));
@@ -1941,9 +2177,14 @@ function renderHome(){
     return '<a class="bar-card" href="#carte" data-pick-cat="' + c.id + '"><span class="photo-wrap"><img src="' + esc(m.photo) + '" alt="" loading="lazy">' + (c.alcohol ? '<span class="evin-on">L\'abus d\'alcool est dangereux pour la santé, à consommer avec modération.</span>' : '') + '</span>' +
       '<span class="bc-txt"><small>' + esc(kicker) + '</small><b>' + esc(it[0]) + '</b><span>' + (Array.isArray(it[1]) ? fmtPrice(+it[1][0][1]) : fmtPrice(it[1])) + (it[2] ? ' · ' + esc(it[2]) : '') + '</span></span></a>';
   }).join('');
-  const featured = [];
-  MENU_CATS.forEach(c => c.groups.forEach(g => g[1].forEach(it => { if(it[4] && c.food && !(it[5] && it[5].available === false)) featured.push([c, it]); })));
-  $('home-dishes').innerHTML = featured.map(([c, it]) => '<a class="dish-card" href="#carte" data-pick-cat="' + c.id + '" style="text-decoration:none">' + (it[5] && it[5].photo ? '<img class="ph" src="' + esc(it[5].photo) + '" alt="" loading="lazy">' : '<div class="thumb c-' + c.color + '">' + ico(c.icon, '') + '</div>') + '<b>' + esc(it[0]) + '</b><span class="note" style="font-size:11px;margin-top:-6px">' + esc(c.label) + '</span><div class="dish-meta"><span class="price">' + (Array.isArray(it[1]) ? fmtPrice(+it[1][0][1]) : fmtPrice(it[1])) + '</span></div></a>').join('');
+  const pop = [];
+  MENU_CATS.forEach(c => c.groups.forEach(g => g[1].forEach(it => { if((it[4] || (it[5] && it[5].badge)) && c.food && !(it[5] && it[5].available === false)) pop.push([c, it]); })));
+  $('home-dishes').innerHTML = pop.map(([c, it]) => {
+    const m = it[5] || {}, badge = m.badge === 'top' ? 'Le plus commandé' : m.badge === 'new' ? 'Nouveau' : 'Suggestion du chef';
+    return '<div class="pop-card"><a href="#carte" data-pick-cat="' + c.id + '" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;flex:1"><span class="pc-img">' + (m.photo ? '<img src="' + esc(m.photo) + '" alt="" loading="lazy">' : '<span class="thumb c-' + c.color + '">' + ico(c.icon, '') + '</span>') + '</span>' +
+      '<span class="pc-badge">' + badge + '</span><span class="pc-body"><b>' + esc(it[0]) + '</b><small>' + esc(it[2] || c.label) + '</small></span></a>' +
+      '<div class="pc-body" style="padding-top:0;flex:0"><div class="pc-foot" style="padding-top:0"><span class="price">' + (Array.isArray(it[1]) ? fmtPrice(+it[1][0][1]) : fmtPrice(it[1])) + '</span>' + favBtn(favKey(c, it)) + '</div></div></div>';
+  }).join('');
 }
 
 /* Bandeau « offre du moment » réglé dans le hub (Réglages > Offre et fidélité). */
@@ -2008,13 +2249,47 @@ function hhBanner(){
   const h = hhNow();
   return h ? '<a class="hh-banner" href="#carte" data-pick-cat="hh">' + ico('c-cocktails') + '<div><b>Happy Hour en cours</b><span>' + esc(tr('Jusqu\'à {t} · cocktails dès 5 €', { t: h[1] })) + '</span></div>' + ico('i-arrow') + '</a>' : '';
 }
-function itemHTML(it){
-  const [name, price, desc, al] = it, meta = it[5] || {};
+function itemHTML(it, c){
+  const [name, price, desc, al] = it, meta = it[5] || {}, fk = c && c.id ? favKey(c, it) : '';
   const prices = Array.isArray(price) ? price.map(([l, p]) => '<span><small>' + l + '</small>' + fmtPrice(p) + '</span>').join('') : '<span>' + fmtPrice(price) + '</span>';
   const als = al ? '<div class="als">' + al.split(' ').map(k => '<span class="al al-' + ALLERGENS[k][1] + '">' + ALLERGENS[k][0] + '</span>').join('') + '</div>' : '';
-  return '<div class="item' + (meta.photo ? ' has-photo' : '') + (meta.available === false ? ' out' : '') + '">' + (meta.photo ? (meta.alcohol ? '<span class="photo-wrap"><img class="item-photo" src="' + esc(meta.photo) + '" alt="" loading="lazy"></span>' : '<img class="item-photo" src="' + esc(meta.photo) + '" alt="" loading="lazy">') : '') +
-    '<div style="min-width:0"><b>' + esc(name) + '</b>' + badgeHTML(meta.badge) + (meta.available === false ? ' <span class="tag out">Épuisé</span>' : '') + (desc ? '<p>' + esc(desc) + '</p>' : '') + als + '</div><div class="item-price">' + prices + '</div></div>';
+  return '<div class="item' + (meta.photo ? ' has-photo' : '') + (fk ? ' has-fav' : '') + (meta.available === false ? ' out' : '') + '">' + (meta.photo ? (meta.alcohol ? '<span class="photo-wrap"><img class="item-photo" src="' + esc(meta.photo) + '" alt="" loading="lazy"></span>' : '<img class="item-photo" src="' + esc(meta.photo) + '" alt="" loading="lazy">') : '') +
+    '<div style="min-width:0"><b>' + esc(name) + '</b>' + badgeHTML(meta.badge) + (meta.available === false ? ' <span class="tag out">Épuisé</span>' : '') + (desc ? '<p>' + esc(desc) + '</p>' : '') + als + '</div><div class="item-price">' + prices + '</div>' + (fk ? favBtn(fk) : '') + '</div>';
 }
+/* Filtres de la carte : sans tel allergène, nouveautés, favoris, disponibles. */
+const MF = { noAl: [], onlyNew: false, onlyFav: false, avail: false };
+const mfActive = () => MF.noAl.length || MF.onlyNew || MF.onlyFav || MF.avail;
+function mfPass(c, it){
+  const m = it[5] || {}, al = (it[3] || '').split(' ').filter(Boolean);
+  if(MF.noAl.some(k => al.indexOf(k) >= 0)) return false;
+  if(MF.onlyNew && !m.badge) return false;
+  if(MF.avail && m.available === false) return false;
+  if(MF.onlyFav && favs().indexOf(favKey(c, it)) < 0) return false;
+  return true;
+}
+function openFilter(){
+  let el = $('filter-sheet');
+  if(!el){ el = document.createElement('div'); el.id = 'filter-sheet'; el.className = 'fsheet'; $('v-menu').appendChild(el); el.addEventListener('click', filterClick); }
+  el.hidden = false;
+  el.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Filtres"><div class="row-between"><b class="h3">Filtrer la carte</b><button class="icon-btn" type="button" data-f-close aria-label="Fermer">' + ico('i-x') + '</button></div>' +
+    '<h3>Sans</h3><div class="fchips">' + Object.keys(ALLERGENS).map(k => '<button type="button" class="fchip' + (MF.noAl.indexOf(k) >= 0 ? ' on' : '') + '" data-f-al="' + k + '">' + ALLERGENS[k][0] + '</button>').join('') + '</div>' +
+    '<h3>Afficher</h3><div class="fchips"><button type="button" class="fchip' + (MF.onlyNew ? ' on' : '') + '" data-f="onlyNew">Nouveautés et incontournables</button><button type="button" class="fchip' + (MF.onlyFav ? ' on' : '') + '" data-f="onlyFav">Mes favoris</button><button type="button" class="fchip' + (MF.avail ? ' on' : '') + '" data-f="avail">Disponibles uniquement</button></div>' +
+    '<p class="note">Les allergènes suivent notre carte : signalez toujours une allergie au serveur.</p>' +
+    '<div class="fbar"><button class="btn-line" type="button" data-f-reset>Réinitialiser</button><button class="btn-primary" type="button" data-f-close>Voir les plats</button></div></div>';
+  localize(el);
+}
+function filterClick(e){
+  const t = e.target.closest('[data-f-al],[data-f],[data-f-close],[data-f-reset]');
+  if(!t){ if(e.target.id === 'filter-sheet') closeFilter(); return; }
+  const d = t.dataset;
+  if(d.fAl){ const k = MF.noAl.indexOf(d.fAl); if(k >= 0) MF.noAl.splice(k, 1); else MF.noAl.push(d.fAl); t.classList.toggle('on'); }
+  else if(d.f){ MF[d.f] = !MF[d.f]; t.classList.toggle('on'); }
+  else if(d.fReset !== undefined){ MF.noAl = []; MF.onlyNew = MF.onlyFav = MF.avail = false; openFilter(); }
+  else if(d.fClose !== undefined) closeFilter();
+  $('filter-dot').hidden = !mfActive();
+  renderMenuBody();
+}
+function closeFilter(){ const el = $('filter-sheet'); if(el) el.hidden = true; }
 function badgeHTML(b){ return b === 'new' ? '<span class="badge-new">Nouveau</span>' : b === 'top' ? '<span class="badge-top">Le plus commandé</span>' : ''; }
 function catFoot(c){
   return c.food ? '<p class="legal">Allergènes indiqués selon notre carte. Signalez toute allergie ou restriction alimentaire à nos serveurs.</p>' :
@@ -2022,21 +2297,21 @@ function catFoot(c){
 }
 function renderMenu(){
   $('menu-search').value = menuQuery;
-  $('menu-cats').innerHTML = '<button class="chip' + (!menuCat ? ' active' : '') + '" data-cat="">Toute la carte</button>' +
-    MENU_CATS.map(c => '<button class="chip' + (menuCat === c.id ? ' active' : '') + '" data-cat="' + c.id + '">' + c.label + '</button>').join('');
+  $('menu-cats').innerHTML = catCircles(menuCat, true);
+  $('filter-dot').hidden = !mfActive();
   const act = $('menu-cats').querySelector('.active');
   if(act && act.scrollIntoView) act.scrollIntoView({ inline: 'center', block: 'nearest' });
   renderMenuBody();
 }
 function renderMenuBody(){
   const q = norm(menuQuery.trim()), el = $('menu-body');
-  if(q){
+  if(q || (mfActive() && !menuCat)){
     let html = '', n = 0;
     MENU_CATS.forEach(c => {
-      const its = c.groups.flatMap(g => g[1]).filter(it => norm(it[0] + ' ' + (it[2] || '')).indexOf(q) >= 0);
-      if(its.length){ n += its.length; html += '<span class="section-lbl">' + esc(c.label) + '</span><div class="items">' + its.map(itemHTML).join('') + '</div>'; }
+      const its = c.groups.flatMap(g => g[1]).filter(it => (!q || norm(it[0] + ' ' + (it[2] || '')).indexOf(q) >= 0) && mfPass(c, it));
+      if(its.length){ n += its.length; html += '<span class="section-lbl">' + esc(c.label) + '</span><div class="items">' + its.map(it => itemHTML(it, c)).join('') + '</div>'; }
     });
-    el.innerHTML = n ? html : '<div class="empty">' + esc(tr('Rien ne correspond à « {q} ». Essayez un autre mot.', { q: menuQuery })) + '</div>';
+    el.innerHTML = n ? html : '<div class="empty">' + esc(q ? tr('Rien ne correspond à « {q} ». Essayez un autre mot.', { q: menuQuery }) : tr('Aucun plat ne correspond à ces filtres.')) + '</div>';
     return;
   }
   if(!menuCat){
@@ -2048,7 +2323,7 @@ function renderMenuBody(){
   }
   const c = MENU_CATS.find(x => x.id === menuCat);
   el.innerHTML = '<div class="cat-head"><div class="thumb c-' + c.color + '">' + ico(c.icon, '') + '</div><div class="title-block"><h2 class="h2">' + esc(c.label) + '</h2>' + (c.note ? '<span class="note">' + esc(c.note) + '</span>' : '') + '</div></div>' +
-    c.groups.map(([sub, its]) => (sub ? '<h3 class="grp-title">' + esc(sub) + '</h3>' : '') + '<div class="items">' + its.map(itemHTML).join('') + '</div>').join('') + catFoot(c);
+    c.groups.map(([sub, its]) => { its = its.filter(it => mfPass(c, it)); return its.length ? (sub ? '<h3 class="grp-title">' + esc(sub) + '</h3>' : '') + '<div class="items">' + its.map(it => itemHTML(it, c)).join('') + '</div>' : ''; }).join('') + catFoot(c);
 }
 
 /* ── CLIENT : RÉSERVER ──────────────────────────────────── */
@@ -2071,7 +2346,49 @@ function renderBook(){
   $('guest-count').textContent = B.guests;
   document.querySelectorAll('[data-zone]').forEach(b => b.classList.toggle('active', b.dataset.zone === B.zone));
   $('book-note').textContent = Store.live ? 'Chaque demande est confirmée par l\'équipe. Vous suivez la réponse en direct.' : 'Mode démo : la demande reste sur cet appareil et apparaît dans l\'espace équipe.';
-  renderBookScene();
+  renderBookScene(); renderZonePrev(); setBookStep(B.step || 1);
+}
+/* Aperçu de l'espace choisi (étape 1). */
+function renderZonePrev(){
+  const z = zoneShort(B.zone), svc = B.time ? svcOf(B.time) : autoSvc();
+  $('zone-preview').innerHTML = '<div class="scene">' + sceneSVG('z' + (z || 'ter'), svc, z || 'ter', svc === 'midi' ? 0 : Math.min(B.guests, 14)) + '</div><div class="txt"><b>' + (z ? zoneLabel(z) : 'Peu importe') + '</b><span>' + (z ? ZONE_TXT[z] : 'L\'équipe choisit la meilleure table disponible.') + '</span></div>';
+}
+/* Réservation en 3 étapes : votre table → vos coordonnées → récapitulatif. */
+function setBookStep(n){
+  B.step = n;
+  document.querySelectorAll('#book-form .bstep').forEach(sec => { sec.hidden = +sec.dataset.step !== n; });
+  Array.prototype.forEach.call($('bsteps').children, (li, i) => { li.className = i + 1 < n ? 'done' : i + 1 === n ? 'on' : ''; });
+  $('btn-book-next').hidden = n === 3; $('btn-book').hidden = n !== 3;
+  $('btn-book-next').textContent = tr('Continuer');
+  if(n === 3) renderBookRecap();
+  localize($('v-book'));
+}
+function bookStepError(n){
+  if(n === 1) return !B.date || !B.time ? ['slots', 'Choisissez un jour et une heure.'] : !(B.guests >= 1) ? ['guest-count', 'Indiquez le nombre de personnes.'] : null;
+  const name = $('f-name').value.trim(), tel = $('f-tel').value.trim(), email = EMAIL_ON ? $('f-email').value.trim() : '';
+  return name.length < 2 ? ['f-name', 'Indiquez votre nom.'] :
+    !intlPhone(tel) ? ['f-tel', tel ? 'Ce numéro de téléphone semble incomplet. Exemple : 0692 12 34 56.' : 'Indiquez un numéro de téléphone : l\'équipe en a besoin pour vous joindre.'] :
+    email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? ['f-email', 'Cette adresse e-mail semble incorrecte.'] : null;
+}
+function bookNext(){
+  const bad = bookStepError(B.step || 1);
+  ['f-name', 'f-tel', 'f-email'].forEach(i => $(i).classList.remove('err'));
+  if(bad){
+    $('f-err').textContent = tr(bad[1]);
+    if(/^f-/.test(bad[0])){ $(bad[0]).classList.add('err'); $(bad[0]).focus(); } else $(bad[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  $('f-err').textContent = '';
+  setBookStep(Math.min(3, (B.step || 1) + 1)); window.scrollTo(0, 0);
+}
+function bookBack(){ $('f-err').textContent = ''; if((B.step || 1) > 1){ setBookStep(B.step - 1); window.scrollTo(0, 0); } else location.hash = ''; }
+function renderBookRecap(){
+  const row = (l, v, w) => '<div' + (w ? ' class="wide"' : '') + '><dt>' + l + '</dt><dd>' + esc(v) + '</dd></div>';
+  const occ = $('f-occasion').value, notes = $('f-notes').value.trim();
+  $('book-recap').innerHTML = row('Nom', $('f-name').value.trim()) + row('Téléphone', $('f-tel').value.trim()) +
+    row('Date', cap1(fmtDateL(B.date))) + row('Heure', B.time + ' · ' + tr(SVC[svcOf(B.time)].label)) +
+    row('Personnes', B.guests) + row('Espace', B.zone ? tr(zoneLabel(B.zone)) : tr('Peu importe')) +
+    (occ ? row('Occasion', tr(occ)) : '') + (notes ? row('Notes', notes, true) : '');
 }
 async function submitBooking(e){
   e.preventDefault();
@@ -2090,12 +2407,14 @@ async function submitBooking(e){
     return;
   }
   $('f-err').textContent = '';
-  const r = { name, date: B.date, time: B.time, guests: B.guests, zone: B.zone, tel, email, notes: $('f-notes').value.trim(), optIn: $('f-optin').checked };
+  const occ = $('f-occasion').value, rawNotes = $('f-notes').value.trim();
+  const notes = (occ ? 'Occasion : ' + occ + (rawNotes ? ' · ' : '') : '') + rawNotes;
+  const r = { name, date: B.date, time: B.time, guests: B.guests, zone: B.zone, tel, email, notes, optIn: $('f-optin').checked };
   $('btn-book').disabled = true; $('btn-book').textContent = 'Envoi…';
   try {
     const token = await Store.submit(r);
-    try { const m = mine(); m.push({ token, date: r.date, time: r.time, guests: r.guests }); localStorage.setItem('tdb_mine', JSON.stringify(m.slice(-20))); } catch(e){}
-    ['f-name','f-tel','f-email','f-notes'].forEach(i => $(i).value = ''); $('f-optin').checked = false;
+    try { const m = mine(); m.push({ token, date: r.date, time: r.time, guests: r.guests, zone: r.zone }); localStorage.setItem('tdb_mine', JSON.stringify(m.slice(-20))); } catch(e){}
+    ['f-name','f-tel','f-email','f-notes','f-occasion'].forEach(i => $(i).value = ''); $('f-optin').checked = false; B.step = 1;
     clientPushAttach(token, true);   // appareil déjà autorisé : prévenu sans rien demander
     B.time = '';
     location.hash = 'suivi-' + token;
@@ -2113,23 +2432,31 @@ async function submitBooking(e){
       m.indexOf('date_invalide') >= 0 ? 'Cette date n\'est pas réservable en ligne. Choisissez une date dans les 6 prochains mois.' :
       tr('L\'envoi n\'a pas abouti. Vérifiez votre connexion et réessayez, ou appelez le {phone}.', { phone: CONTACT.phone });
   }
-  $('btn-book').disabled = false; $('btn-book').textContent = 'Envoyer ma demande';
+  $('btn-book').disabled = false; $('btn-book').textContent = tr('Confirmer ma demande');
 }
 
 /* ── CLIENT : MES RÉSERVATIONS & SUIVI ──────────────────── */
 function mine(){ try { return JSON.parse(localStorage.getItem('tdb_mine') || '[]'); } catch(e){ return []; } }
 function upcomingMine(){ return mine().filter(m => m.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); }
 async function statuses(list){ return Promise.all(list.map(m => Store.status(m.token).then(r => r && r.status || 'pending', () => ''))); }
+let mineTab = 'up';
 async function renderMine(){
+  document.querySelectorAll('[data-mtab]').forEach(b => b.classList.toggle('active', b.dataset.mtab === mineTab));
   const list = mine().slice().reverse(), el = $('mine-list');
   if(!list.length){ el.innerHTML = '<div class="empty">' + EMPTY_SVG + 'Aucune réservation depuis cet appareil.<a class="btn-primary btn-sm" href="#reserver" style="margin-top:4px">Réserver une table</a></div>'; return; }
-  const sts = await statuses(list);
-  el.innerHTML = list.map((m, i) => {
-    const D = dt(m.date), past = m.date < today(), st = sts[i];
-    return '<a class="ticket" href="#suivi-' + esc(m.token) + '"' + (past ? ' style="opacity:.55"' : '') + '><div class="ticket-day"><small>' + esc(dayShortL(m.date)) + '</small><b>' + D.getDate() + '</b><small>' + esc(monShortL(m.date)) + '</small></div>' +
-      '<div class="ticket-main"><b>' + esc(m.time) + ' · ' + esc(tr(SVC[svcOf(m.time)].label)) + '</b><span>' + esc(tr(m.guests > 1 ? '{n} personnes' : '{n} personne', { n: m.guests })) + '</span>' +
-      (st ? '<span class="status ' + st + '">' + STATUS[st].label + '</span>' : '') + '</div>' + ico('i-arrow') + '</a>';
-  }).join('');
+  const sts = await statuses(list), t0 = today();
+  const rows = list.map((m, i) => Object.assign({ st: sts[i] || 'pending' }, m)).filter(m => {
+    const off = m.st === 'cancelled' || m.st === 'declined';
+    return mineTab === 'off' ? off : mineTab === 'past' ? !off && m.date < t0 : !off && m.date >= t0;
+  });
+  if(mineTab === 'up') rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  el.innerHTML = rows.length ? rows.map(m => {
+    const again = mineTab !== 'up';
+    return '<div class="mcard"><a class="mcard-top" href="#suivi-' + esc(m.token) + '"><img src="/icons/icon-192.png" alt=""><div><b>' + esc(cap1(fmtDateL(m.date))) + '</b><span>' + esc(m.time) + ' · ' + esc(tr(SVC[svcOf(m.time)].label)) + ' · ' + esc(tr(m.guests > 1 ? '{n} personnes' : '{n} personne', { n: m.guests })) + '</span>' +
+      '<span class="status ' + m.st + '">' + STATUS[m.st].label + '</span></div></a>' +
+      '<div class="mcard-acts"><a class="btn-line" href="#suivi-' + esc(m.token) + '">' + (m.st === 'confirmed' && !again ? 'Voir mon e-ticket' : 'Voir le détail') + '</a>' +
+      (again ? '<button class="btn-primary" type="button" data-again="' + esc(m.guests) + '|' + esc(m.zone || '') + '">Réserver à nouveau</button>' : '<a class="btn-primary" href="' + esc(mapsUrl()) + '" target="_blank" rel="noopener">Itinéraire</a>') + '</div></div>';
+  }).join('') : '<div class="empty">' + EMPTY_SVG + (mineTab === 'up' ? 'Aucune réservation à venir.' : mineTab === 'past' ? 'Aucune réservation passée.' : 'Aucune réservation annulée.') + '</div>';
 }
 async function renderStatusBar(view){
   const bar = $('status-bar'), up = upcomingMine();
@@ -2150,11 +2477,30 @@ async function openTrack(token){
   await refreshTrack();
   trackTimer = setInterval(() => { if(!document.hidden) refreshTrack(); }, 15000);
 }
+/* Code court de la réservation (début du jeton), affiché au client et dans le QR. */
+const resaCode = token => 'TB-' + String(token || '').replace(/-/g, '').slice(0, 6).toUpperCase();
+/* Lien ouvert quand l'équipe scanne le QR avec l'appareil photo : la fiche de la réservation dans le hub. */
+const staffLink = code => (/^https?:$/.test(location.protocol) ? location.origin : '') + '/equipe#resa-' + code;
+let qrLib = null;
+function drawQR(el, text){
+  const go = () => { try { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){ el.innerHTML = ''; } };
+  if(window.qrcode) return go();
+  qrLib = qrLib || new Promise(ok => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+  qrLib.then(go);
+}
+/* Fichier agenda (.ics) de la réservation. */
+function downloadIcs(){
+  const r = trackData; if(!r) return;
+  const st = new Date(resaTs(r)), en = new Date(resaTs(r) + 2 * 3600000), f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//La Terrasse de Bourbon//Reservation//FR', 'BEGIN:VEVENT', 'UID:' + trackToken + '@terrasse', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(st), 'DTEND:' + f(en),
+    'SUMMARY:' + RESTO + ' · ' + r.guests + ' pers.', 'LOCATION:' + (CONTACT.address || RESTO + ', Saint-Denis, La Réunion'), 'DESCRIPTION:' + resaCode(trackToken) + ' · ' + pageUrl() + '#suivi-' + trackToken, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'reservation-terrasse-de-bourbon.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 async function refreshTrack(){
   let r = null, failed = false;
   try { r = await Store.status(trackToken); } catch(e){ failed = true; }
   if(!r){
-    $('t-sheet').hidden = true;
+    $('t-sheet').hidden = true; $('t-code').hidden = true;
     $('t-mark').className = 'mark off'; $('t-mark').innerHTML = ico('i-x');
     $('t-title').textContent = failed ? 'Connexion impossible pour le moment' : 'Réservation introuvable';
     $('t-eyebrow').textContent = failed ? 'Nous réessayons automatiquement.' : 'Le lien est peut-être incomplet.';
@@ -2163,7 +2509,7 @@ async function refreshTrack(){
   const st = r.status || 'pending';
   $('t-sheet').hidden = false;
   $('t-eyebrow').textContent = tr('Réservation au nom de {n}', { n: r.name });
-  const look = { pending: ['', 'i-clock', 'Demande reçue, l\'équipe vérifie la disponibilité'], confirmed: ['ok', 'i-check', 'Votre table vous attend'],
+  const look = { pending: ['', 'i-clock', 'Demande envoyée !'], confirmed: ['ok', 'i-check', 'Votre table vous attend'],
                  declined: ['no', 'i-x', 'Nous ne pouvons pas vous accueillir sur ce créneau'], cancelled: ['off', 'i-x', 'Réservation annulée'] }[st];
   $('t-mark').className = 'mark ' + look[0]; $('t-mark').innerHTML = ico(look[1]);
   $('t-title').textContent = look[2];
@@ -2172,7 +2518,7 @@ async function refreshTrack(){
   $('t-steps').hidden = $('t-steps-lbl').hidden = st === 'declined' || st === 'cancelled';
   $('t-steps').className = 'steps' + (st === 'confirmed' ? ' done' : '');
   Array.prototype.forEach.call($('t-steps').children, (s, i) => s.classList.toggle('on', i < steps));
-  const row = (l, v) => '<dt>' + l + '</dt><dd>' + esc(v) + '</dd>';
+  const row = (l, v) => '<div' + (l === 'Notes' ? ' class="wide"' : '') + '><dt>' + l + '</dt><dd>' + esc(v) + '</dd></div>';
   $('t-recap').innerHTML = row('Date', cap1(fmtDateL(r.date))) + row('Heure', r.time + ' · ' + tr(SVC[svcOf(r.time)].label)) + row('Personnes', r.guests) +
     (zoneLabel(r.zone) ? row('Préférence', zoneLabel(r.zone)) : '') + (r.notes ? row('Notes', r.notes) : '') +
     (r.previous && st === 'pending' ? row('Avant', cap1(fmtDateL(r.previous.date)) + ' · ' + r.previous.time + ' · ' + tr('{n} pers.', { n: r.previous.guests })) : '');
@@ -2184,6 +2530,12 @@ async function refreshTrack(){
   }[st];
   const late = Date.now() >= resaTs(r);
   trackData = r;
+  const code = resaCode(trackToken);
+  $('t-code').hidden = false; $('t-code').innerHTML = esc(tr('Réservation n°')) + ' <b>' + code + '</b>';
+  $('btn-route').href = mapsUrl();
+  $('t-ticket').hidden = !(st === 'confirmed' || st === 'pending') || late;
+  if(!$('t-ticket').hidden) drawQR($('t-qr'), staffLink(code));
+  $('t-acts').hidden = !(st === 'confirmed' || st === 'pending');
   const editing = !$('t-edit').hidden;
   $('btn-modify').hidden = editing || !(st === 'pending' || st === 'confirmed') || late || (r.modif_left != null && r.modif_left <= 0);
   if(editing && (late || !(st === 'pending' || st === 'confirmed'))) closeEdit();
@@ -2279,6 +2631,16 @@ async function login(e){
   catch(err){ $('l-err').textContent = err.message || 'Connexion impossible.'; }
   $('btn-login').disabled = false;
 }
+/* QR de l'e-ticket scanné par l'équipe : /equipe#resa-TB-XXXXXX ouvre la fiche de la réservation. */
+function openResaFromHash(){
+  const m = location.hash.match(/^#resa-(TB-[0-9A-F]{6})$/i); if(!m || !hubReady) return;
+  const code = m[1].toUpperCase(), r = S.resas.find(x => x.token && resaCode(x.token) === code);
+  history.replaceState(null, '', location.pathname);
+  if(!r){ toast('Réservation ' + code + ' introuvable sur les 7 derniers jours'); return; }
+  V.date = r.date; V.svc = viewOf(svcOf(r.time)); $('dash-date').value = r.date;
+  switchTab('list'); openModal(r.id);
+}
+addEventListener('hashchange', () => { if(isHubPage()) openResaFromHash(); });
 async function startHub(){
   $('login').hidden = true; $('hub').hidden = false; $('hub-nav').hidden = false; $('btn-logout').hidden = !Store.live;
   $('btn-alerts').hidden = false;
@@ -2293,6 +2655,7 @@ async function startHub(){
   IS_ADMIN = await Store.isAdmin().catch(() => false); $('btn-settings').hidden = false;
   loadConfig();
   switchTab(S.resas.some(r => r.status === 'pending') ? 'inbox' : 'plan');
+  openResaFromHash();
 }
 async function logout(){
   // L'appareil ne reçoit plus les notifications une fois déconnecté.
@@ -2931,7 +3294,7 @@ function applyMenu(raw){
 function loadDict(){
   if(window.MENU_I18N) return Promise.resolve();
   if(loadDict._p) return loadDict._p;
-  return loadDict._p = new Promise(ok => { const sc = document.createElement('script'); sc.src = '/i18n.js?v=1'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+  return loadDict._p = new Promise(ok => { const sc = document.createElement('script'); sc.src = '/i18n.js?v=2'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
 }
 function autoTr(fr, lang){ const d = fr && ((window.MENU_I18N && window.MENU_I18N[fr]) || (window.UI_I18N && window.UI_I18N[fr])); return d ? d[lang === 'en' ? 0 : 1] || '' : ''; }
 function trFields(prefix, obj, fields){
@@ -3787,13 +4150,13 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-guests],[data-zone],[data-day],[data-slot],[data-cat],[data-pick-svc],[data-pick-zone],[data-pick-cat],[data-svc],[data-tab],[data-tid],[data-rid],[data-pz],[data-theme-toggle],[data-confirm],[data-decline],[data-set-status]'); if(!t) return;
   const d = t.dataset;
   if('themeToggle' in d) toggleTheme();
-  else if(d.guests){ B.guests = Math.max(1, Math.min(40, B.guests + (+d.guests))); $('guest-count').textContent = B.guests; renderBookScene(); }
-  else if(d.zone !== undefined){ B.zone = d.zone; document.querySelectorAll('[data-zone]').forEach(b => b.classList.toggle('active', b.dataset.zone === B.zone)); renderBookScene(); }
+  else if(d.guests){ B.guests = Math.max(1, Math.min(40, B.guests + (+d.guests))); $('guest-count').textContent = B.guests; renderBookScene(); renderZonePrev(); }
+  else if(d.zone !== undefined){ B.zone = d.zone; document.querySelectorAll('[data-zone]').forEach(b => b.classList.toggle('active', b.dataset.zone === B.zone)); renderBookScene(); renderZonePrev(); }
   else if(d.day){ B.date = d.day; renderBook(); }
   else if(d.slot){ B.time = d.slot; document.querySelectorAll('[data-slot]').forEach(b => b.classList.toggle('active', b.dataset.slot === B.time)); renderBookScene(); $('f-err').textContent = ''; }
   else if(d.cat !== undefined){ menuCat = d.cat; menuQuery = ''; renderMenu(); window.scrollTo(0, 0); }
   else if(d.pickSvc){ let day = B.date && B.date >= today() ? B.date : today(); for(let i = 0; i < 7 && !firstFreeSlot(day, d.pickSvc); i++) day = addDays(day, 1); B.date = day; B.time = firstFreeSlot(day, d.pickSvc); location.hash = 'reserver'; }
-  else if(d.pickZone){ B.zone = d.pickZone; location.hash = 'reserver'; }
+  else if(d.pickZone){ B.zone = d.pickZone; B.step = 1; location.hash = 'reserver'; }
   else if(d.pickCat){ menuCat = d.pickCat; menuQuery = ''; if(location.hash === '#carte') renderMenu(); }
   else if(d.svc){ V.svc = viewOf(d.svc); renderAll(); }
   else if(d.pz){ V.pz = d.pz; renderAll(); }
@@ -3840,6 +4203,21 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 $('home-search').addEventListener('keydown', e => { if(e.key === 'Enter'){ menuQuery = e.target.value; menuCat = ''; location.hash = 'carte'; } });
 $('menu-search').addEventListener('input', e => { menuQuery = e.target.value; renderMenuBody(); });
 $('book-form').onsubmit = submitBooking;
+$('btn-book-next').onclick = bookNext;
+$('btn-book-back').onclick = bookBack;
+$('btn-ics').onclick = downloadIcs;
+$('btn-filter').onclick = openFilter;
+$('hero-track').addEventListener('scroll', () => { const i = heroIndex(); Array.prototype.forEach.call($('hero-dots').children, (d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
+/* Site client : favoris, rubriques de l'accueil, filtres, onglets « Mes résas », réserver à nouveau. */
+$('client').addEventListener('click', e => {
+  const t = e.target.closest('[data-fav],[data-go-cat],[data-open-filter],[data-mtab],[data-again]'); if(!t) return;
+  const d = t.dataset;
+  if(d.fav){ e.preventDefault(); e.stopPropagation(); toggleFav(d.fav); }
+  else if(d.goCat){ menuCat = d.goCat; menuQuery = ''; location.hash = 'carte'; }
+  else if(d.openFilter !== undefined){ e.preventDefault(); menuCat = ''; if(location.hash !== '#carte') location.hash = 'carte'; setTimeout(openFilter, 60); }
+  else if(d.mtab){ mineTab = d.mtab; renderMine(); }
+  else if(d.again){ const [g, z] = d.again.split('|'); B.guests = Math.max(1, +g || 2); B.zone = z || ''; B.time = ''; B.step = 1; location.hash = 'reserver'; }
+}, true);
 $('btn-copy-link').onclick = e => copyText(pageUrl() + '#suivi-' + trackToken, e.currentTarget);
 $('btn-cancel').onclick = cancelTrack;
 $('btn-modify').onclick = openEdit;
