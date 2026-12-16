@@ -1077,5 +1077,309 @@ window.UI_I18N = {
  "Mes réservations ›": [
   "My bookings ›",
   "Meine Reservierungen ›"
+ ],
+ "La Terrasse": [
+  "La Terrasse",
+  "La Terrasse"
+ ],
+ "de Bourbon": [
+  "de Bourbon",
+  "de Bourbon"
+ ],
+ "Ce midi": [
+  "Lunchtime",
+  "Heute Mittag"
+ ],
+ "Ce soir": [
+  "Tonight",
+  "Heute Abend"
+ ],
+ "Sous les guirlandes.": [
+  "Under the string lights.",
+  "Unter der Lichterkette."
+ ],
+ "Face à la ville.": [
+  "Above the city.",
+  "Mit Blick auf die Stadt."
+ ],
+ "Terrasse, rooftop et cocktails au cœur de Saint-Denis.": [
+  "Terrace, rooftop and cocktails in the heart of Saint-Denis.",
+  "Terrasse, Dachterrasse und Cocktails im Herzen von Saint-Denis."
+ ],
+ "Happy hour": [
+  "Happy hour",
+  "Happy Hour"
+ ],
+ "en ce moment.": [
+  "right now.",
+  "jetzt gerade."
+ ],
+ "Au bar": [
+  "At the bar",
+  "An der Bar"
+ ],
+ "de la maison.": [
+  "of the house.",
+  "des Hauses."
+ ],
+ "Rhums Isautier, signatures et mocktails.": [
+  "Isautier rums, signature drinks and mocktails.",
+  "Isautier-Rum, Signature-Drinks und Mocktails."
+ ],
+ "Voir les cocktails": [
+  "See the cocktails",
+  "Zu den Cocktails"
+ ],
+ "Les incontournables": [
+  "Must-try dishes",
+  "Unsere Klassiker"
+ ],
+ "Voir tout →": [
+  "See all →",
+  "Alle ansehen →"
+ ],
+ "Suggestion du chef": [
+  "Chef's pick",
+  "Empfehlung des Küchenchefs"
+ ],
+ "Nous trouver": [
+  "Find us",
+  "So finden Sie uns"
+ ],
+ "Itinéraire": [
+  "Directions",
+  "Route"
+ ],
+ "Mes favoris": [
+  "My favourites",
+  "Meine Favoriten"
+ ],
+ "Favoris": [
+  "Favourites",
+  "Favoriten"
+ ],
+ "Touchez le cœur d'un plat ou d'un cocktail pour le retrouver ici et le montrer au serveur.": [
+  "Tap the heart on a dish or cocktail to find it here and show it to your waiter.",
+  "Tippen Sie auf das Herz eines Gerichts oder Cocktails, um es hier wiederzufinden und dem Kellner zu zeigen."
+ ],
+ "Aucun favori pour l'instant.": [
+  "No favourites yet.",
+  "Noch keine Favoriten."
+ ],
+ "Voir la carte": [
+  "See the menu",
+  "Zur Karte"
+ ],
+ "Ajouté à vos favoris": [
+  "Added to your favourites",
+  "Zu Ihren Favoriten hinzugefügt"
+ ],
+ "Retiré de vos favoris": [
+  "Removed from your favourites",
+  "Aus Ihren Favoriten entfernt"
+ ],
+ "Ajouter aux favoris": [
+  "Add to favourites",
+  "Zu Favoriten hinzufügen"
+ ],
+ "Retirer des favoris": [
+  "Remove from favourites",
+  "Aus Favoriten entfernen"
+ ],
+ "Votre table": [
+  "Your table",
+  "Ihr Tisch"
+ ],
+ "Vos coordonnées": [
+  "Your details",
+  "Ihre Daten"
+ ],
+ "Récapitulatif": [
+  "Summary",
+  "Zusammenfassung"
+ ],
+ "Où souhaitez-vous vous installer ?": [
+  "Where would you like to sit?",
+  "Wo möchten Sie sitzen?"
+ ],
+ "Occasion": [
+  "Occasion",
+  "Anlass"
+ ],
+ "Allergies, demande particulière": [
+  "Allergies, special request",
+  "Allergien, besondere Wünsche"
+ ],
+ "Aucune en particulier": [
+  "None in particular",
+  "Kein besonderer Anlass"
+ ],
+ "Anniversaire": [
+  "Birthday",
+  "Geburtstag"
+ ],
+ "Dîner en amoureux": [
+  "Romantic dinner",
+  "Romantisches Abendessen"
+ ],
+ "Entre amis": [
+  "With friends",
+  "Mit Freunden"
+ ],
+ "En famille": [
+  "With family",
+  "Mit der Familie"
+ ],
+ "Repas d'affaires": [
+  "Business meal",
+  "Geschäftsessen"
+ ],
+ "Afterwork": [
+  "After-work drinks",
+  "Afterwork"
+ ],
+ "Autre fête": [
+  "Other celebration",
+  "Andere Feier"
+ ],
+ "Continuer": [
+  "Continue",
+  "Weiter"
+ ],
+ "Confirmer ma demande": [
+  "Confirm my request",
+  "Anfrage bestätigen"
+ ],
+ "L'équipe choisit la meilleure table disponible.": [
+  "The team picks the best available table.",
+  "Das Team wählt den besten freien Tisch."
+ ],
+ "Nom": [
+  "Name",
+  "Name"
+ ],
+ "Téléphone": [
+  "Phone",
+  "Telefon"
+ ],
+ "Espace": [
+  "Area",
+  "Bereich"
+ ],
+ "Demande envoyée !": [
+  "Request sent!",
+  "Anfrage gesendet!"
+ ],
+ "Réservation n°": [
+  "Booking no.",
+  "Reservierung Nr."
+ ],
+ "Ma réservation": [
+  "My booking",
+  "Meine Reservierung"
+ ],
+ "Présentez ce code à l'accueil": [
+  "Show this code at the entrance",
+  "Zeigen Sie diesen Code am Empfang"
+ ],
+ "Calendrier": [
+  "Calendar",
+  "Kalender"
+ ],
+ "QR code de la réservation": [
+  "Booking QR code",
+  "QR-Code der Reservierung"
+ ],
+ "À venir": [
+  "Upcoming",
+  "Anstehend"
+ ],
+ "Passées": [
+  "Past",
+  "Vergangen"
+ ],
+ "Annulées": [
+  "Cancelled",
+  "Storniert"
+ ],
+ "Réservations faites depuis cet appareil.": [
+  "Bookings made from this device.",
+  "Von diesem Gerät aus gemachte Reservierungen."
+ ],
+ "Voir le détail": [
+  "See details",
+  "Details ansehen"
+ ],
+ "Voir mon e-ticket": [
+  "See my e-ticket",
+  "Mein E-Ticket ansehen"
+ ],
+ "Réserver à nouveau": [
+  "Book again",
+  "Erneut reservieren"
+ ],
+ "Aucune réservation à venir.": [
+  "No upcoming bookings.",
+  "Keine anstehenden Reservierungen."
+ ],
+ "Aucune réservation passée.": [
+  "No past bookings.",
+  "Keine vergangenen Reservierungen."
+ ],
+ "Aucune réservation annulée.": [
+  "No cancelled bookings.",
+  "Keine stornierten Reservierungen."
+ ],
+ "Filtrer la carte": [
+  "Filter the menu",
+  "Karte filtern"
+ ],
+ "Filtres": [
+  "Filters",
+  "Filter"
+ ],
+ "À la une": [
+  "Featured",
+  "Im Fokus"
+ ],
+ "Sans": [
+  "Without",
+  "Ohne"
+ ],
+ "Afficher": [
+  "Show",
+  "Anzeigen"
+ ],
+ "Nouveautés et incontournables": [
+  "New & best sellers",
+  "Neuheiten & Bestseller"
+ ],
+ "Disponibles uniquement": [
+  "Available only",
+  "Nur verfügbare"
+ ],
+ "Les allergènes suivent notre carte : signalez toujours une allergie au serveur.": [
+  "Allergens follow our menu: always tell your waiter about any allergy.",
+  "Allergene laut unserer Karte: Bitte informieren Sie immer Ihren Kellner über Allergien."
+ ],
+ "Réinitialiser": [
+  "Reset",
+  "Zurücksetzen"
+ ],
+ "Voir les plats": [
+  "Show dishes",
+  "Gerichte anzeigen"
+ ],
+ "Fermer": [
+  "Close",
+  "Schließen"
+ ],
+ "Aucun plat ne correspond à ces filtres.": [
+  "No dish matches these filters.",
+  "Kein Gericht passt zu diesen Filtern."
+ ],
+ "Filtrer la carte ": [
+  "Filter the menu",
+  "Karte filtern"
  ]
 };

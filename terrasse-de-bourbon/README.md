@@ -7,6 +7,15 @@ Une seule page (`index.html`) pour deux publics :
 | `…/index.html` | Clients | Accueil, carte digitale, réservation, « Mes résas », suivi du statut |
 | `…/equipe` | Équipe | Hub : demandes à confirmer, agenda, plan de salle, service, fichier clients, ajout manuel |
 
+## Site client (refonte de décembre 2026)
+
+- **Accueil** : logo texte centré, recherche avec bouton filtres, carrousel « à la une » (réservation, offre du moment, happy hour / bar), rubriques en cercles, « Les incontournables » (plats mis en avant ou avec pastille), suggestions du bar, fidélité, espaces, services, carte « Nous trouver » avec itinéraire.
+- **Carte** : rubriques en cercles, **filtres** (sans tel allergène, nouveautés, favoris, disponibles), **favoris** (cœur sur chaque plat, page « Mes favoris », gardés sur l'appareil).
+- **Réservation en 3 étapes** : votre table (personnes, date, heure en grille, espace en onglets avec aperçu) → vos coordonnées (avec **occasion** : anniversaire, dîner en amoureux…, ajoutée aux notes pour l'équipe) → récapitulatif → confirmation.
+- **Suivi / e-ticket** : numéro de réservation (TB-XXXXXX), **QR code** à présenter à l'accueil, **itinéraire** et **ajout au calendrier** (.ics). Scanné avec l'appareil photo d'un téléphone de l'équipe, le QR ouvre la fiche de la réservation dans le hub (`/equipe#resa-TB-XXXXXX`).
+- **Mes résas** : onglets À venir / Passées / Annulées, **Réserver à nouveau** (mêmes personnes et espace).
+- Barre du bas avec bouton central « Réserver » ; mêmes couleurs (vert profond, or), mode nuit et langues inchangés.
+
 ## Parcours d'une réservation
 
 1. Le client choisit jour, heure, nombre de personnes et préférence d'espace, puis envoie sa demande.
