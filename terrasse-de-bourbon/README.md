@@ -174,3 +174,12 @@ Les fondations sont posées : fiches clients reliées aux réservations, consent
 3. **Hub de gestion complet** (remplacer L'Addition à terme) : prise de commande par table, envoi en cuisine et au bar, addition et encaissement, clôture de caisse, statistiques. À cadrer : conformité caisse (loi anti-fraude TVA, certification NF525 ou équivalent) avant tout encaissement.
    - **Suivi cuisine à distance** : liste des dernières tables envoyées, dans l'ordre d'envoi (table, heure d'envoi, plats, temps écoulé, statut en préparation / prêt / servi), consultable depuis la salle sans aller en cuisine. Elle se remplira avec la future fonction d'envoi des plats (comme dans L'Addition) ; écran cuisine assorti pour marquer « prêt ».
 4. **Version générique** pour d'autres restaurants (multi-établissements, abonnements, module RH).
+
+## Direction visuelle « mur végétal & néon » (décembre 2026)
+
+Le site client garde la structure de la refonte mais change de peau, pour ne plus ressembler aux applis générées en série :
+
+- **Palette tirée de l'enseigne** : vert feuillage `#0F2A1B`, fougère `#2F5D3A`, or néon `#F4B740`, magenta `#E2367A` (réservé au point « ouvert maintenant » et aux favoris actifs), pages blanches et vert pâle `#EFF3EE`.
+- **Typographies** : Gloock (titres) + Schibsted Grotesk (texte), limitées au site client — le hub équipe ne change pas.
+- **Une seule pièce forte** : l'enseigne néon sur le mur végétal en tête de l'accueil, avec l'heure d'ouverture en direct. Le reste est plat : pas d'ombres, pas de cartes empilées, libellés en minuscules, pas de flèches décoratives.
+- Les variables CSS sont regroupées dans le bloc « Direction « mur végétal & néon » » de `index.html` (scopé à `#client`).
