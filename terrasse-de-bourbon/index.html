@@ -957,10 +957,8 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
     </section>
 
     <section id="panel-cash" class="stack" style="gap:14px" hidden>
-      <div class="cash-head">
-        <div class="field"><label for="cash-day">Date</label><input class="input" type="date" id="cash-day"></div>
-        <div class="field"><label for="cash-svc">Service</label><select class="input" id="cash-svc"><option value="journee">Journée</option><option value="midi">Midi</option><option value="soir">Soir</option></select></div>
-      </div>
+      <div class="field"><label for="cash-day">Journée</label><input class="input" type="date" id="cash-day"></div>
+      <p class="note" style="margin-top:-6px">Une clôture par jour, en fin de service du soir (le midi n'est pas clôturé).</p>
       <div id="cash-sheet" class="stack" style="gap:12px"></div>
       <span class="section-lbl">Fiches enregistrées</span>
       <div class="row-between no-print"><span class="note" id="cash-month-lbl"></span><button class="btn-line btn-sm" id="btn-cash-export" type="button">Exporter le mois (CSV)</button></div>
@@ -2389,7 +2387,7 @@ async function openCash(){
   loadCashHist();
 }
 async function loadCashSheet(){
-  const day = $('cash-day').value || today(), service = $('cash-svc').value;
+  const day = $('cash-day').value || today(), service = 'journee';   // une seule clôture par jour, le soir
   $('cash-sheet').innerHTML = '<p class="note">Chargement…</p>';
   let rec = null;
   try { rec = await Store.cashGet(day, service); } catch(e){ $('cash-sheet').innerHTML = '<p class="st err">Chargement impossible : vérifiez la connexion.</p>'; return; }
@@ -2499,11 +2497,10 @@ async function loadCashHist(){
   let list = [];
   try { list = await Store.cashList(from, to); } catch(e){ $('cash-hist').innerHTML = '<p class="st err">Historique indisponible.</p>'; return; }
   CASH.month = list;
-  const svcLbl = { journee: 'Journée', midi: 'Midi', soir: 'Soir' };
   const tot = list.reduce((a, f) => a + num(f.total_ca), 0);
   $('cash-hist').innerHTML = list.length ? list.map(f => {
     const e = Math.round((num(f.total_ca) - num(f.total_ca_x)) * 100) / 100;
-    return '<button class="resa" data-cash-open="' + esc(f.day) + '|' + esc(f.service) + '" type="button"><span class="resa-main"><span class="resa-name">' + esc(cap1(fmtDateFr(f.day))) + ' · ' + svcLbl[f.service] + '</span>' +
+    return '<button class="resa" data-cash-open="' + esc(f.day) + '|' + esc(f.service) + '" type="button"><span class="resa-main"><span class="resa-name">' + esc(cap1(fmtDateFr(f.day))) + '</span>' +
       '<span class="resa-meta">CA <b>' + eur(f.total_ca) + '</b> · ticket X ' + eur(f.total_ca_x) + (f.manager ? ' · ' + esc(f.manager) : '') + '</span></span>' +
       '<span class="badges"><span class="badge ' + (Math.abs(e) < 0.005 ? 'b-table">Juste' : 'b-no">Écart ' + (e > 0 ? '+' : '') + eur(e)) + '</span>' + (f.status === 'closed' ? '' : '<span class="badge b-pending">Brouillon</span>') + '</span></button>';
   }).join('') + '<p class="note" style="text-align:right">Total du mois : <b>' + eur(tot) + '</b></p>' : '<p class="note">Aucune fiche ce mois-ci.</p>';
@@ -2511,10 +2508,10 @@ async function loadCashHist(){
 function exportCash(){
   const rows = CASH.month || []; if(!rows.length){ toast('Aucune fiche à exporter ce mois-ci'); return; }
   const n = v => (Math.round(num(v) * 100) / 100).toFixed(2).replace('.', ',');
-  const head = ['Date', 'Service', 'Responsable', 'Statut', 'Fond ouverture', 'Espèces', 'Espèces ticket X', 'Tickets restau', 'Tickets restau ticket X', 'CB', 'CB ticket X', 'Sorties caisse', 'CA compté', 'CA ticket X', 'Écart', 'Fond fermeture', 'Remarques'];
+  const head = ['Date', 'Responsable', 'Statut', 'Fond ouverture', 'Espèces', 'Espèces ticket X', 'Tickets restau', 'Tickets restau ticket X', 'CB', 'CB ticket X', 'Sorties caisse', 'CA compté', 'CA ticket X', 'Écart', 'Fond fermeture', 'Remarques'];
   const lines = rows.slice().sort((a, b) => (a.day + a.service).localeCompare(b.day + b.service)).map(f => {
     const d = Object.assign(cashEmpty(), f.data || {}), t = cashTotals(d);
-    return [f.day, f.service, f.manager || '', f.status === 'closed' ? 'validée' : 'brouillon', n(d.opening), n(t.cash), n(t.cashX), n(t.tr), n(t.trX), n(t.cb), n(t.cbX), n(t.out), n(t.ca), n(t.caX), n(t.ca - t.caX), n(d.closing), (d.note || '').replace(/\s+/g, ' ')];
+    return [f.day, f.manager || '', f.status === 'closed' ? 'validée' : 'brouillon', n(d.opening), n(t.cash), n(t.cashX), n(t.tr), n(t.trX), n(t.cb), n(t.cbX), n(t.out), n(t.ca), n(t.caX), n(t.ca - t.caX), n(d.closing), (d.note || '').replace(/\s+/g, ' ')];
   });
   const csv = '\ufeff' + [head].concat(lines).map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -2578,7 +2575,7 @@ function renderAll(){
   $('pending-dot').hidden = !pend.length; $('pending-dot').textContent = pend.length;
   document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Hub · ' + RESTO;
   try { if(navigator.setAppBadge) (pend.length ? navigator.setAppBadge(pend.length) : navigator.clearAppBadge()).catch(() => {}); } catch(e){}   // pastille sur l'icône
-  const titles = { inbox: pend.length ? pend.length + ' demande' + (pend.length > 1 ? 's' : '') + ' à confirmer' : 'Aucune demande en attente', add: 'Ajouter une réservation', clients: 'Fichier clients', settings: 'Réglages', cal: 'Agenda des réservations', cash: 'Clôture de caisse' };
+  const titles = { inbox: pend.length ? pend.length + ' demande' + (pend.length > 1 ? 's' : '') + ' à confirmer' : 'Aucune demande en attente', add: 'Ajouter une réservation', clients: 'Fichier clients', settings: 'Réglages', cal: 'Agenda des réservations', cash: 'Clôture de caisse du soir' };
   $('hub-title').textContent = titles[V.tab] || (V.date === today() ? 'Aujourd\'hui, ' + fmtDateFr(V.date).split(' ').slice(1).join(' ') : cap1(fmtDateFr(V.date)));
   $('hub-eyebrow').textContent = V.tab === 'cash' ? 'Hub équipe · fiche de caisse' : V.tab === 'cal' ? 'Hub équipe · synchronisé en direct' : V.tab === 'inbox' ? 'Hub équipe · demandes en ligne' : V.tab === 'clients' ? 'Hub équipe · fidélisation' : V.tab === 'settings' ? 'Hub équipe · ' + (IS_ADMIN ? 'administrateur' : 'équipe') : 'Hub équipe · ' + viewLabel(V.svc);
   if(V.tab === 'inbox') renderInbox(pend);
@@ -3869,7 +3866,6 @@ $('btn-m-table').onclick = saveModalTable;
 $('btn-m-copy').onclick = e => copyText(modalMsg, e.currentTarget);
 $('btn-m-del').onclick = deleteModal;
 $('cash-day').onchange = () => { loadCashSheet(); loadCashHist(); };
-$('cash-svc').onchange = () => loadCashSheet();
 $('btn-cash-export').onclick = exportCash;
 $('cash-sheet').addEventListener('input', cashInput);
 $('cash-sheet').addEventListener('click', e => {
@@ -3879,7 +3875,7 @@ $('cash-sheet').addEventListener('click', e => {
   if(del){ d[del.dataset.cashDel].splice(+del.dataset.i, 1); renderCashSheet(); cashRefresh(); cashQueueSave(); return; }
   if(act) cashAction(act.dataset.cashAct);
 });
-$('cash-hist').addEventListener('click', e => { const b = e.target.closest('[data-cash-open]'); if(!b) return; const [day, svc] = b.dataset.cashOpen.split('|'); $('cash-day').value = day; $('cash-svc').value = svc; loadCashSheet(); window.scrollTo(0, 0); });
+$('cash-hist').addEventListener('click', e => { const b = e.target.closest('[data-cash-open]'); if(!b) return; const [day] = b.dataset.cashOpen.split('|'); $('cash-day').value = day; loadCashSheet(); loadCashHist(); window.scrollTo(0, 0); });
 $('btn-m-block').onclick = blockModal;
 $('m-join').addEventListener('click', e => {
   if(e.target.closest('[data-join-all]')){ joinAll = true; const r = S.resas.find(x => x.id === modalId); if(r) renderModalJoin(r); return; }

@@ -31,7 +31,7 @@ Statuts : `pending` (en attente) → `confirmed` / `declined`, et `cancelled` si
 
 ## Clôture de caisse (hub, onglet « Caisse »)
 
-- Fiche de caisse numérique reprenant la fiche papier : date, service (journée, midi ou soir), responsable, fond de caisse d'ouverture ; **espèces** (nombre de billets de 5 à 100 € + pièces), **tickets restaurant** et **CB** comptés, face aux montants du **ticket X** ; écart de chaque moyen de paiement ; factures / sorties de caisse ; **total CA** compté face au CA du ticket X ; fond de caisse de fermeture ; remarques.
+- Fiche de caisse numérique reprenant la fiche papier : une fiche par jour, remplie en fin de service du soir (pas de clôture le midi) : date, responsable, fond de caisse d'ouverture ; **espèces** (nombre de billets de 5 à 100 € + pièces), **tickets restaurant** et **CB** comptés, face aux montants du **ticket X** ; écart de chaque moyen de paiement ; factures / sorties de caisse ; **total CA** compté face au CA du ticket X ; fond de caisse de fermeture ; remarques.
 - Totaux et écarts calculés en direct (vert si juste, rouge sinon). Enregistrement automatique pendant la saisie.
 - **Valider la clôture** verrouille la fiche ; seul un administrateur peut ensuite la corriger, la rouvrir ou la supprimer.
 - Historique du mois avec le CA et l'écart de chaque fiche, total du mois, **export CSV** (Excel, comptable) et impression.
