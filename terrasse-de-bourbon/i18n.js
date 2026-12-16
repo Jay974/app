@@ -1381,5 +1381,33 @@ window.UI_I18N = {
  "Filtrer la carte ": [
   "Filter the menu",
   "Karte filtern"
+ ],
+ "Les cocktails": [
+  "The cocktails",
+  "Die Cocktails"
+ ],
+ "Une table sous les guirlandes": [
+  "A table under the string lights",
+  "Ein Tisch unter der Lichterkette"
+ ],
+ "Happy hour en ce moment": [
+  "Happy hour right now",
+  "Happy Hour gerade jetzt"
+ ],
+ "Les cocktails de la maison": [
+  "Our house cocktails",
+  "Die Cocktails des Hauses"
+ ],
+ "Ouvert jusqu'à {t}": [
+  "Open until {t}",
+  "Geöffnet bis {t}"
+ ],
+ "Ouverture à {t}": [
+  "Opens at {t}",
+  "Öffnet um {t}"
+ ],
+ "Fermé pour aujourd'hui": [
+  "Closed for today",
+  "Heute geschlossen"
  ]
 };
