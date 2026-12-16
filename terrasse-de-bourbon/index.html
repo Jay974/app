@@ -365,7 +365,36 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 .status-bar span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; padding: 0 max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
 .nav-inner { pointer-events: auto; max-width: 448px; margin: 0 auto; background: var(--band); border-radius: 99px; box-shadow: 0 12px 30px rgba(15,26,15,.28); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; }
-#hub-nav .nav-inner { grid-template-columns: repeat(6, 1fr); max-width: 560px; }
+#hub-nav .nav-inner { grid-template-columns: repeat(7, 1fr); max-width: 620px; }
+#hub-nav .nav-btn { font-size: 10px; padding-inline: 2px; }
+/* Clôture de caisse */
+.cash-head { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cash-sec { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+.cash-sec > h3 { margin: 0; padding: 10px 14px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--field); }
+.cash-cols { display: grid; grid-template-columns: 1fr 1fr; }
+.cash-col { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cash-col + .cash-col { border-left: 1px solid var(--line); }
+.cash-col h4 { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cash-row { display: flex; align-items: center; gap: 6px; }
+.cash-row .lbl { font-size: 13px; white-space: nowrap; min-width: 46px; }
+.cash-row input { flex: 1; min-width: 0; padding: 8px 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cash-row .eq { font-size: 13px; color: var(--muted); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+.cash-row .mini { flex: none; }
+.cash-add { align-self: flex-start; font-size: 12px; }
+.cash-tot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; padding-top: 6px; border-top: 1px dashed var(--line); margin-top: auto; font-variant-numeric: tabular-nums; }
+.cash-ecart { display: flex; justify-content: space-between; padding: 9px 14px; font-weight: 700; font-size: 14px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.cash-ecart.ok { color: var(--ok, #2E7D4F); } .cash-ecart.bad { color: var(--busy); background: var(--busy-soft); }
+.cash-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; }
+.cash-line input { max-width: 140px; text-align: right; }
+.cash-hist .resa .resa-meta b { font-variant-numeric: tabular-nums; }
+.cash-locked { padding: 10px 14px; border-radius: var(--r-sm); background: var(--gold-soft); color: var(--ink); font-size: 13px; }
+@media print {
+  body * { visibility: hidden !important; }
+  #cash-sheet, #cash-sheet * { visibility: visible !important; }
+  #cash-sheet { position: absolute; inset: 0; padding: 12px; }
+  #cash-sheet input { border: 0; background: none; }
+  #cash-sheet .mini, #cash-sheet .cash-add, #cash-sheet .no-print { display: none !important; }
+}
 /* Agenda des réservations */
 /* Logo du restaurant (hub) : mène au site client, distinct des flèches de navigation */
 .site-logo { display: block; width: 44px; height: 44px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-strong); flex: none; }
@@ -633,6 +662,7 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
   <symbol id="i-plan" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="4.5" ry="3"/><rect x="10" y="3.5" width="4" height="3" rx="1"/><rect x="10" y="17.5" width="4" height="3" rx="1"/><rect x="2.5" y="10.5" width="3" height="3" rx="1"/><rect x="18.5" y="10.5" width="3" height="3" rx="1"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2m0 8v2a2 2 0 0 1-2 2h-2m-8 0H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></symbol>
   <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.3.2 4 1.8 4.5 4.4"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -926,6 +956,15 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
       <div id="cust-list" class="list"></div>
     </section>
 
+    <section id="panel-cash" class="stack" style="gap:14px" hidden>
+      <div class="field"><label for="cash-day">Journée</label><input class="input" type="date" id="cash-day"></div>
+      <p class="note" style="margin-top:-6px">Une clôture par jour, en fin de service du soir (le midi n'est pas clôturé).</p>
+      <div id="cash-sheet" class="stack" style="gap:12px"></div>
+      <span class="section-lbl">Fiches enregistrées</span>
+      <div class="row-between no-print"><span class="note" id="cash-month-lbl"></span><button class="btn-line btn-sm" id="btn-cash-export" type="button">Exporter le mois (CSV)</button></div>
+      <div id="cash-hist" class="list cash-hist"></div>
+    </section>
+
     <section id="panel-settings" class="stack" style="gap:14px" hidden><div id="set-body" class="stack" style="gap:14px"></div></section>
 
     <section id="panel-add" class="stack" style="gap:14px" hidden>
@@ -981,6 +1020,7 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
       <button class="nav-btn" data-tab="plan"><svg class="ico"><use href="#i-plan"/></svg>Plan</button>
       <button class="nav-btn" data-tab="list"><svg class="ico"><use href="#i-list"/></svg>Service</button>
       <button class="nav-btn" data-tab="clients"><svg class="ico"><use href="#i-team"/></svg>Clients</button>
+      <button class="nav-btn" data-tab="cash"><svg class="ico"><use href="#i-cash"/></svg>Caisse</button>
       <button class="nav-btn" data-tab="add"><svg class="ico"><use href="#i-plus"/></svg>Ajouter</button>
     </div>
   </nav>
@@ -1688,6 +1728,27 @@ const Store = {
     return this.sb.storage.from('menu-photos').getPublicUrl(path).data.publicUrl;
   },
   saveDemo(cfg){ try { localStorage.setItem('tdb_demo_cfg', JSON.stringify(cfg)); } catch(e){ toast('Mémoire de l\'appareil pleine : photo trop lourde pour le mode démo'); } },
+  /* Clôture de caisse */
+  async cashGet(day, service){
+    if(!this.live){ return (this.cashLocal().find(f => f.day === day && f.service === service)) || null; }
+    const { data, error } = await this.sb.from('cash_closings').select('*').eq('day', day).eq('service', service).maybeSingle();
+    if(error) throw error; return data;
+  },
+  async cashSave(rec){
+    if(!this.live){ const l = this.cashLocal().filter(f => !(f.day === rec.day && f.service === rec.service)); rec.updated_at = new Date().toISOString(); l.push(rec); try { localStorage.setItem('tdb_cash', JSON.stringify(l)); } catch(e){} return rec; }
+    const { data, error } = await this.sb.from('cash_closings').upsert(rec, { onConflict: 'day,service' }).select('*').single();
+    if(error) throw error; return data;
+  },
+  async cashList(from, to){
+    if(!this.live) return this.cashLocal().filter(f => f.day >= from && f.day <= to).sort((a, b) => (b.day + b.service).localeCompare(a.day + a.service));
+    const { data, error } = await this.sb.from('cash_closings').select('*').gte('day', from).lte('day', to).order('day', { ascending: false }).limit(200);
+    if(error) throw error; return data;
+  },
+  async cashDelete(id){
+    if(!this.live){ try { localStorage.setItem('tdb_cash', JSON.stringify(this.cashLocal().filter(f => f.id !== id))); } catch(e){} return; }
+    const { error } = await this.sb.from('cash_closings').delete().eq('id', id); if(error) throw error;
+  },
+  cashLocal(){ try { return JSON.parse(localStorage.getItem('tdb_cash') || '[]'); } catch(e){ return []; } },
   async listStaff(){ if(!this.live) return [{ user_id: 'demo', email: 'Compte de démonstration', role: 'admin', is_me: true }]; const { data, error } = await this.sb.rpc('list_staff'); if(error) throw error; return data; },
   async addStaff(email, role){ if(!this.live) throw new Error('indisponible en mode démo'); const { error } = await this.sb.rpc('add_staff', { p_email: email, p_role: role }); if(error) throw error; },
   async setStaffRole(id, role){ if(!this.live) throw new Error('indisponible en mode démo'); const { error } = await this.sb.rpc('set_staff_role', { p_user: id, p_role: role }); if(error) throw error; },
@@ -2300,12 +2361,170 @@ async function enableAlerts(){
   } catch(e){ toast('Activation impossible : réessayez dans un instant'); }
 }
 
+/* ── HUB : CLÔTURE DE CAISSE ─────────────────────────────
+   Reprend la fiche papier : fond d'ouverture ; espèces (billets) / tickets restaurant / CB comptés face aux totaux du ticket X,
+   avec l'écart de chaque ligne ; factures et sorties de caisse ; total CA compté face au CA du ticket X ; fond de fermeture.
+   Enregistrement automatique pendant la saisie ; « Valider la clôture » verrouille la fiche (un administrateur peut la rouvrir). */
+const BILLS = [5, 10, 20, 50, 100];
+const CASH = { rec: null, saveT: null, saving: false };
+const eur = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.-]/g, '')); return isNaN(n) ? 0 : n; };
+const sum = a => (a || []).reduce((t, x) => t + num(x && x.amount !== undefined ? x.amount : x), 0);
+function cashEmpty(){ return { opening: '', bills: {}, coins: '', cash_x: [''], tr: [''], tr_x: [''], cb: [''], cb_x: [''], outflows: [{ label: '', amount: '' }], closing: '', note: '' }; }
+function cashTotals(d){
+  const cash = BILLS.reduce((t, b) => t + b * num(d.bills && d.bills[b]), 0) + num(d.coins);
+  const t = { cash, cashX: sum(d.cash_x), tr: sum(d.tr), trX: sum(d.tr_x), cb: sum(d.cb), cbX: sum(d.cb_x), out: sum(d.outflows) };
+  t.ca = t.cash + t.tr + t.cb; t.caX = t.cashX + t.trX + t.cbX;
+  return t;
+}
+function ecartHTML(label, a, b){
+  const e = Math.round((a - b) * 100) / 100, ok = Math.abs(e) < 0.005;
+  return '<div class="cash-ecart ' + (ok ? 'ok' : 'bad') + '"><span>' + label + '</span><span>' + (e > 0 ? '+' : '') + eur(e) + (ok ? ' ✓' : '') + '</span></div>';
+}
+async function openCash(){
+  if(!$('cash-day').value) $('cash-day').value = today();
+  await loadCashSheet();
+  loadCashHist();
+}
+async function loadCashSheet(){
+  const day = $('cash-day').value || today(), service = 'journee';   // une seule clôture par jour, le soir
+  $('cash-sheet').innerHTML = '<p class="note">Chargement…</p>';
+  let rec = null;
+  try { rec = await Store.cashGet(day, service); } catch(e){ $('cash-sheet').innerHTML = '<p class="st err">Chargement impossible : vérifiez la connexion.</p>'; return; }
+  let mgr = ''; try { mgr = localStorage.getItem('tdb_cash_mgr') || ''; } catch(e){}
+  CASH.rec = rec || { id: uuid(), day, service, manager: mgr, data: cashEmpty(), status: 'draft', _new: true };
+  CASH.rec.data = Object.assign(cashEmpty(), CASH.rec.data || {});
+  renderCashSheet();
+}
+function cashListHTML(key, d, locked, ph){
+  const arr = d[key].length ? d[key] : [''];
+  return arr.map((v, i) => '<div class="cash-row"><input class="input" inputmode="decimal" data-cl="' + key + '" data-i="' + i + '" value="' + esc(v) + '" placeholder="' + (ph || '0,00') + '"' + (locked ? ' disabled' : '') + '>' +
+    (!locked && arr.length > 1 ? '<button class="mini" data-cash-del="' + key + '" data-i="' + i + '" type="button" aria-label="Retirer la ligne">✕</button>' : '') + '</div>').join('') +
+    (locked ? '' : '<button class="btn-text cash-add" data-cash-add="' + key + '" type="button">+ Ligne</button>');
+}
+function renderCashSheet(){
+  const r = CASH.rec, d = r.data, locked = r.status === 'closed' && !IS_ADMIN, closed = r.status === 'closed', t = cashTotals(d), dis = locked ? ' disabled' : '';
+  const col = (title, body, tot, totLbl) => '<div class="cash-col"><h4>' + title + '</h4>' + body + '<div class="cash-tot"><span>' + totLbl + '</span><span data-tot="' + tot[0] + '">' + eur(tot[1]) + '</span></div></div>';
+  $('cash-sheet').innerHTML =
+    (closed ? '<div class="cash-locked">Fiche validée' + (r.closed_at ? ' le ' + esc(fmtDateFr(String(r.closed_at).slice(0, 10))) + ' à ' + esc(String(new Date(r.closed_at).toTimeString()).slice(0, 5).replace(':', 'h')) : '') + (IS_ADMIN ? '. En tant qu\'administrateur, vous pouvez la corriger ou la rouvrir.' : '. Seul un administrateur peut la modifier.') + '</div>' : '') +
+    '<div class="cash-head"><div class="field"><label for="cash-mgr">Responsable</label><input class="input" id="cash-mgr" value="' + esc(r.manager || '') + '" placeholder="Nom"' + dis + '></div>' +
+    '<div class="field"><label for="cash-open">Fond de caisse ouverture</label><input class="input" id="cash-open" inputmode="decimal" data-cf="opening" value="' + esc(d.opening) + '" placeholder="0,00"' + dis + '></div></div>' +
+    // espèces
+    '<div class="cash-sec"><h3>Espèces</h3><div class="cash-cols">' +
+      col('Comptage', BILLS.map(b => '<div class="cash-row"><span class="lbl">' + b + ' € ×</span><input class="input" inputmode="numeric" data-bill="' + b + '" value="' + esc(d.bills[b] == null ? '' : d.bills[b]) + '" placeholder="0"' + dis + '><span class="eq" data-billtot="' + b + '">' + eur(b * num(d.bills[b])) + '</span></div>').join('') +
+        '<div class="cash-row"><span class="lbl">Pièces</span><input class="input" inputmode="decimal" data-cf="coins" value="' + esc(d.coins) + '" placeholder="0,00"' + dis + '></div>', ['cash', t.cash], 'Total espèces') +
+      col('Ticket X', cashListHTML('cash_x', d, locked), ['cashX', t.cashX], 'Total espèces') +
+    '</div><div data-ecart="cash">' + ecartHTML('Écart espèces', t.cash, t.cashX) + '</div></div>' +
+    // tickets restaurant
+    '<div class="cash-sec"><h3>Tickets restaurant</h3><div class="cash-cols">' +
+      col('Comptage', cashListHTML('tr', d, locked), ['tr', t.tr], 'Total tickets restau') +
+      col('Ticket X', cashListHTML('tr_x', d, locked), ['trX', t.trX], 'Total tickets restau') +
+    '</div><div data-ecart="tr">' + ecartHTML('Écart tickets restaurant', t.tr, t.trX) + '</div></div>' +
+    // CB
+    '<div class="cash-sec"><h3>Carte bancaire</h3><div class="cash-cols">' +
+      col('CB (TPE)', cashListHTML('cb', d, locked), ['cb', t.cb], 'Total CB') +
+      col('CB ticket X', cashListHTML('cb_x', d, locked), ['cbX', t.cbX], 'Total CB ticket X') +
+    '</div><div data-ecart="cb">' + ecartHTML('Écart CB', t.cb, t.cbX) + '</div></div>' +
+    // sorties
+    '<div class="cash-sec"><h3>Factures / sorties de caisse</h3><div class="cash-col">' +
+      (d.outflows.length ? d.outflows : [{ label: '', amount: '' }]).map((o, i) => '<div class="cash-row"><input class="input" data-out="label" data-i="' + i + '" value="' + esc(o.label || '') + '" placeholder="Motif (fournisseur, achat…)"' + dis + ' style="flex:2"><input class="input" inputmode="decimal" data-out="amount" data-i="' + i + '" value="' + esc(o.amount == null ? '' : o.amount) + '" placeholder="0,00"' + dis + '>' +
+        (!locked && d.outflows.length > 1 ? '<button class="mini" data-cash-del="outflows" data-i="' + i + '" type="button" aria-label="Retirer la ligne">✕</button>' : '') + '</div>').join('') +
+      (locked ? '' : '<button class="btn-text cash-add" data-cash-add="outflows" type="button">+ Ligne</button>') +
+      '<div class="cash-tot"><span>Total sorties</span><span data-tot="out">' + eur(t.out) + '</span></div></div></div>' +
+    // CA
+    '<div class="cash-sec"><h3>Chiffre d\'affaires</h3><div class="cash-cols">' +
+      '<div class="cash-col"><h4>Compté</h4><div class="cash-tot" style="border:0;margin:0;padding:0"><span>Total CA</span><span data-tot="ca">' + eur(t.ca) + '</span></div><span class="note">Espèces + tickets restau + CB</span></div>' +
+      '<div class="cash-col"><h4>Ticket X</h4><div class="cash-tot" style="border:0;margin:0;padding:0"><span>Total CA</span><span data-tot="caX">' + eur(t.caX) + '</span></div></div>' +
+    '</div><div data-ecart="ca">' + ecartHTML('Écart total', t.ca, t.caX) + '</div>' +
+    '<div class="cash-line"><b>Fond de caisse fermeture</b><input class="input" inputmode="decimal" data-cf="closing" value="' + esc(d.closing) + '" placeholder="0,00"' + dis + '></div></div>' +
+    '<div class="field"><label for="cash-note">Remarques</label><textarea class="input" id="cash-note" data-cf="note" placeholder="Explication d\'un écart, incident…"' + dis + '>' + esc(d.note || '') + '</textarea></div>' +
+    '<p class="note no-print" id="cash-st">' + (r._new ? 'Nouvelle fiche : elle s\'enregistre automatiquement dès la première saisie.' : 'Enregistrée.') + '</p>' +
+    '<div class="modal-actions no-print">' + (closed ? (IS_ADMIN ? '<button class="btn-line" data-cash-act="reopen" type="button">Rouvrir la fiche</button>' : '<span></span>') : '<button class="btn-line" data-cash-act="print" type="button">Imprimer</button>') +
+      (closed ? '<button class="btn-line" data-cash-act="print" type="button">Imprimer</button>' : '<button class="btn-primary" data-cash-act="close" type="button">' + ico('i-check') + 'Valider la clôture</button>') + '</div>' +
+    (IS_ADMIN && !r._new ? '<button class="btn-text btn-danger no-print" data-cash-act="delete" type="button" style="align-self:center">' + (armed['cash' + r.id] ? 'Confirmer la suppression de la fiche' : 'Supprimer la fiche') + '</button>' : '');
+}
+/* Recalcule les totaux et écarts sans redessiner la fiche (le clavier reste ouvert). */
+function cashRefresh(){
+  const d = CASH.rec.data, t = cashTotals(d);
+  BILLS.forEach(b => { const el = document.querySelector('[data-billtot="' + b + '"]'); if(el) el.textContent = eur(b * num(d.bills[b])); });
+  Object.keys(t).forEach(k => document.querySelectorAll('[data-tot="' + k + '"]').forEach(el => { el.textContent = eur(t[k]); }));
+  const set = (k, lbl, a, b) => { const el = document.querySelector('[data-ecart="' + k + '"]'); if(el) el.innerHTML = ecartHTML(lbl, a, b); };
+  set('cash', 'Écart espèces', t.cash, t.cashX); set('tr', 'Écart tickets restaurant', t.tr, t.trX); set('cb', 'Écart CB', t.cb, t.cbX); set('ca', 'Écart total', t.ca, t.caX);
+}
+function cashInput(e){
+  const el = e.target, r = CASH.rec; if(!r || el.disabled) return;
+  const d = r.data, ds = el.dataset;
+  if(el.id === 'cash-mgr'){ r.manager = el.value; try { localStorage.setItem('tdb_cash_mgr', el.value); } catch(err){} }
+  else if(ds.bill) d.bills[ds.bill] = el.value.replace(/[^\d]/g, '');
+  else if(ds.cf) d[ds.cf] = el.value;
+  else if(ds.cl) d[ds.cl][+ds.i] = el.value;
+  else if(ds.out) d.outflows[+ds.i][ds.out] = el.value;
+  else return;
+  cashRefresh(); cashQueueSave();
+}
+function cashQueueSave(){ clearTimeout(CASH.saveT); $('cash-st').textContent = 'Enregistrement…'; CASH.saveT = setTimeout(cashSaveNow, 700); }
+async function cashSaveNow(extra){
+  const r = CASH.rec; if(!r) return;
+  const t = cashTotals(r.data);
+  const rec = Object.assign({ id: r.id, day: r.day, service: r.service, manager: (r.manager || '').trim(), data: r.data, total_ca: Math.round(t.ca * 100) / 100, total_ca_x: Math.round(t.caX * 100) / 100, status: r.status, closed_at: r.closed_at || null }, extra || {});
+  try {
+    const saved = await Store.cashSave(rec);
+    Object.assign(r, saved || rec); delete r._new;
+    if($('cash-st')) $('cash-st').textContent = 'Enregistrée à ' + new Date().toTimeString().slice(0, 5).replace(':', 'h') + '.';
+    loadCashHist();
+    return true;
+  } catch(e){ if($('cash-st')) $('cash-st').textContent = 'Enregistrement impossible : ' + errText(e); return false; }
+}
+async function cashAction(act){
+  const r = CASH.rec; if(!r) return;
+  if(act === 'print'){ window.print(); return; }
+  if(act === 'close'){
+    if(!(r.manager || '').trim()){ toast('Indiquez le responsable avant de valider'); $('cash-mgr').focus(); return; }
+    clearTimeout(CASH.saveT);
+    if(await cashSaveNow({ status: 'closed', closed_at: new Date().toISOString() })){ r.status = 'closed'; renderCashSheet(); toast('Clôture validée'); }
+    return;
+  }
+  if(act === 'reopen'){ if(await cashSaveNow({ status: 'draft', closed_at: null })){ r.status = 'draft'; r.closed_at = null; renderCashSheet(); toast('Fiche rouverte'); } return; }
+  if(act === 'delete'){
+    if(!armed['cash' + r.id]){ armed['cash' + r.id] = true; renderCashSheet(); setTimeout(() => { delete armed['cash' + r.id]; }, 5000); return; }
+    delete armed['cash' + r.id];
+    try { await Store.cashDelete(r.id); toast('Fiche supprimée'); await loadCashSheet(); loadCashHist(); } catch(e){ toast('Suppression impossible : ' + errText(e)); }
+  }
+}
+async function loadCashHist(){
+  const day = $('cash-day').value || today(), from = day.slice(0, 7) + '-01', to = day.slice(0, 7) + '-31';
+  $('cash-month-lbl').textContent = cap1(MOIS_LONG[+day.slice(5, 7) - 1]) + ' ' + day.slice(0, 4);
+  let list = [];
+  try { list = await Store.cashList(from, to); } catch(e){ $('cash-hist').innerHTML = '<p class="st err">Historique indisponible.</p>'; return; }
+  CASH.month = list;
+  const tot = list.reduce((a, f) => a + num(f.total_ca), 0);
+  $('cash-hist').innerHTML = list.length ? list.map(f => {
+    const e = Math.round((num(f.total_ca) - num(f.total_ca_x)) * 100) / 100;
+    return '<button class="resa" data-cash-open="' + esc(f.day) + '|' + esc(f.service) + '" type="button"><span class="resa-main"><span class="resa-name">' + esc(cap1(fmtDateFr(f.day))) + '</span>' +
+      '<span class="resa-meta">CA <b>' + eur(f.total_ca) + '</b> · ticket X ' + eur(f.total_ca_x) + (f.manager ? ' · ' + esc(f.manager) : '') + '</span></span>' +
+      '<span class="badges"><span class="badge ' + (Math.abs(e) < 0.005 ? 'b-table">Juste' : 'b-no">Écart ' + (e > 0 ? '+' : '') + eur(e)) + '</span>' + (f.status === 'closed' ? '' : '<span class="badge b-pending">Brouillon</span>') + '</span></button>';
+  }).join('') + '<p class="note" style="text-align:right">Total du mois : <b>' + eur(tot) + '</b></p>' : '<p class="note">Aucune fiche ce mois-ci.</p>';
+}
+function exportCash(){
+  const rows = CASH.month || []; if(!rows.length){ toast('Aucune fiche à exporter ce mois-ci'); return; }
+  const n = v => (Math.round(num(v) * 100) / 100).toFixed(2).replace('.', ',');
+  const head = ['Date', 'Responsable', 'Statut', 'Fond ouverture', 'Espèces', 'Espèces ticket X', 'Tickets restau', 'Tickets restau ticket X', 'CB', 'CB ticket X', 'Sorties caisse', 'CA compté', 'CA ticket X', 'Écart', 'Fond fermeture', 'Remarques'];
+  const lines = rows.slice().sort((a, b) => (a.day + a.service).localeCompare(b.day + b.service)).map(f => {
+    const d = Object.assign(cashEmpty(), f.data || {}), t = cashTotals(d);
+    return [f.day, f.manager || '', f.status === 'closed' ? 'validée' : 'brouillon', n(d.opening), n(t.cash), n(t.cashX), n(t.tr), n(t.trX), n(t.cb), n(t.cbX), n(t.out), n(t.ca), n(t.caX), n(t.ca - t.caX), n(d.closing), (d.note || '').replace(/\s+/g, ' ')];
+  });
+  const csv = '\ufeff' + [head].concat(lines).map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'clotures-caisse-' + ($('cash-day').value || today()).slice(0, 7) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
 /* ── HUB : VUES ─────────────────────────────────────────── */
 function switchTab(tab){
   V.tab = tab;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['inbox','cal','plan','list','clients','add','settings'].forEach(t => $('panel-' + t).hidden = t !== tab);
-  $('svc-ctrl').hidden = tab === 'inbox' || tab === 'add' || tab === 'clients' || tab === 'settings' || tab === 'cal';
+  ['inbox','cal','plan','list','clients','add','settings','cash'].forEach(t => $('panel-' + t).hidden = t !== tab);
+  $('svc-ctrl').hidden = tab === 'inbox' || tab === 'add' || tab === 'clients' || tab === 'settings' || tab === 'cal' || tab === 'cash';
+  if(tab === 'cash') openCash();
   if(tab === 'cal'){ CAL.sel = CAL.sel || V.date || today(); CAL.month = CAL.month || CAL.sel.slice(0, 7); ensureMonthLoaded(); }
   $('btn-settings').classList.toggle('active', tab === 'settings');
   if(tab === 'clients') loadCustomers();
@@ -2356,9 +2575,9 @@ function renderAll(){
   $('pending-dot').hidden = !pend.length; $('pending-dot').textContent = pend.length;
   document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Hub · ' + RESTO;
   try { if(navigator.setAppBadge) (pend.length ? navigator.setAppBadge(pend.length) : navigator.clearAppBadge()).catch(() => {}); } catch(e){}   // pastille sur l'icône
-  const titles = { inbox: pend.length ? pend.length + ' demande' + (pend.length > 1 ? 's' : '') + ' à confirmer' : 'Aucune demande en attente', add: 'Ajouter une réservation', clients: 'Fichier clients', settings: 'Réglages', cal: 'Agenda des réservations' };
+  const titles = { inbox: pend.length ? pend.length + ' demande' + (pend.length > 1 ? 's' : '') + ' à confirmer' : 'Aucune demande en attente', add: 'Ajouter une réservation', clients: 'Fichier clients', settings: 'Réglages', cal: 'Agenda des réservations', cash: 'Clôture de caisse du soir' };
   $('hub-title').textContent = titles[V.tab] || (V.date === today() ? 'Aujourd\'hui, ' + fmtDateFr(V.date).split(' ').slice(1).join(' ') : cap1(fmtDateFr(V.date)));
-  $('hub-eyebrow').textContent = V.tab === 'cal' ? 'Hub équipe · synchronisé en direct' : V.tab === 'inbox' ? 'Hub équipe · demandes en ligne' : V.tab === 'clients' ? 'Hub équipe · fidélisation' : V.tab === 'settings' ? 'Hub équipe · ' + (IS_ADMIN ? 'administrateur' : 'équipe') : 'Hub équipe · ' + viewLabel(V.svc);
+  $('hub-eyebrow').textContent = V.tab === 'cash' ? 'Hub équipe · fiche de caisse' : V.tab === 'cal' ? 'Hub équipe · synchronisé en direct' : V.tab === 'inbox' ? 'Hub équipe · demandes en ligne' : V.tab === 'clients' ? 'Hub équipe · fidélisation' : V.tab === 'settings' ? 'Hub équipe · ' + (IS_ADMIN ? 'administrateur' : 'équipe') : 'Hub équipe · ' + viewLabel(V.svc);
   if(V.tab === 'inbox') renderInbox(pend);
   if(V.tab === 'plan' || V.tab === 'list'){
     document.querySelectorAll('[data-svc]').forEach(b => b.classList.toggle('active', b.dataset.svc === V.svc));
@@ -3646,6 +3865,17 @@ $('scan-rows').addEventListener('change', e => bindScan(e, true));
 $('btn-m-table').onclick = saveModalTable;
 $('btn-m-copy').onclick = e => copyText(modalMsg, e.currentTarget);
 $('btn-m-del').onclick = deleteModal;
+$('cash-day').onchange = () => { loadCashSheet(); loadCashHist(); };
+$('btn-cash-export').onclick = exportCash;
+$('cash-sheet').addEventListener('input', cashInput);
+$('cash-sheet').addEventListener('click', e => {
+  const add = e.target.closest('[data-cash-add]'), del = e.target.closest('[data-cash-del]'), act = e.target.closest('[data-cash-act]');
+  const d = CASH.rec && CASH.rec.data; if(!d) return;
+  if(add){ const k = add.dataset.cashAdd; d[k].push(k === 'outflows' ? { label: '', amount: '' } : ''); renderCashSheet(); const ins = document.querySelectorAll(k === 'outflows' ? '[data-out="label"]' : '[data-cl="' + k + '"]'); if(ins.length) ins[ins.length - 1].focus(); return; }
+  if(del){ d[del.dataset.cashDel].splice(+del.dataset.i, 1); renderCashSheet(); cashRefresh(); cashQueueSave(); return; }
+  if(act) cashAction(act.dataset.cashAct);
+});
+$('cash-hist').addEventListener('click', e => { const b = e.target.closest('[data-cash-open]'); if(!b) return; const [day] = b.dataset.cashOpen.split('|'); $('cash-day').value = day; loadCashSheet(); loadCashHist(); window.scrollTo(0, 0); });
 $('btn-m-block').onclick = blockModal;
 $('m-join').addEventListener('click', e => {
   if(e.target.closest('[data-join-all]')){ joinAll = true; const r = S.resas.find(x => x.id === modalId); if(r) renderModalJoin(r); return; }
