@@ -1,0 +1,12 @@
+{
+  "extraKnownMarketplaces": {
+    "ui-ux-pro-max-skill": { "source": { "source": "github", "repo": "nextlevelbuilder/ui-ux-pro-max-skill" } },
+    "taste-skill": { "source": { "source": "github", "repo": "Leonxlnx/taste-skill" } },
+    "vercel": { "source": { "source": "github", "repo": "vercel/vercel-plugin" } }
+  },
+  "enabledPlugins": {
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "taste-skill@taste-skill": true,
+    "vercel-plugin@vercel": true
+  }
+}
