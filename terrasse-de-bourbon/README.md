@@ -183,3 +183,13 @@ Le site client garde la structure de la refonte mais change de peau, pour ne plu
 - **Typographies** : Gloock (titres) + Schibsted Grotesk (texte), limitées au site client — le hub équipe ne change pas.
 - **Une seule pièce forte** : l'enseigne néon sur le mur végétal en tête de l'accueil, avec l'heure d'ouverture en direct. Le reste est plat : pas d'ombres, pas de cartes empilées, libellés en minuscules, pas de flèches décoratives.
 - Les variables CSS sont regroupées dans le bloc « Direction « mur végétal & néon » » de `index.html` (scopé à `#client`).
+
+## Hub équipe : look « atelier de service » (décembre 2026)
+
+Refonte visuelle du hub selon le skill UI/UX Pro Max (modèle « app shell » pour outil interne) :
+
+- **iPad et ordinateur** : navigation en barre latérale verte « Hub Terrasse », onglet actif marqué en or néon.
+- **Téléphone** : barre du bas pleine largeur, plate, zones de toucher de 48 px minimum.
+- **Chiffres clés** du service (réservations, couverts, tables et places libres) regroupés dans un seul bandeau.
+- Mêmes typographies que le site client (Gloock + Schibsted Grotesk), libellés en minuscules, pas d'ombres, focus clavier visible, mouvements réduits si l'appareil le demande.
+- Badges : vert pour « Confirmée », « Juste » et les tables attribuées ; or pour ce qui attend une action.
