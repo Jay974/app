@@ -937,6 +937,62 @@ body:not(.is-hub)::before { background: var(--bg); }
 #client #t-sheet{border:0;border-top:1px solid var(--line,#DDE5DC);border-radius:0;box-shadow:none;background:transparent;padding-left:0;padding-right:0}
 #client .t-hero .mark{background:var(--band);color:var(--neon)}
 #client .eticket{border-style:solid;border-color:var(--band);border-radius:4px}
+
+/* ════ Hub équipe : « atelier de service » (UI/UX Pro Max : app shell, chiffres clés, style suisse) ════ */
+#view-hub { --font-display: 'Gloock', Georgia, serif; --font-body: 'Schibsted Grotesk', system-ui, sans-serif; --r-lg: 14px; --r: 10px; --r-sm: 8px; --shadow: none; --neon: #F4B740; --neon-ink: #2A1C00; font-family: var(--font-body); font-size: 15px; }
+:root:not([data-theme="dark"]) #view-hub { --bg: #F4F6F3; --surface: #FFFFFF; --sheet: #FFFFFF; --field: #EAEFE9; --line: #DCE3DB; --line-strong: #C3CEC2; --ink: #10241A; --muted: #4C6253; --faint: #6E8275; --band: #0F2A1B; --on-band: #F2F5F1; --on-band-muted: rgba(242,245,241,.62); --primary: #0F2A1B; --gold: #8A5D00; --gold-deep: #6E4A00; --gold-soft: #FBF1DC; --gold-line: #E2B95A; --ok: #2F5D3A; --ok-soft: #E3EEE5; --busy: #B4472A; }
+:root:not([data-theme="dark"]) body.is-hub { background: #F4F6F3; }
+:root:not([data-theme="dark"]) body.is-hub::before { background: #F4F6F3; }
+#view-hub .h1, #view-hub .h2, #view-hub .req-name { font-weight: 400; letter-spacing: -.005em; }
+#view-hub .h1 { font-size: clamp(28px, 6vw, 38px); }
+#view-hub .eyebrow { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+#view-hub .card, #view-hub .req, #view-hub .cash-sec { box-shadow: none; border: 1px solid var(--line); border-radius: var(--r-lg); }
+#view-hub .req:not(.done) { border-color: var(--line); border-left: 4px solid var(--neon); }
+#view-hub .req-name { font-size: 21px; }
+/* chiffres clés : un bandeau, pas quatre cartes */
+#view-hub .stats { gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+#view-hub .stat { border: 0; border-radius: 0; background: transparent; padding: 14px 16px; }
+#view-hub .stat + .stat { border-left: 1px solid var(--line); }
+#view-hub .stat b { font-weight: 400; font-size: 30px; }
+#view-hub .stat span { font-size: 12px; }
+/* filtres et service : actif = plein, lisible d'un coup d'œil */
+#view-hub .pill { min-height: 44px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+#view-hub .pill.active { background: var(--band); border-color: var(--band); color: var(--neon); }
+#view-hub .pill.active small { color: var(--on-band-muted); }
+:root[data-theme="dark"] #view-hub .pill.active { background: rgba(244,183,64,.14); border-color: var(--neon); color: var(--neon); }
+:root[data-theme="dark"] #view-hub .req:not(.done) { border-left-color: var(--neon); }
+#view-hub .pill-field { border-radius: var(--r); border-color: var(--line-strong); color: var(--ink); background: var(--surface); }
+#view-hub .pill-field input { color: var(--ink); font-weight: 600; }
+#view-hub .cal-nav, #view-hub .icon-btn { min-width: 44px; min-height: 44px; }
+#view-hub .btn-primary { border-radius: var(--r); }
+#view-hub .btn-line { border-radius: var(--r); }
+#view-hub .input, #view-hub select.input, #view-hub textarea.input { border-radius: var(--r-sm); }
+#view-hub .cash-sec > h3, #view-hub .cash-col h4 { text-transform: none; letter-spacing: 0; font-size: 13px; }
+#view-hub :focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+/* navigation : barre pleine largeur sur téléphone */
+#hub-nav { padding: 0; }
+#hub-nav .nav-inner { max-width: none; border-radius: 0; box-shadow: none; padding: 4px max(8px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255,255,255,.08); }
+#hub-nav .nav-btn { border-radius: var(--r-sm); min-height: 50px; justify-content: center; font-size: 10.5px; }
+#hub-nav .nav-btn.active { color: var(--neon); background: rgba(244,183,64,.10); }
+/* iPad et ordinateur : barre latérale */
+@media (min-width: 900px) {
+  body.is-hub { padding-left: calc(232px + 32px); padding-right: 32px; }
+  #view-hub.wide { max-width: 1180px; }
+  #hub-nav { top: 0; right: auto; width: 232px; bottom: 0; }
+  #hub-nav .nav-inner { height: 100%; display: flex; flex-direction: column; gap: 2px; padding: calc(20px + env(safe-area-inset-top, 0px)) 12px 20px; border-top: 0; }
+  #hub-nav .nav-inner::before { content: "Hub Terrasse"; font-family: 'Gloock', Georgia, serif; font-size: 22px; color: var(--on-band); padding: 6px 12px 22px; }
+  #hub-nav .nav-btn { flex-direction: row; justify-content: flex-start; gap: 12px; font-size: 15px; font-weight: 500; padding: 0 12px; min-height: 48px; }
+  #hub-nav .nav-btn .ico { width: 20px; height: 20px; }
+  #hub-nav .nav-btn.active { box-shadow: inset 3px 0 0 var(--neon); }
+  #hub-nav .nav-btn .dot { position: static; margin-left: auto; }
+  #view-hub .topbar { padding-top: 18px; }
+}
+#view-hub .section-lbl, #view-hub .field label, #view-hub .label, #view-hub .tbl-head, #view-hub .cal-wd { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+#view-hub .b-table { color: var(--ok); background: var(--ok-soft); }
+#view-hub .badge { border-radius: 6px; }
+#view-hub .b-pending { border-radius: 6px; }
+@media (min-width: 900px) { #view-hub .topbar .site-logo { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { #view-hub * { transition: none !important; animation: none !important; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
