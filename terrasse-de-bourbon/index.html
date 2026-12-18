@@ -378,7 +378,8 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 .cash-row { display: flex; align-items: center; gap: 6px; }
 .cash-row .lbl { font-size: 13px; white-space: nowrap; min-width: 44px; }
 .cash-row input { flex: 1; min-width: 0; padding: 8px 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
-.cash-row input[data-bill] { flex: none; width: 46px; padding: 8px 2px; text-align: center; }
+.cash-row input[data-bill], .cash-row input[data-tr="n"] { flex: none; width: 46px; padding: 8px 2px; text-align: center; }
+.cash-row.tr-res { margin-top: -2px; }
 .cash-row .eq { font-size: 12px; color: var(--muted); min-width: 0; flex: 1; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .cash-row .mini { flex: none; }
 .cash-add { align-self: flex-start; font-size: 12px; }
@@ -2929,10 +2930,12 @@ const CASH = { rec: null, saveT: null, saving: false };
 const eur = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.-]/g, '')); return isNaN(n) ? 0 : n; };
 const sum = a => (a || []).reduce((t, x) => t + num(x && x.amount !== undefined ? x.amount : x), 0);
-function cashEmpty(){ return { opening: '', bills: {}, coins: '', cash_x: [''], tr: [''], tr_x: [''], cb: [''], cb_x: [''], outflows: [{ label: '', amount: '' }], closing: '', note: '' }; }
+const trAmt = x => x && typeof x === 'object' ? num(x.n) * num(x.v) : num(x);   // ligne « nb × valeur » (ancien format : un montant)
+const trNorm = a => { a = (a || []).map(x => x && typeof x === 'object' ? x : (String(x == null ? '' : x).trim() ? { n: '1', v: String(x) } : { n: '', v: '' })); return a.length ? a : [{ n: '', v: '' }]; };
+function cashEmpty(){ return { opening: '', bills: {}, coins: '', cash_x: [''], tr: [{ n: '', v: '' }], tr_x: [''], cb: [''], cb_x: [''], outflows: [{ label: '', amount: '' }], closing: '', note: '' }; }
 function cashTotals(d){
   const cash = BILLS.reduce((t, b) => t + b * num(d.bills && d.bills[b]), 0) + num(d.coins);
-  const t = { cash, cashX: sum(d.cash_x), tr: sum(d.tr), trX: sum(d.tr_x), cb: sum(d.cb), cbX: sum(d.cb_x), out: sum(d.outflows) };
+  const t = { cash, cashX: sum(d.cash_x), tr: (d.tr || []).reduce((s, x) => s + trAmt(x), 0), trX: sum(d.tr_x), cb: sum(d.cb), cbX: sum(d.cb_x), out: sum(d.outflows) };
   t.ca = t.cash + t.tr + t.cb; t.caX = t.cashX + t.trX + t.cbX;
   return t;
 }
@@ -2953,6 +2956,7 @@ async function loadCashSheet(){
   let mgr = ''; try { mgr = localStorage.getItem('tdb_cash_mgr') || ''; } catch(e){}
   CASH.rec = rec || { id: uuid(), day, service, manager: mgr, data: cashEmpty(), status: 'draft', _new: true };
   CASH.rec.data = Object.assign(cashEmpty(), CASH.rec.data || {});
+  CASH.rec.data.tr = trNorm(CASH.rec.data.tr);
   renderCashSheet();
 }
 function cashListHTML(key, d, locked, ph){
@@ -2960,6 +2964,14 @@ function cashListHTML(key, d, locked, ph){
   return arr.map((v, i) => '<div class="cash-row"><input class="input" inputmode="decimal" data-cl="' + key + '" data-i="' + i + '" value="' + esc(v) + '" placeholder="' + (ph || '0,00') + '"' + (locked ? ' disabled' : '') + '>' +
     (!locked && arr.length > 1 ? '<button class="mini" data-cash-del="' + key + '" data-i="' + i + '" type="button" aria-label="Retirer la ligne">✕</button>' : '') + '</div>').join('') +
     (locked ? '' : '<button class="btn-text cash-add" data-cash-add="' + key + '" type="button">+ Ligne</button>');
+}
+function trListHTML(d, locked){
+  const dis = locked ? ' disabled' : '';
+  return d.tr.map((x, i) => '<div class="cash-row"><input class="input" inputmode="numeric" data-tr="n" data-i="' + i + '" value="' + esc(x.n) + '" placeholder="Nb" aria-label="Nombre de tickets"' + dis + '>' +
+    '<span class="lbl" style="min-width:0">×</span><input class="input" inputmode="decimal" data-tr="v" data-i="' + i + '" value="' + esc(x.v) + '" placeholder="0,00" aria-label="Valeur d\'un ticket"' + dis + '>' +
+    '</div><div class="cash-row tr-res">' + (!locked && d.tr.length > 1 ? '<button class="mini" data-cash-del="tr" data-i="' + i + '" type="button" aria-label="Retirer la ligne">✕</button>' : '') +
+    '<span class="eq" data-trtot="' + i + '">= ' + eur(trAmt(x)) + '</span></div>').join('') +
+    (locked ? '' : '<button class="btn-text cash-add" data-cash-add="tr" type="button">+ Ligne</button>');
 }
 function renderCashSheet(){
   const r = CASH.rec, d = r.data, locked = r.status === 'closed' && !IS_ADMIN, closed = r.status === 'closed', t = cashTotals(d), dis = locked ? ' disabled' : '';
@@ -2976,7 +2988,7 @@ function renderCashSheet(){
     '</div><div data-ecart="cash">' + ecartHTML('Écart espèces', t.cash, t.cashX) + '</div></div>' +
     // tickets restaurant
     '<div class="cash-sec"><h3>Tickets restaurant</h3><div class="cash-cols">' +
-      col('Comptage', cashListHTML('tr', d, locked), ['tr', t.tr], 'Total') +
+      col('Comptage <small>(nb × valeur)</small>', trListHTML(d, locked), ['tr', t.tr], 'Total') +
       col('Ticket X', cashListHTML('tr_x', d, locked), ['trX', t.trX], 'Total') +
     '</div><div data-ecart="tr">' + ecartHTML('Écart tickets restaurant', t.tr, t.trX) + '</div></div>' +
     // CB
@@ -3006,6 +3018,7 @@ function renderCashSheet(){
 function cashRefresh(){
   const d = CASH.rec.data, t = cashTotals(d);
   BILLS.forEach(b => { const el = document.querySelector('[data-billtot="' + b + '"]'); if(el) el.textContent = (b * num(d.bills[b])) + ' €'; });
+  d.tr.forEach((x, i) => { const el = document.querySelector('[data-trtot="' + i + '"]'); if(el) el.textContent = '= ' + eur(trAmt(x)); });
   Object.keys(t).forEach(k => document.querySelectorAll('[data-tot="' + k + '"]').forEach(el => { el.textContent = eur(t[k]); }));
   const set = (k, lbl, a, b) => { const el = document.querySelector('[data-ecart="' + k + '"]'); if(el) el.innerHTML = ecartHTML(lbl, a, b); };
   set('cash', 'Écart espèces', t.cash, t.cashX); set('tr', 'Écart tickets restaurant', t.tr, t.trX); set('cb', 'Écart CB', t.cb, t.cbX); set('ca', 'Écart total', t.ca, t.caX);
@@ -3017,6 +3030,7 @@ function cashInput(e){
   else if(ds.bill) d.bills[ds.bill] = el.value.replace(/[^\d]/g, '');
   else if(ds.cf) d[ds.cf] = el.value;
   else if(ds.cl) d[ds.cl][+ds.i] = el.value;
+  else if(ds.tr) d.tr[+ds.i][ds.tr] = ds.tr === 'n' ? el.value.replace(/[^\d]/g, '') : el.value;
   else if(ds.out) d.outflows[+ds.i][ds.out] = el.value;
   else return;
   cashRefresh(); cashQueueSave();
@@ -4445,7 +4459,7 @@ $('cash-sheet').addEventListener('input', cashInput);
 $('cash-sheet').addEventListener('click', e => {
   const add = e.target.closest('[data-cash-add]'), del = e.target.closest('[data-cash-del]'), act = e.target.closest('[data-cash-act]');
   const d = CASH.rec && CASH.rec.data; if(!d) return;
-  if(add){ const k = add.dataset.cashAdd; d[k].push(k === 'outflows' ? { label: '', amount: '' } : ''); renderCashSheet(); const ins = document.querySelectorAll(k === 'outflows' ? '[data-out="label"]' : '[data-cl="' + k + '"]'); if(ins.length) ins[ins.length - 1].focus(); return; }
+  if(add){ const k = add.dataset.cashAdd; d[k].push(k === 'outflows' ? { label: '', amount: '' } : k === 'tr' ? { n: '', v: '' } : ''); renderCashSheet(); const ins = document.querySelectorAll(k === 'outflows' ? '[data-out="label"]' : k === 'tr' ? '[data-tr="n"]' : '[data-cl="' + k + '"]'); if(ins.length) ins[ins.length - 1].focus(); return; }
   if(del){ d[del.dataset.cashDel].splice(+del.dataset.i, 1); renderCashSheet(); cashRefresh(); cashQueueSave(); return; }
   if(act) cashAction(act.dataset.cashAct);
 });
