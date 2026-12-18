@@ -393,7 +393,8 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 @media print {
   body * { visibility: hidden !important; }
   #cash-sheet, #cash-sheet * { visibility: visible !important; }
-  #cash-sheet { position: absolute; inset: 0; padding: 12px; }
+  #cash-sheet { position: absolute; top: 0; left: 0; right: 0; padding: 12px; } /* pas de bottom : sinon la fiche tient sur une page et les blocs sont écrasés */
+  #cash-sheet .cash-sec { flex-shrink: 0; break-inside: avoid; }
   #cash-sheet input { border: 0; background: none; }
   #cash-sheet .mini, #cash-sheet .cash-add, #cash-sheet .no-print { display: none !important; }
 }
