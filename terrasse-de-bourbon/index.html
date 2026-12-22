@@ -3049,9 +3049,13 @@ async function cashSaveNow(extra){
     return true;
   } catch(e){ if($('cash-st')) $('cash-st').textContent = 'Enregistrement impossible : ' + errText(e); return false; }
 }
+// nom du PDF = titre de la page au moment de l'impression : « caisse-JJ-MM-AAAA » (date de la fiche)
+function cashPrintTitle(){ if(V.tab === 'cash' && CASH.rec && CASH.rec.day) document.title = 'caisse-' + CASH.rec.day.split('-').reverse().join('-'); }
+window.addEventListener('beforeprint', cashPrintTitle);
+window.addEventListener('afterprint', () => renderAll());
 async function cashAction(act){
   const r = CASH.rec; if(!r) return;
-  if(act === 'print'){ window.print(); return; }
+  if(act === 'print'){ cashPrintTitle(); window.print(); return; }
   if(act === 'close'){
     if(!(r.manager || '').trim()){ toast('Indiquez le responsable avant de valider'); $('cash-mgr').focus(); return; }
     clearTimeout(CASH.saveT);
