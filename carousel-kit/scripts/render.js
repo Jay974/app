@@ -6,7 +6,8 @@
  *         node scripts/render.js --all
  * Options : --theme=jaune   force un thème (sinon : champ "theme" du contenu, puis brand.default_theme)
  *
- * Sortie : output/<slug>/<theme>/slide-01.png ... + legende.txt
+ * Sortie : output/<slug>/<theme>/slide-01.png ... + planche.png (vue d'ensemble) + legende.txt
+ * Contrôles automatiques : débordements, titre hors cadre, police non chargée, image trop petite (code de sortie 2).
  *
  * Balisage autorisé dans title/body :
  *   **texte**   gras
@@ -87,6 +88,45 @@ async function fit(page) {
   return { ok: false };
 }
 
+// Contrôles automatiques du visuel : rien hors cadre, police chargée, aucun chevauchement.
+async function visualChecks(page, t) {
+  return page.evaluate(({ W, SAFE, fam }) => {
+    const pb = [], M = 40;
+    if (!document.fonts.check(`800 62px "${fam}"`) || !document.fonts.check(`400 38px "${fam}"`)) pb.push(`police ${fam} non chargée (rendu de secours) : vérifier la connexion à Google Fonts`);
+    document.querySelectorAll('.t').forEach((el, k) => {
+      const r = el.getBoundingClientRect();
+      if (r.right > W - M || r.left < M) pb.push(`bloc de titre ${k + 1} hors cadre (${Math.round(r.left)}→${Math.round(r.right)}px)`);
+      if (r.height > parseFloat(getComputedStyle(el).fontSize) * 1.8) pb.push(`ligne de titre ${k + 1} coupée sur 2 lignes : raccourcir`);
+    });
+    document.querySelectorAll('.body p').forEach((el, k) => {
+      const r = el.getBoundingClientRect();
+      if (r.right > W - M + 1) pb.push(`paragraphe ${k + 1} déborde à droite`);
+      if (el.scrollWidth > el.clientWidth + 1) pb.push(`mot trop long dans le paragraphe ${k + 1}`);
+      if (r.bottom > SAFE) pb.push(`paragraphe ${k + 1} chevauche le pied de page`);
+    });
+    const ghost = document.querySelector('.ghost').getBoundingClientRect();
+    if (ghost.right > W) pb.push('numéro en filigrane coupé à droite');
+    const av = document.querySelector('.av').getBoundingClientRect(), last = [...document.querySelectorAll('.body p, .t')].pop();
+    if (last && last.getBoundingClientRect().bottom > av.top - 8) pb.push('texte trop proche de l\'avatar');
+    return pb;
+  }, { W, SAFE: SAFE_BOTTOM, fam: t.font_family });
+}
+
+function pngWidth(f) {
+  try { const b = fs.readFileSync(f); return b.toString('ascii', 1, 4) === 'PNG' ? b.readUInt32BE(16) : null; } catch { return null; }
+}
+
+// Planche-contact de toutes les slides, pour la relecture d'ensemble.
+async function contactSheet(page, out, n) {
+  const imgs = Array.from({ length: n }, (_, i) => dataUri(path.join(out, `slide-${String(i + 1).padStart(2, '0')}.png`)));
+  const cw = 360, chh = 450, gap = 16, cols = n <= 5 ? n : Math.ceil(n / 2), rows = Math.ceil(n / cols);
+  const w = cols * cw + (cols + 1) * gap, h = rows * chh + (rows + 1) * gap;
+  await page.setViewportSize({ width: w, height: h });
+  await page.setContent(`<body style="margin:0;background:#888;display:grid;grid-template-columns:repeat(${cols},${cw}px);gap:${gap}px;padding:${gap}px">${imgs.map(u => `<img src="${u}" style="width:${cw}px;height:${chh}px">`).join('')}</body>`);
+  await page.screenshot({ path: path.join(out, 'planche.png') });
+  await page.setViewportSize({ width: W, height: H });
+}
+
 (async () => {
   const args = process.argv.slice(2);
   const forced = (args.find(a => a.startsWith('--theme=')) || '').split('=')[1];
@@ -112,8 +152,11 @@ async function fit(page) {
       await page.evaluate(() => document.fonts.ready);
       const r = await fit(page);
       if (!r.ok) { console.warn(`  ! ${c.slug} slide ${i + 1} : texte trop long, à raccourcir`); warnings++; }
+      for (const pb of await visualChecks(page, theme)) { console.warn(`  ! ${c.slug} slide ${i + 1} : ${pb}`); warnings++; }
+      if (img) { const wpx = pngWidth(imgFile); if (wpx && wpx < 1000) { console.warn(`  ! ${c.slug} slide ${i + 1} : image de fond trop petite (${wpx}px de large, min 1000)`); warnings++; } }
       await page.screenshot({ path: path.join(out, `slide-${String(i + 1).padStart(2, '0')}.png`) });
     }
+    await contactSheet(page, out, c.slides.length);
     const tags = (c.hashtags || []).map(h => '#' + h.replace(/^#/, '')).join(' ');
     fs.writeFileSync(path.join(out, 'legende.txt'), (c.caption || '') + (tags ? '\n\n' + tags : '') + '\n');
     console.log(`OK  ${c.slug} (${themeName}) → ${path.relative(ROOT, out)}`);

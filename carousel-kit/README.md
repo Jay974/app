@@ -14,7 +14,8 @@ Production en série de carousels Instagram de motivation :
    ```
 3. Ajoute ta clé Gemini (Google AI Studio) dans `GEMINI_API_KEY`, en variable d'environnement ou dans les secrets de l'environnement Claude Code.
    Ne la mets jamais dans un fichier versionné.
-4. Personnalise `brand.json` : ton pseudo, tes initiales ou ton avatar, et le thème par défaut.
+4. Installe le correcteur d'orthographe : `pip install pyspellchecker`.
+5. Personnalise `brand.json` : ton pseudo, tes initiales ou ton avatar, et le thème par défaut.
 
 ## Utilisation avec Claude Code
 - `/carousel la règle des 5 secondes` : crée, rend et contrôle un carousel.
@@ -37,8 +38,9 @@ themes/                   jaune.json, rouge.json, bleu.json (couleurs et police)
 content/                  un JSON par carousel (exemple fourni)
 scripts/generate_images.py  images de fond via l'API Gemini (seulement les manquantes)
 scripts/render.js           gabarit HTML → PNG via Playwright, ajustement auto du texte
-scripts/produce.sh          les deux enchaînés
-docs/                     charte éditoriale, format du contenu, guide des prompts d'image
+scripts/check_content.py    contrôle qualité du contenu (orthographe, typographie, longueurs, sources)
+scripts/produce.sh          contrôle + images + rendu enchaînés (rendu : contrôles visuels + planche-contact)
+docs/                     checklist qualité, charte éditoriale, format du contenu, prompts d'image, dictionnaire perso
 .claude/commands/         commandes /carousel et /serie
 assets/exemples/          rendus de référence
 output/                   (généré, ignoré par git)

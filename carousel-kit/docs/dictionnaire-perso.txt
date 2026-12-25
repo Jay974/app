@@ -1,0 +1,16 @@
+# Mots corrects absents du dictionnaire (un par ligne, en minuscules)
+pomodoro
+mindset
+deep
+work
+dopamine
+procrastination
+story
+stories
+swipe
+post
+posts
+reel
+reels
+hashtag
+hashtags
