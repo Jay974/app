@@ -1,0 +1,12 @@
+{
+  "name": "bleu",
+  "background": "#1c1c1d",
+  "text": "#f2f2f2",
+  "title_bg": "#1E63E9",
+  "title_text": "#ffffff",
+  "accent": "#4DA3FF",
+  "avatar_gradient": ["#4DA3FF", "#1446b8"],
+  "avatar_text": "#ffffff",
+  "font_family": "Poppins",
+  "font_url": "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,800;1,400;1,800&display=block"
+}

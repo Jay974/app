@@ -33,7 +33,7 @@ bash scripts/produce.sh --all --theme=jaune
 ```
 CLAUDE.md                 instructions pour Claude Code
 brand.json                identité du compte et style des images
-themes/                   jaune.json, rouge.json (couleurs et police)
+themes/                   jaune.json, rouge.json, bleu.json (couleurs et police)
 content/                  un JSON par carousel (exemple fourni)
 scripts/generate_images.py  images de fond via l'API Gemini (seulement les manquantes)
 scripts/render.js           gabarit HTML → PNG via Playwright, ajustement auto du texte

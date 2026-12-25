@@ -39,6 +39,7 @@ Le HTML est échappé : on ne peut pas glisser de balises.
 ## Thèmes (`themes/*.json`)
 `background`, `text`, `title_bg`, `title_text`, `accent`, `avatar_gradient` [2 couleurs], `avatar_text`,
 `font_family`, `font_url` (Google Fonts). Pour créer un thème, copie `rouge.json`.
+Thèmes fournis : `jaune`, `rouge`, `bleu`.
 Règle de contraste : texte blanc sur un titre foncé (rouge, bleu), texte noir sur un titre clair (jaune, vert fluo).
 
 ## Marque (`brand.json`)

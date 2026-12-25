@@ -16,7 +16,7 @@ Chaîne : **contenu JSON** → **images IA (Gemini)** → **mise en page HTML** 
 npm install                                    # une fois (Playwright ; puis `npx playwright install chromium` si besoin)
 bash scripts/produce.sh content/<slug>.json    # images manquantes + rendu
 bash scripts/produce.sh --all                  # tout le dossier content/
-node scripts/render.js content/<slug>.json --theme=jaune   # re-rendu seul, autre thème
+node scripts/render.js content/<slug>.json --theme=bleu    # re-rendu seul, autre thème (jaune, rouge, bleu)
 python3 scripts/generate_images.py content/<slug>.json --force   # régénérer les images
 ```
 Sortie : `output/<slug>/img/sN.png` (images de fond) et `output/<slug>/<theme>/slide-NN.png` + `legende.txt`.
