@@ -1,0 +1,9 @@
+{
+  "handle": "@ton.compte",
+  "initials": "TM",
+  "avatar": null,
+  "default_theme": "rouge",
+  "image_style": "cinematic photo, moody, high contrast, dark shadows, realistic, no text, no letters, no watermark",
+  "image_model": "gemini-3.1-flash-image",
+  "image_aspect_ratio": "4:3"
+}

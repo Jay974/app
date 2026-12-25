@@ -1,0 +1,12 @@
+{
+  "name": "rouge",
+  "background": "#1c1c1d",
+  "text": "#f2f2f2",
+  "title_bg": "#E3191E",
+  "title_text": "#ffffff",
+  "accent": "#FF3B3B",
+  "avatar_gradient": ["#ff4b4b", "#b30d12"],
+  "avatar_text": "#ffffff",
+  "font_family": "Poppins",
+  "font_url": "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,800;1,400;1,800&display=block"
+}

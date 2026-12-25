@@ -1,0 +1,53 @@
+{
+  "slug": "exemple-discipline-2027",
+  "theme": "rouge",
+  "slides": [
+    {
+      "image_prompt": "lone athlete running up long concrete stairs at dawn in a city, seen from behind, blue and orange light, fog",
+      "title": ["La **motivation**", "te lâchera.", "La **discipline**, jamais."],
+      "body": [
+        "Et c'est une bonne nouvelle.",
+        "Voici ==3 règles== pour tenir tes objectifs **2027**, même quand l'envie aura disparu."
+      ]
+    },
+    {
+      "image_prompt": "close-up of a paper wall calendar with many days crossed out in black marker, dark desk lighting, shallow depth of field, no readable text",
+      "title": ["Une habitude prend", "**66 jours**."],
+      "body": [
+        "//==66 jours==, c'est la durée médiane pour ancrer une habitude (étude UCL, 2009).//",
+        "Pas 21 jours. Pas une semaine de motivation : **deux mois** de répétition.",
+        "👉 Si les premières semaines sont dures, c'est **normal**. Continue."
+      ]
+    },
+    {
+      "image_prompt": "pair of running shoes placed by a door at 5am, dim blue light through window, minimalist",
+      "title": ["La **règle des**", "**2 minutes**."],
+      "body": [
+        "Ton objectif est trop gros pour un jour sans envie. Réduis-le à ==2 minutes==.",
+        "« Courir 5 km » devient **« mettre mes chaussures »**. « Lire 30 pages » devient **« lire une page »**.",
+        "👉 Le plus dur, c'est de commencer. Rends le début **ridiculement facile**."
+      ]
+    },
+    {
+      "image_prompt": "boxer wrapping hands in a dark gym, single overhead light, sweat, determination",
+      "title": ["**Ne rate jamais**", "deux fois."],
+      "body": [
+        "Un jour raté, c'est un accident. Deux jours ratés, c'est le début d'une ==nouvelle habitude==.",
+        "Personne n'est parfait. Ceux qui réussissent **reviennent plus vite**.",
+        "👉 Tu as raté hier ? Fais **la version 2 minutes** aujourd'hui."
+      ]
+    },
+    {
+      "image_prompt": "mountain summit at sunrise with a hiker silhouette arms raised, golden light, dramatic clouds",
+      "title": ["Le 1^er^ janvier, tout", "le monde est **motivé**."],
+      "body": [
+        "//Le ==1^er^ février==, il ne reste que les ==disciplinés==.//",
+        "Enregistre ce post 🔖 et relis-le le jour où tu auras **envie d'abandonner**.",
+        "👉 Envoie-le à la personne qui **commence avec toi**."
+      ]
+    }
+  ],
+  "caption": "La motivation, c'est l'étincelle. La discipline, c'est le moteur. 🔥\n\nEn janvier, tout le monde démarre fort. Ceux qui sont encore là en mars ont simplement appliqué 3 règles :\n1️⃣ Tenir 66 jours, pas 7\n2️⃣ Rendre le début ridiculement facile (la règle des 2 minutes)\n3️⃣ Ne jamais rater deux fois\n\n🔖 Enregistre ce post pour le relire quand l'envie disparaîtra.\n💬 Écris « 2027 » en commentaire si tu commences avec nous.",
+  "hashtags": ["motivation", "discipline", "habitudes", "developpementpersonnel", "objectifs2027", "mindset", "reussite", "nouvelan"],
+  "sources": ["Lally et al., 2009, European Journal of Social Psychology (UCL) : médiane de 66 jours", "James Clear, Atomic Habits : règle des 2 minutes, never miss twice"]
+}

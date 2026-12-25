@@ -1,0 +1,14 @@
+{
+  "name": "carousel-kit",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Production en série de carousels Instagram de motivation (images IA + mise en page HTML → PNG)",
+  "scripts": {
+    "images": "python3 scripts/generate_images.py",
+    "render": "node scripts/render.js",
+    "produce": "bash scripts/produce.sh"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

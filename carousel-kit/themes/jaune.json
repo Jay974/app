@@ -1,0 +1,12 @@
+{
+  "name": "jaune",
+  "background": "#1c1c1d",
+  "text": "#f2f2f2",
+  "title_bg": "#FFE81A",
+  "title_text": "#151515",
+  "accent": "#FFE81A",
+  "avatar_gradient": ["#FFE81A", "#ff9b1a"],
+  "avatar_text": "#151515",
+  "font_family": "Poppins",
+  "font_url": "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,800;1,400;1,800&display=block"
+}
