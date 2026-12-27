@@ -35,7 +35,7 @@ Statuts : `pending` (en attente) → `confirmed` / `declined`, et `cancelled` si
 - **Les suggestions du bar** : sur l'accueil, carrousel des boissons avec photo, mises en avant ou avec pastille. Pastilles « Nouveau » / « Le plus commandé » réglables dans la fiche de chaque ligne de la carte.
 - **Loi Évin** : mention « L'abus d'alcool est dangereux pour la santé… » sur les photos et sous les rubriques d'alcool.
 - **Sous-titres décoratifs** dans la carte (police manuscrite). **Formules** : créer une rubrique « Nos formules » (Réglages > Carte), les horaires dans sa note.
-- **Fidélité** : X visites = une récompense. Visites = réservations confirmées passées + visites en salle ajoutées dans la fiche client ; bouton « Récompense offerte ». Le client voit sa progression sur l'accueil et la carte (appareil ayant déjà réservé).
+- **Carte fidélité à points** (Réglages > Offre du moment et fidélité) : points par passage, plafond et jusqu'à 5 paliers de cadeaux (ex. 30 pts un café, 60 un dessert, 100 un cocktail). Chaque client crée sa carte sur son téléphone (`/#fidelite`, prénom, nom, e-mail facultatif) depuis le « QR d'inscription client » du hub (onglet Clients > Cartes fidélité). À chaque passage, il montre le QR code de sa carte : le serveur le scanne avec l'appareil photo, `/equipe#carte-…` ouvre la fiche, « Valider le passage » crédite les points (un passage par carte toutes les 4 h, plafond respecté). « Offrir » échange un palier, en deux appuis ; le dernier mouvement s'annule par son auteur dans les 30 min ou par un administrateur. Nouveau téléphone : la fiche affiche un QR qui rattache la carte au nouvel appareil. Tables `loyalty_cards` et `loyalty_events`, règles appliquées par les fonctions `loyalty_*` de `supabase.sql`. L'ancien compteur de visites (`visits_extra`, `rewards_used`, `loyalty_status`) n'est plus utilisé.
 - **Mentions légales** et **Confidentialité** (`#mentions-legales`, `#confidentialite`), remplies depuis Réglages > Informations du restaurant > Informations légales.
 
 ## Clôture de caisse (hub, onglet « Caisse »)
@@ -169,10 +169,9 @@ Sans ces deux valeurs, la page tourne en **mode démo** : tout reste dans le nav
 Les fondations sont posées : fiches clients reliées aux réservations, consentement, notifications push, PWA, champ `customers.auth_user_id` réservé aux futurs comptes.
 
 1. **Comptes clients** : connexion par code SMS ou lien e-mail (Supabase Auth), rattachée à la fiche par le numéro de téléphone ; « Mes résas » lit alors l'historique du compte au lieu de l'appareil.
-2. **Carte de fidélité digitale** : table `loyalty_events` (un tampon par réservation honorée, validé par l'équipe dans le hub ou par QR code en salle), paliers et récompenses configurables, carte affichée dans l'app client.
-3. **Offres temporaires** : table `offers` (titre, période, cible), envoi en notification push aux clients abonnés **et** ayant accepté les offres, en réutilisant `api/notify`.
-4. **Site vitrine** : pages infos, horaires, accès, photos, avis, événements, au-dessus de la réservation et de la carte.
-5. **Découpage du code** : passer du fichier unique à un projet structuré (Vite ou Next.js) quand ces modules arriveront, sans changer la base Supabase.
+2. **Offres temporaires** : table `offers` (titre, période, cible), envoi en notification push aux clients abonnés **et** ayant accepté les offres, en réutilisant `api/notify`.
+3. **Site vitrine** : pages infos, horaires, accès, photos, avis, événements, au-dessus de la réservation et de la carte.
+4. **Découpage du code** : passer du fichier unique à un projet structuré (Vite ou Next.js) quand ces modules arriveront, sans changer la base Supabase.
 
 
 ## À faire (prochaines étapes)

@@ -657,3 +657,138 @@ create policy cash_update on public.cash_closings for update to authenticated
   using (public.is_staff() and (status = 'draft' or public.is_admin())) with check (public.is_staff());
 drop policy if exists cash_delete on public.cash_closings;
 create policy cash_delete on public.cash_closings for delete to authenticated using (public.is_admin());
+
+-- ── Carte de fidélité à points ─────────────────────────────
+-- Chaque client crée sa carte sur son téléphone (prénom, nom, e-mail facultatif) et montre son QR code à chaque passage.
+-- Seule l'équipe crédite (un passage par carte toutes les 4 h) et échange les points contre un palier de Réglages > Offre et fidélité.
+create table if not exists public.loyalty_cards (
+  id           uuid primary key default gen_random_uuid(),
+  token        uuid not null unique default gen_random_uuid(),   -- secret du QR code et du lien de la carte
+  first_name   text not null check (char_length(first_name) between 1 and 40),
+  last_name    text not null check (char_length(last_name) between 1 and 60),
+  email        text check (email is null or char_length(email) <= 120),
+  points       int not null default 0 check (points >= 0),
+  last_earn_at timestamptz,
+  created_at   timestamptz not null default now()
+);
+create table if not exists public.loyalty_events (
+  id      bigserial primary key,
+  card_id uuid not null references public.loyalty_cards(id) on delete cascade,
+  delta   int not null,
+  label   text not null,
+  by_user uuid default auth.uid(),
+  by_name text,
+  at      timestamptz not null default now()
+);
+create index if not exists loyalty_events_card_idx on public.loyalty_events (card_id, at desc);
+alter table public.loyalty_cards  enable row level security;
+alter table public.loyalty_events enable row level security;
+drop policy if exists loyalty_cards_read on public.loyalty_cards;
+create policy loyalty_cards_read on public.loyalty_cards for select to authenticated using (public.is_staff());
+drop policy if exists loyalty_cards_delete on public.loyalty_cards;
+create policy loyalty_cards_delete on public.loyalty_cards for delete to authenticated using (public.is_admin());
+drop policy if exists loyalty_events_read on public.loyalty_events;
+create policy loyalty_events_read on public.loyalty_events for select to authenticated using (public.is_staff());
+revoke all on public.loyalty_cards, public.loyalty_events from anon;
+grant select, delete on public.loyalty_cards to authenticated;
+grant select on public.loyalty_events to authenticated;
+
+-- Réglages des points (bornés pour qu'une saisie maladroite ne casse rien).
+create or replace function private.loyalty_conf(out per_visit int, out max_pts int, out tiers jsonb)
+language sql stable security definer set search_path = public as $$
+  select least(greatest(coalesce((s.data->'loyalty'->>'perVisit')::int, 10), 1), 100),
+         least(greatest(coalesce((s.data->'loyalty'->>'max')::int, 150), 10), 10000),
+         coalesce(s.data->'loyalty'->'tiers', '[]'::jsonb)
+  from (select 1) x left join settings s on s.id = 1;
+$$;
+create or replace function private.staff_name() returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(s.display_name, ''), split_part(u.email, '@', 1), 'équipe')
+  from auth.users u left join staff s on s.user_id = u.id where u.id = auth.uid();
+$$;
+
+-- Le client crée sa carte (sans compte) ; renvoie le jeton gardé sur son téléphone.
+create or replace function public.loyalty_card_create(p_first text, p_last text, p_email text default null) returns uuid
+language plpgsql volatile security definer set search_path = public as $$
+declare v_token uuid;
+begin
+  if (select count(*) from loyalty_cards where created_at > now() - interval '1 minute') >= 20 then raise exception 'trop_de_demandes'; end if;
+  p_email := nullif(btrim(coalesce(p_email, '')), '');
+  if p_email is not null and p_email !~ '^\S+@\S+\.\S+$' then raise exception 'email_invalide'; end if;
+  insert into loyalty_cards (first_name, last_name, email) values (btrim(p_first), btrim(p_last), lower(p_email)) returning token into v_token;
+  return v_token;
+end $$;
+
+-- Carte vue par le client avec son jeton : solde et derniers mouvements (pas d'e-mail).
+create or replace function public.loyalty_card(p_token uuid) returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('first_name', c.first_name, 'last_name', c.last_name, 'points', c.points, 'created_at', c.created_at,
+    'events', coalesce((select json_agg(e order by e.at desc) from (select delta, label, at from loyalty_events where card_id = c.id order by at desc limit 10) e), '[]'::json))
+  from loyalty_cards c where c.token = p_token;
+$$;
+
+-- Passage scanné par l'équipe : + points du réglage, plafonnés.
+create or replace function public.loyalty_earn(p_card uuid) returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare v_conf record; v_card loyalty_cards; v_add int;
+begin
+  if not public.is_staff() then raise exception 'non_autorise'; end if;
+  select * into v_conf from private.loyalty_conf();
+  select * into v_card from loyalty_cards where id = p_card for update;
+  if not found then raise exception 'carte_introuvable'; end if;
+  -- shortcut: 4 h fixes entre deux passages (un par service), à mettre en réglage si un client mange midi et soir.
+  if v_card.last_earn_at > now() - interval '4 hours' then raise exception 'deja_credite'; end if;
+  v_add := least(v_conf.per_visit, v_conf.max_pts - v_card.points);
+  if v_add <= 0 then raise exception 'plafond_atteint'; end if;
+  update loyalty_cards set points = points + v_add, last_earn_at = now() where id = p_card;
+  insert into loyalty_events (card_id, delta, label, by_name) values (p_card, v_add, 'Passage', private.staff_name());
+  return v_card.points + v_add;
+end $$;
+
+-- Cadeau échangé : le palier doit exister dans les réglages, son intitulé est repris tel quel.
+create or replace function public.loyalty_redeem(p_card uuid, p_points int) returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare v_conf record; v_label text; v_pts int;
+begin
+  if not public.is_staff() then raise exception 'non_autorise'; end if;
+  select * into v_conf from private.loyalty_conf();
+  select t->>'reward' into v_label from jsonb_array_elements(v_conf.tiers) t where (t->>'pts')::int = p_points limit 1;
+  if v_label is null then raise exception 'palier_inconnu'; end if;
+  select points into v_pts from loyalty_cards where id = p_card for update;
+  if not found then raise exception 'carte_introuvable'; end if;
+  if v_pts < p_points then raise exception 'points_insuffisants'; end if;
+  update loyalty_cards set points = points - p_points where id = p_card;
+  insert into loyalty_events (card_id, delta, label, by_name) values (p_card, -p_points, v_label, private.staff_name());
+  return v_pts - p_points;
+end $$;
+
+-- Annuler le dernier mouvement d'une carte : son auteur dans les 30 minutes, un administrateur à tout moment.
+create or replace function public.loyalty_undo(p_event bigint) returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare v_ev loyalty_events; v_pts int;
+begin
+  if not public.is_staff() then raise exception 'non_autorise'; end if;
+  select * into v_ev from loyalty_events where id = p_event;
+  if not found then raise exception 'introuvable'; end if;
+  perform 1 from loyalty_cards where id = v_ev.card_id for update;
+  if exists (select 1 from loyalty_events where card_id = v_ev.card_id and id > v_ev.id) then raise exception 'pas_le_dernier'; end if;
+  if not public.is_admin() and (v_ev.by_user is distinct from auth.uid() or v_ev.at < now() - interval '30 minutes') then raise exception 'non_autorise'; end if;
+  update loyalty_cards set points = greatest(0, points - v_ev.delta),
+    last_earn_at = case when v_ev.delta > 0 then null else last_earn_at end
+  where id = v_ev.card_id returning points into v_pts;
+  delete from loyalty_events where id = p_event;
+  return v_pts;
+end $$;
+
+revoke all on function private.loyalty_conf() from public, anon, authenticated;
+revoke all on function private.staff_name() from public, anon, authenticated;
+revoke all on function public.loyalty_card_create(text, text, text) from public;
+revoke all on function public.loyalty_card(uuid) from public;
+revoke all on function public.loyalty_earn(uuid) from public, anon;
+revoke all on function public.loyalty_redeem(uuid, int) from public, anon;
+revoke all on function public.loyalty_undo(bigint) from public, anon;
+grant execute on function public.loyalty_card_create(text, text, text) to anon, authenticated;
+grant execute on function public.loyalty_card(uuid) to anon, authenticated;
+grant execute on function public.loyalty_earn(uuid) to authenticated;
+grant execute on function public.loyalty_redeem(uuid, int) to authenticated;
+grant execute on function public.loyalty_undo(bigint) to authenticated;

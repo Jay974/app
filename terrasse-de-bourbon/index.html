@@ -256,6 +256,27 @@ svg { display: block; }
 .loyal .dots { display: flex; gap: 4px; margin-top: 4px; }
 .loyal .dots i { width: 14px; height: 14px; border-radius: 99px; border: 1.5px solid var(--gold-line); }
 .loyal .dots i.on { background: var(--gold); border-color: var(--gold); }
+.loyal-how { margin: 6px 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.loyal-how b { color: var(--ink); }
+.lcard { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--r); background: var(--band); color: #fff; box-shadow: var(--shadow); }
+.lcard-top { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.lcard-name { font-family: var(--font-display); font-size: 24px; font-weight: 600; }
+.lcard-pts { font-size: 14px; } .lcard-pts strong { font-family: var(--font-display); font-size: 46px; line-height: 1; color: var(--gold); margin-right: 8px; } .lcard-pts small { opacity: .7; }
+.lcard-qr { align-self: center; width: 210px; height: 210px; padding: 12px; background: #fff; border-radius: 14px; margin-top: 8px; } .lcard-qr svg, .qr-box svg { width: 100%; height: 100%; display: block; }
+.lcard p { margin: 0; font-size: 13px; text-align: center; opacity: .92; }
+.lbar { position: relative; height: 8px; border-radius: 99px; background: rgba(255,255,255,.2); margin: 8px 0 18px; }
+.lbar.light { background: var(--field); margin: 10px 0 24px; }
+.lbar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--gold); }
+.lbar > s { position: absolute; top: -4px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: currentColor; opacity: .45; text-decoration: none; }
+.lbar > s.on { opacity: 1; background: var(--gold); }
+.lbar > s em { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-style: normal; font-weight: 600; }
+.tiers { display: flex; flex-direction: column; gap: 8px; }
+.tier { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line-strong); background: var(--surface); font-size: 14px; }
+.tier b { color: var(--gold); } .tier em { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tier.ok { border-color: var(--gold); } .tier.ok em { color: var(--gold); font-weight: 700; }
+.tier-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); font-size: 14px; }
+.tier-row.ok { border-color: var(--gold-line); }
+.qr-box { width: 190px; height: 190px; margin: 10px auto 0; padding: 10px; background: #fff; border-radius: 12px; }
 .legal-page h2 { font-family: var(--font-display); font-size: 20px; margin: 18px 0 6px; }
 .legal-page p, .legal-page li { font-size: 14px; line-height: 1.6; color: var(--ink); }
 .legal-page ul { padding-left: 18px; margin: 4px 0; }
@@ -1113,6 +1134,11 @@ body:not(.is-hub)::before { background: var(--bg); }
     <div class="stack" id="favs-body" style="gap:14px"></div>
   </div>
 
+  <div id="v-card" class="app cpad" hidden>
+    <header class="ctop"><a class="icon-btn round" href="#" aria-label="Accueil"><svg class="ico"><use href="#i-back"/></svg></a><h1 class="ctop-t">Ma carte fidélité</h1><span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span></header>
+    <div class="stack" id="card-body" style="gap:14px"></div>
+  </div>
+
   <!-- Réserver -->
   <div id="v-book" class="app cpad" hidden>
     <header class="ctop"><button class="icon-btn round" type="button" id="btn-book-back" aria-label="Retour"><svg class="ico"><use href="#i-back"/></svg></button><h1 class="ctop-t">Réserver une table</h1><span class="top-acts"><select class="lang-sel" data-lang-sel aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option></select><button class="icon-btn" data-theme-toggle aria-label="Mode nuit"><svg class="ico t-moon"><use href="#i-theme"/></svg><svg class="ico t-sun"><use href="#i-sun"/></svg></button></span></header>
@@ -1322,13 +1348,24 @@ body:not(.is-hub)::before { background: var(--bg); }
     <section id="panel-list" hidden><div id="resa-list" class="list"></div></section>
 
     <section id="panel-clients" class="stack" style="gap:14px" hidden>
-      <p class="note" id="cust-summary"></p>
-      <div class="cust-tools">
-        <input class="input" id="cust-search" type="search" placeholder="Nom ou téléphone" aria-label="Chercher un client">
-        <button class="btn-line btn-sm" id="cust-filter" type="button">Seulement les offres acceptées</button>
-        <button class="btn-primary btn-sm" id="cust-export" type="button">Exporter (CSV)</button>
+      <div class="pills" role="group" aria-label="Fichier"><button class="pill" data-cmode="cards" type="button">Cartes fidélité</button><button class="pill" data-cmode="resa" type="button">Clients des réservations</button></div>
+      <div id="cards-pane" class="stack" style="gap:14px">
+        <p class="note" id="cards-summary"></p>
+        <div class="cust-tools">
+          <input class="input" id="cards-search" type="search" placeholder="Prénom ou nom" aria-label="Chercher une carte">
+          <button class="btn-primary btn-sm" id="cards-join" type="button">QR d'inscription client</button>
+        </div>
+        <div id="cards-list" class="list"></div>
       </div>
-      <div id="cust-list" class="list"></div>
+      <div id="resa-pane" class="stack" style="gap:14px" hidden>
+        <p class="note" id="cust-summary"></p>
+        <div class="cust-tools">
+          <input class="input" id="cust-search" type="search" placeholder="Nom ou téléphone" aria-label="Chercher un client">
+          <button class="btn-line btn-sm" id="cust-filter" type="button">Seulement les offres acceptées</button>
+          <button class="btn-primary btn-sm" id="cust-export" type="button">Exporter (CSV)</button>
+        </div>
+        <div id="cust-list" class="list"></div>
+      </div>
     </section>
 
     <section id="panel-cash" class="stack" style="gap:14px" hidden>
@@ -1793,7 +1830,7 @@ function tr(fr, vars){
 function loadI18n(){
   if(I18N_READY || curLang() === 'fr') return Promise.resolve();
   if(loadI18n._p) return loadI18n._p;
-  return loadI18n._p = new Promise(ok => { const sc = document.createElement('script'); sc.src = '/i18n.js?v=3'; sc.onload = () => { I18N_READY = true; ok(); }; sc.onerror = () => ok(); document.head.appendChild(sc); });
+  return loadI18n._p = new Promise(ok => { const sc = document.createElement('script'); sc.src = '/i18n.js?v=4'; sc.onload = () => { I18N_READY = true; ok(); }; sc.onerror = () => ok(); document.head.appendChild(sc); });
 }
 const L10N_ATTRS = ['placeholder', 'aria-label', 'title'];
 let l10nBusy = false;
@@ -2155,6 +2192,46 @@ const Store = {
   },
   tasksLocal(){ try { return JSON.parse(localStorage.getItem('tdb_tasks') || '[]'); } catch(e){ return []; } },
   tasksStore(l){ try { localStorage.setItem('tdb_tasks', JSON.stringify(l)); } catch(e){} },
+  /* Cartes de fidélité à points : règles appliquées par le serveur, reproduites en mode démo. */
+  async cardCreate(first, last, email){
+    if(!this.live){ const l = this.cardsLocal(), c = { id: 'c' + Date.now(), token: crypto.randomUUID(), first_name: first, last_name: last, email: email || null, points: 0, last_earn_at: null, created_at: new Date().toISOString(), events: [] }; l.unshift(c); this.cardsStore(l); return c.token; }
+    const { data, error } = await this.sb.rpc('loyalty_card_create', { p_first: first, p_last: last, p_email: email || null }); if(error) throw error; return data;
+  },
+  async card(token){
+    if(!this.live){ const c = this.cardsLocal().find(x => x.token === token); return c ? { first_name: c.first_name, last_name: c.last_name, points: c.points, created_at: c.created_at, events: c.events.slice(0, 10) } : null; }
+    const { data, error } = await this.sb.rpc('loyalty_card', { p_token: token }); if(error) throw error; return data;
+  },
+  async cardsList(){
+    if(!this.live) return this.cardsLocal();
+    const { data, error } = await this.sb.from('loyalty_cards').select('*').order('created_at', { ascending: false }).limit(5000); if(error) throw error; return data;
+  },
+  async cardGet(id){
+    if(!this.live) return this.cardsLocal().find(x => x.id === id) || null;
+    const { data, error } = await this.sb.from('loyalty_cards').select('*').eq('id', id).maybeSingle(); if(error) throw error; return data;
+  },
+  async cardEvents(id){
+    if(!this.live){ const c = this.cardsLocal().find(x => x.id === id); return c ? c.events : []; }
+    const { data, error } = await this.sb.from('loyalty_events').select('*').eq('card_id', id).order('at', { ascending: false }).limit(30); if(error) throw error; return data;
+  },
+  async cardEarn(id){
+    if(!this.live) return this.cardDemo(id, c => { if(c.last_earn_at && Date.now() - Date.parse(c.last_earn_at) < 4 * 3600000) throw new Error('deja_credite'); const add = Math.min(LOYALTY.perVisit, LOYALTY.max - c.points); if(add <= 0) throw new Error('plafond_atteint'); c.points += add; c.last_earn_at = new Date().toISOString(); return [add, 'Passage']; });
+    const { error } = await this.sb.rpc('loyalty_earn', { p_card: id }); if(error) throw error;
+  },
+  async cardRedeem(id, pts){
+    if(!this.live) return this.cardDemo(id, c => { const t = LOYALTY.tiers.find(x => +x.pts === pts); if(!t) throw new Error('palier_inconnu'); if(c.points < pts) throw new Error('points_insuffisants'); c.points -= pts; return [-pts, t.reward]; });
+    const { error } = await this.sb.rpc('loyalty_redeem', { p_card: id, p_points: pts }); if(error) throw error;
+  },
+  async cardUndo(cardId, ev){
+    if(!this.live){ const l = this.cardsLocal(), c = l.find(x => x.id === cardId); if(!c || !c.events.length || c.events[0].id !== ev) throw new Error('pas_le_dernier'); const e = c.events.shift(); c.points = Math.max(0, c.points - e.delta); if(e.delta > 0) c.last_earn_at = null; this.cardsStore(l); return; }
+    const { error } = await this.sb.rpc('loyalty_undo', { p_event: ev }); if(error) throw error;
+  },
+  async cardDelete(id){
+    if(!this.live){ this.cardsStore(this.cardsLocal().filter(x => x.id !== id)); return; }
+    const { data, error } = await this.sb.from('loyalty_cards').delete().eq('id', id).select('id'); if(error) throw error; if(!data || !data.length) throw new Error('non_autorise');
+  },
+  cardDemo(id, fn){ const l = this.cardsLocal(), c = l.find(x => x.id === id); if(!c) throw new Error('carte_introuvable'); const [delta, label] = fn(c); c.events.unshift({ id: Date.now(), delta, label, at: new Date().toISOString(), by_name: 'Démo' }); this.cardsStore(l); },
+  cardsLocal(){ try { return JSON.parse(localStorage.getItem('tdb_demo_cards') || '[]'); } catch(e){ return []; } },
+  cardsStore(l){ try { localStorage.setItem('tdb_demo_cards', JSON.stringify(l)); } catch(e){} },
   async removeStaff(id){ if(!this.live) throw new Error('indisponible en mode démo'); const { error } = await this.sb.rpc('remove_staff', { p_user: id }); if(error) throw error; },
   async customerHistory(c){
     if(!this.live) return this.local().filter(r => intlPhone(r.tel) === c.phone).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
@@ -2287,16 +2364,18 @@ function tileSVG(t){ const n = Math.min(t.cap, 10); return '<svg viewBox="0 0 12
 const EMPTY_SVG = '<svg viewBox="0 0 120 70">' + seatsSVG(4, 60, 35, 1.1) + '</svg>';
 
 /* ── ROUTAGE ────────────────────────────────────────────── */
-const ROUTES = { '': 'home', accueil: 'home', carte: 'menu', reserver: 'book', 'mes-reservations': 'mine', equipe: 'hub', 'mentions-legales': 'legal', confidentialite: 'legal', favoris: 'favs' };
+const ROUTES = { '': 'home', accueil: 'home', carte: 'menu', reserver: 'book', 'mes-reservations': 'mine', equipe: 'hub', 'mentions-legales': 'legal', confidentialite: 'legal', favoris: 'favs', fidelite: 'card' };
 function route(){
-  const h = location.hash.slice(1);
+  let h = location.hash.slice(1);
+  // Lien de restauration affiché par l'équipe : la carte est rattachée à ce téléphone.
+  if(h.indexOf('fidelite-') === 0 && /^[0-9a-f-]{36}$/i.test(h.slice(9))){ try { localStorage.setItem('tdb_card', h.slice(9).toLowerCase()); } catch(e){} history.replaceState(null, '', '#fidelite'); h = 'fidelite'; }
   const view = location.pathname.indexOf('/equipe') === 0 ? 'hub' : h.indexOf('suivi-') === 0 ? 'track' : (ROUTES[h] || 'home');
   const hub = view === 'hub';
   document.body.classList.toggle('is-hub', hub);
   $('client').hidden = hub; $('view-hub').hidden = !hub;
-  ['home','menu','book','mine','track','legal','favs'].forEach(v => $('v-' + v).hidden = v !== view);
+  ['home','menu','book','mine','track','legal','favs','card'].forEach(v => $('v-' + v).hidden = v !== view);
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === view || (view === 'track' && a.dataset.nav === 'mine')));
-  clearInterval(trackTimer);
+  clearInterval(trackTimer); clearInterval(cardTimer);
   if(view === 'home') renderHome();
   if(view === 'menu') renderMenu();
   if(view === 'book') renderBook();
@@ -2304,6 +2383,7 @@ function route(){
   if(view === 'track') openTrack(h.slice(6));
   if(view === 'legal') renderLegal(h);
   if(view === 'favs') renderFavs();
+  if(view === 'card') renderCard();
   clearInterval(heroTimer);
   if(view === 'home') startHero();
   if(hub) openHub();
@@ -2432,24 +2512,78 @@ function promoHTML(){
   return '<a class="promo" href="#reserver"><span class="promo-top"><span>' + esc(p.tag || 'Offre limitée') + '</span><span>' + esc(p.dates || '') + '</span></span><h2>' + esc(p.title) + '</h2>' +
     (p.text ? '<p>' + esc(p.text) + '</p>' : '') + '<span class="promo-cta">' + esc(p.cta || 'Réserver ma table') + ' ›</span></a>';
 }
-/* Carte de fidélité : X visites = une récompense. Progression lue avec le lien de suivi d'une réservation de cet appareil. */
+/* Carte de fidélité à points : encart de l'accueil et de la carte, page « Ma carte » (#fidelite). */
+const myCard = () => { try { return localStorage.getItem('tdb_card') || ''; } catch(e){ return ''; } };
+const siteLink = hash => (/^https?:$/.test(location.protocol) ? location.origin : '') + '/' + hash;
+let cardTimer = null, cardSeen = null;
 function loyaltyHTML(){
-  if(!LOYALTY.on) return '';
-  return '<a class="loyal" href="#mes-reservations">' + ico('i-ticket') + '<div><b>Programme fidélité</b><span>' + esc(tr('{n} visites', { n: LOYALTY.goal })) + ' · ' + esc(tr(LOYALTY.reward)) + '</span><span class="loyal-prog" hidden></span></div>' + ico('i-arrow') + '</a>';
+  if(!LOYALTY.on || !LOYALTY.tiers.length) return '';
+  const t = LOYALTY.tiers[0];
+  return '<a class="loyal" href="#fidelite">' + ico('i-ticket') + '<div><b>' + esc(tr('Carte fidélité')) + '</b><span>' + esc(tr('+{n} points à chaque passage · dès {p} points : {r}', { n: LOYALTY.perVisit, p: t.pts, r: tr(t.reward) })) + '</span><span class="loyal-prog" hidden></span></div>' + ico('i-arrow') + '</a>';
 }
 async function loyaltyProgress(){
-  if(!LOYALTY.on || !Store.live) return;
-  const m = mine(); if(!m.length) return;
-  let st = null;
-  for(const x of m.slice().reverse()){ try { const { data } = await Store.sb.rpc('loyalty_status', { p_token: x.token }); if(data){ st = data; break; } } catch(e){} }
-  if(!st) return;
-  const goal = Math.max(1, +LOYALTY.goal || 5), left = Math.max(0, st.visits - st.rewards_used * goal), done = Math.min(goal, left);
-  document.querySelectorAll('.loyal-prog').forEach(el => {
-    el.hidden = false;
-    el.innerHTML = (left >= goal ? '<b style="color:var(--gold)">Récompense disponible : demandez-la en salle !</b>' : esc(tr('{a} / {b} visites', { a: done, b: goal }))) +
-      '<span class="dots">' + Array.from({ length: goal }, (_, i) => '<i' + (i < done ? ' class="on"' : '') + '></i>').join('') + '</span>';
-  });
+  const tok = myCard(); if(!LOYALTY.on || !tok) return;
+  let c = null; try { c = await Store.card(tok); } catch(e){} if(!c) return;
+  const next = LOYALTY.tiers.find(t => t.pts > c.points), ready = LOYALTY.tiers.some(t => t.pts <= c.points);
+  document.querySelectorAll('.loyal-prog').forEach(el => { el.hidden = false;
+    el.innerHTML = '<b>' + esc(tr('{n} points', { n: c.points })) + '</b>' + (ready ? ' · <b style="color:var(--gold)">' + esc(tr('cadeau disponible')) + '</b>' : next ? ' · ' + esc(tr('encore {n} pour {r}', { n: next.pts - c.points, r: tr(next.reward) })) : ''); });
 }
+/* Barre de progression vers le plafond, avec un repère par palier. */
+function loyalBar(pts, light){
+  const max = Math.max(1, LOYALTY.max), pc = v => Math.min(100, v / max * 100).toFixed(1) + '%';
+  return '<div class="lbar' + (light ? ' light' : '') + '"><i style="width:' + pc(pts) + '"></i>' + LOYALTY.tiers.map(t => '<s style="left:' + pc(t.pts) + '"' + (pts >= t.pts ? ' class="on"' : '') + '><em>' + t.pts + '</em></s>').join('') + '</div>';
+}
+function tiersHTML(pts){
+  return '<div class="tiers">' + LOYALTY.tiers.map(t => { const ok = pts != null && pts >= t.pts;
+    return '<div class="tier' + (ok ? ' ok' : '') + '"><b>' + t.pts + ' pts</b><span>' + esc(tr(t.reward)) + '</span><em>' + (pts == null ? '' : ok ? esc(tr('Disponible')) : esc(tr('encore {n}', { n: t.pts - pts }))) + '</em></div>'; }).join('') + '</div>';
+}
+async function renderCard(){
+  const box = $('card-body'), tok = myCard();
+  if(!LOYALTY.on){ box.innerHTML = '<p class="note">Le programme fidélité n\'est pas encore ouvert.</p>'; localize(box); return; }
+  if(!tok){
+    box.innerHTML = '<div class="card"><h2 class="h3">Cumulez des points à chaque passage</h2><p class="hint">' + esc(tr('Créez votre carte en quelques secondes, puis montrez son QR code au serveur à chaque repas : +{n} points. Vos points se cumulent jusqu\'à {max}.', { n: LOYALTY.perVisit, max: LOYALTY.max })) + '</p>' + tiersHTML(null) + '</div>' +
+      '<div class="card"><h2 class="h3">Créer ma carte</h2><div class="row2">' + fieldIn('lc-first', 'Prénom', '', ' maxlength="40" autocomplete="given-name"') + fieldIn('lc-last', 'Nom', '', ' maxlength="60" autocomplete="family-name"') + '</div>' +
+      fieldIn('lc-email', 'E-mail (facultatif)', '', ' type="email" maxlength="120" autocomplete="email"') +
+      '<p class="st err" id="lc-err" role="alert"></p><button class="btn-primary" data-card-create type="button">Créer ma carte</button>' +
+      '<p class="note">Vos informations servent uniquement à votre carte fidélité. Voir <a href="#confidentialite">Confidentialité</a>.</p></div>';
+    localize(box); return;
+  }
+  let c = null;
+  try { c = await Store.card(tok); } catch(e){ box.innerHTML = '<p class="st err">Connexion impossible : réessayez plus tard.</p>'; localize(box); return; }
+  if(!c){ try { localStorage.removeItem('tdb_card'); } catch(e){} return renderCard(); }
+  drawMyCard(c, tok);
+  clearInterval(cardTimer);
+  cardTimer = setInterval(async () => {   // les points crédités par le serveur apparaissent sans recharger
+    if(location.hash !== '#fidelite' || document.hidden) return;
+    let n = null; try { n = await Store.card(tok); } catch(e){ return; }
+    if(n && (n.points !== cardSeen.points || (n.events[0] || {}).at !== (cardSeen.events[0] || {}).at)){ const d = n.points - cardSeen.points; drawMyCard(n, tok); if(d) toast(d > 0 ? tr('+{n} points ajoutés !', { n: d }) : tr('Cadeau échangé : bon appétit !')); }
+  }, 8000);
+}
+function drawMyCard(c, tok){
+  cardSeen = c;
+  const box = $('card-body'), next = LOYALTY.tiers.find(t => t.pts > c.points);
+  box.innerHTML = '<div class="lcard"><div class="lcard-top"><span>Carte fidélité</span><span>' + esc(RESTO) + '</span></div>' +
+    '<b class="lcard-name">' + esc(c.first_name + ' ' + c.last_name) + '</b>' +
+    '<div class="lcard-pts"><strong>' + c.points + '</strong> ' + esc(tr('points')) + ' <small>/ ' + LOYALTY.max + ' max</small></div>' + loyalBar(c.points) +
+    '<div class="lcard-qr" id="lc-qr" data-no-l10n="1"></div>' +
+    '<p>' + esc(tr('Montrez ce QR code au serveur à chaque passage : +{n} points.', { n: LOYALTY.perVisit })) + '</p></div>' +
+    (next ? '<p class="note" style="text-align:center">' + esc(tr('Encore {n} points pour : {r}', { n: next.pts - c.points, r: tr(next.reward) })) + '</p>' : '') +
+    '<h2 class="h3">Vos cadeaux</h2>' + tiersHTML(c.points) +
+    '<p class="note">Un cadeau disponible ? Demandez-le au serveur : il scanne votre carte et retire les points. Vous pouvez aussi les garder pour un plus beau cadeau.</p>' +
+    '<h2 class="h3">Derniers mouvements</h2>' + (c.events.length ? '<div class="hist">' + c.events.map(e => '<div><span><b>' + (e.delta > 0 ? '+' : '') + e.delta + ' pts</b> · ' + esc(tr(e.label)) + '</span><span class="note">' + esc(fmtDateL(String(e.at).slice(0, 10))) + '</span></div>').join('') + '</div>' : '<p class="note">Aucun passage pour l\'instant.</p>') +
+    '<p class="note" style="text-align:center">Carte enregistrée sur ce téléphone. Nouveau téléphone ? Le serveur peut vous afficher le lien de votre carte.</p>';
+  drawQR($('lc-qr'), siteLink('equipe#carte-' + tok));
+  localize(box);
+}
+async function createCard(){
+  const f = $('lc-first').value.trim(), l = $('lc-last').value.trim(), m = $('lc-email').value.trim(), err = $('lc-err');
+  err.textContent = !f ? tr('Indiquez votre prénom.') : !l ? tr('Indiquez votre nom.') : m && !/^\S+@\S+\.\S+$/.test(m) ? tr('Cet e-mail semble incorrect.') : '';
+  if(err.textContent) return;
+  const b = document.querySelector('[data-card-create]'); b.disabled = true;
+  try { const tok = await Store.cardCreate(f, l, m); localStorage.setItem('tdb_card', tok); toast('Votre carte est prête'); renderCard(); }
+  catch(e){ err.textContent = tr('Création impossible : réessayez dans un instant.'); b.disabled = false; }
+}
+document.addEventListener('click', e => { if(e.target.closest('[data-card-create]')) createCard(); });
 /* Pages « Mentions légales » et « Confidentialité » (obligatoires), remplies depuis Réglages > Informations du restaurant. */
 function renderLegal(h){
   const L = LEGAL, v = (k, ph) => L[k] ? esc(L[k]) : '<span class="miss">' + ph + '</span>';
@@ -2877,7 +3011,7 @@ function openResaFromHash(){
   V.date = r.date; V.svc = viewOf(svcOf(r.time)); $('dash-date').value = r.date;
   switchTab('list'); openModal(r.id);
 }
-addEventListener('hashchange', () => { if(!isHubPage()) return; openResaFromHash(); if(location.hash === '#taches' && hubReady){ history.replaceState(null, '', location.pathname); switchTab('tasks'); } });
+addEventListener('hashchange', () => { if(!isHubPage()) return; openResaFromHash(); openCardFromHash(); if(location.hash === '#taches' && hubReady){ history.replaceState(null, '', location.pathname); switchTab('tasks'); } });
 async function startHub(){
   $('login').hidden = true; $('hub').hidden = false; $('hub-nav').hidden = false; $('btn-logout').hidden = !Store.live;
   $('btn-alerts').hidden = false;
@@ -2894,7 +3028,7 @@ async function startHub(){
   loadConfig();
   switchTab(location.hash === '#taches' ? 'tasks' : S.resas.some(r => r.status === 'pending') ? 'inbox' : 'plan');
   if(location.hash === '#taches') history.replaceState(null, '', location.pathname);
-  openResaFromHash();
+  openResaFromHash(); openCardFromHash();
   if(V.tab !== 'tasks') loadTasks(true);
   setInterval(() => loadTasks(V.tab !== 'tasks' || !!TASKS.form), 120000);   // pastille et liste à jour
 }
@@ -3249,7 +3383,7 @@ function switchTab(tab){
   if(tab === 'tasks') loadTasks();
   if(tab === 'cal'){ CAL.sel = CAL.sel || V.date || today(); CAL.month = CAL.month || CAL.sel.slice(0, 7); ensureMonthLoaded(); }
   $('btn-settings').classList.toggle('active', tab === 'settings');
-  if(tab === 'clients') loadCustomers();
+  if(tab === 'clients'){ loadCustomers(); C.cardsP = loadCards(); setCMode(C.mode); }
   if(tab === 'settings'){ closeEditor(); renderSettings(); loadConfig(); }
   if(tab === 'add') prepAdd();
   renderAll(); window.scrollTo(0, 0);
@@ -3297,7 +3431,7 @@ function renderAll(){
   $('pending-dot').hidden = !pend.length; $('pending-dot').textContent = pend.length;
   document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Hub · ' + RESTO;
   try { if(navigator.setAppBadge) (pend.length ? navigator.setAppBadge(pend.length) : navigator.clearAppBadge()).catch(() => {}); } catch(e){}   // pastille sur l'icône
-  const titles = { inbox: pend.length ? pend.length + ' demande' + (pend.length > 1 ? 's' : '') + ' à confirmer' : 'Aucune demande en attente', add: 'Ajouter une réservation', clients: 'Fichier clients', settings: 'Réglages', cal: 'Agenda des réservations', cash: 'Clôture de caisse du soir', tasks: 'Tâches et commandes' };
+  const titles = { inbox: pend.length ? pend.length + ' demande' + (pend.length > 1 ? 's' : '') + ' à confirmer' : 'Aucune demande en attente', add: 'Ajouter une réservation', clients: C.mode === 'cards' ? 'Cartes fidélité' : 'Fichier clients', settings: 'Réglages', cal: 'Agenda des réservations', cash: 'Clôture de caisse du soir', tasks: 'Tâches et commandes' };
   $('hub-title').textContent = titles[V.tab] || (V.date === today() ? 'Aujourd\'hui, ' + fmtDateFr(V.date).split(' ').slice(1).join(' ') : cap1(fmtDateFr(V.date)));
   $('hub-eyebrow').textContent = V.tab === 'tasks' ? 'Hub équipe · espace ' + (TASKS.team === 'cuisine' ? 'cuisine' : 'salle') : V.tab === 'cash' ? 'Hub équipe · fiche de caisse' : V.tab === 'cal' ? 'Hub équipe · synchronisé en direct' : V.tab === 'inbox' ? 'Hub équipe · demandes en ligne' : V.tab === 'clients' ? 'Hub équipe · fidélisation' : V.tab === 'settings' ? 'Hub équipe · ' + (IS_ADMIN ? 'administrateur' : 'équipe') : 'Hub équipe · ' + viewLabel(V.svc);
   if(V.tab === 'inbox') renderInbox(pend);
@@ -3544,7 +3678,7 @@ async function tableSheetClick(e){
 /* ── HUB : FICHIER CLIENTS ──────────────────────────────── */
 /* Un client par numéro de téléphone, alimenté automatiquement par chaque réservation.
    Seuls les clients qui ont accepté les offres peuvent recevoir de la prospection : l'export ne contient qu'eux. */
-const C = { list: [], q: '', onlyOptIn: false };
+const C = { list: [], q: '', onlyOptIn: false, mode: 'cards', cards: [], cq: '', cardsP: null };
 function fmtPhone(ph){ return ph && ph.indexOf('262') === 0 && ph.length === 12 ? '0' + ph.slice(3).replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4') : '+' + ph; }
 async function loadCustomers(){
   $('cust-list').innerHTML = '<p class="note">Chargement…</p>';
@@ -3584,6 +3718,85 @@ function exportCustomers(){
   toast(rows.length + ' client' + (rows.length > 1 ? 's' : '') + ' exporté' + (rows.length > 1 ? 's' : ''));
 }
 $('cust-search').addEventListener('input', e => { C.q = e.target.value; renderCustomers(); });
+$('cards-search').addEventListener('input', e => { C.cq = e.target.value; renderCards(); });
+$('cards-list').addEventListener('click', e => { const r = e.target.closest('[data-card]'); if(r) openCard(r.dataset.card); });
+$('cards-join').addEventListener('click', openJoinQR);
+document.querySelectorAll('[data-cmode]').forEach(b => b.addEventListener('click', () => { setCMode(b.dataset.cmode); renderAll(); }));
+function setCMode(m){ C.mode = m; document.querySelectorAll('[data-cmode]').forEach(b => b.classList.toggle('active', b.dataset.cmode === m)); $('cards-pane').hidden = m !== 'cards'; $('resa-pane').hidden = m !== 'resa'; }
+/* ── Cartes fidélité (hub) : le serveur scanne le QR de la carte avec l'appareil photo, /equipe#carte-… ouvre la fiche. */
+async function loadCards(){
+  $('cards-list').innerHTML = '<p class="note">Chargement…</p>';
+  try { C.cards = await Store.cardsList(); } catch(e){ $('cards-list').innerHTML = '<p class="st err">' + (/loyalty_cards/.test(String(e && e.message)) ? 'Cartes indisponibles : les scripts SQL ne sont pas encore appliqués.' : 'Chargement impossible : vérifiez la connexion.') + '</p>'; return; }
+  renderCards();
+}
+const whenFr = iso => { const d = new Date(iso), day = iso.slice(0, 10); return (day === today() ? 'aujourd\'hui' : day === addDays(today(), -1) ? 'hier' : fmtDateFr(day)) + ' à ' + hhmm(d); };
+function renderCards(){
+  const q = norm(C.cq).replace(/\s/g, ''), ready = C.cards.filter(c => LOYALTY.tiers.some(t => t.pts <= c.points)).length;
+  $('cards-summary').textContent = (LOYALTY.on ? '' : 'Carte fidélité masquée sur le site (Réglages > Offre du moment et fidélité). ') + C.cards.length + ' carte' + (C.cards.length > 1 ? 's' : '') + ' · ' + ready + ' avec un cadeau disponible · scannez le QR code d\'une carte avec l\'appareil photo pour l\'ouvrir';
+  const rows = C.cards.filter(c => !q || norm(c.first_name + c.last_name).replace(/\s/g, '').indexOf(q) >= 0 || norm(c.last_name + c.first_name).replace(/\s/g, '').indexOf(q) >= 0);
+  $('cards-list').innerHTML = rows.length ? rows.slice(0, 300).map(c => { const gift = LOYALTY.tiers.some(t => t.pts <= c.points);
+    return '<div class="resa"><span class="resa-n">' + c.points + '</span><button type="button" class="resa-main" data-card="' + esc(c.id) + '"><span class="resa-name">' + esc(c.first_name + ' ' + c.last_name) + '</span>' +
+      '<span class="resa-meta">' + c.points + ' points · ' + (c.last_earn_at ? 'dernier passage ' + esc(whenFr(c.last_earn_at)) : 'aucun passage') + '</span></button><span class="badges">' + (gift ? '<span class="badge b-optin">Cadeau disponible</span>' : '') + '</span></div>'; }).join('')
+    : '<div class="empty">' + EMPTY_SVG + (C.cards.length ? 'Aucune carte ne correspond.' : 'Aucune carte pour l\'instant : montrez le QR d\'inscription à vos clients.') + '</div>';
+}
+function openJoinQR(){
+  openEditor('<div class="title-block"><span class="eyebrow">Carte fidélité</span><h2 class="h1" style="font-size:26px">Inscription du client</h2></div>' +
+    '<ol class="loyal-how"><li>Le client scanne ce QR code avec l\'appareil photo de <b>son</b> téléphone.</li><li>Il remplit lui-même prénom, nom et, s\'il veut, son e-mail.</li><li>Il vous montre le QR code de sa carte : scannez-le pour valider son premier passage.</li></ol>' +
+    '<div class="qr-box" id="join-qr"></div><p class="note" style="text-align:center">' + esc(siteLink('#fidelite')) + '</p>' +
+    '<p class="note">Astuce : imprimez ce QR code ou faites-en une capture pour le poser au comptoir et sur les tables.</p>' +
+    '<button class="btn-text" data-act="ed-close" type="button">Fermer</button>');
+  drawQR($('join-qr'), siteLink('#fidelite'));
+}
+async function openCard(id){
+  const c = C.cards.find(x => x.id === id); if(!c) return;
+  SET.card = c; SET.cardEv = null;
+  openEditor('<div class="title-block"><span class="eyebrow">Carte fidélité</span><h2 class="h1" style="font-size:26px">' + esc(c.first_name + ' ' + c.last_name) + '</h2></div><div id="card-sheet" class="stack" style="gap:14px"></div><button class="btn-text" data-act="ed-close" type="button">Fermer</button>');
+  drawCardSheet();
+  try { SET.cardEv = await Store.cardEvents(id); } catch(e){ SET.cardEv = []; }
+  if(SET.card === c) drawCardSheet();
+}
+function drawCardSheet(){
+  const c = SET.card, box = $('card-sheet'); if(!c || !box) return;
+  const ev = SET.cardEv, wait = c.last_earn_at && Date.now() - Date.parse(c.last_earn_at) < 4 * 3600000, full = c.points >= LOYALTY.max;
+  box.innerHTML = '<div class="card" style="padding:14px"><div class="row-between"><b style="font-size:30px;font-family:var(--font-display)">' + c.points + ' points</b><span class="note">plafond ' + LOYALTY.max + '</span></div>' + loyalBar(c.points, true) +
+    '<button class="btn-primary" data-act="card-earn" type="button"' + (wait || full ? ' disabled' : '') + '>' + (wait ? 'Passage déjà compté ' + esc(whenFr(c.last_earn_at)) : full ? 'Plafond atteint : proposez un cadeau' : 'Valider le passage · +' + LOYALTY.perVisit + ' points') + '</button>' +
+    '<p class="note" style="margin:8px 0 0">Un passage par carte et par service. Chaque personne de la table peut avoir sa propre carte.</p></div>' +
+    '<h3 class="h3">Cadeaux</h3><div class="stack" style="gap:8px">' + LOYALTY.tiers.map(t => { const ok = c.points >= t.pts, arm = armed['rd' + c.id + '_' + t.pts];
+      return '<div class="tier-row' + (ok ? ' ok' : '') + '"><span><b>' + t.pts + ' pts</b> · ' + esc(t.reward) + '</span><button class="btn-' + (ok ? 'primary' : 'line') + ' btn-sm' + (arm ? ' armed' : '') + '" data-act="card-redeem" data-pts="' + t.pts + '" type="button"' + (ok ? '' : ' disabled') + '>' +
+        (arm ? 'Confirmer : −' + t.pts + ' pts' : ok ? 'Offrir' : 'encore ' + (t.pts - c.points)) + '</button></div>'; }).join('') + '</div>' +
+    '<h3 class="h3">Historique</h3>' + (ev == null ? '<p class="note">Chargement…</p>' : ev.length ? '<div class="hist">' + ev.slice(0, 15).map((e, k) => '<div><span><b>' + (e.delta > 0 ? '+' : '') + e.delta + ' pts</b> · ' + esc(e.label) +
+      '<br><span class="note">' + esc(whenFr(e.at)) + (e.by_name ? ' · ' + esc(e.by_name) : '') + '</span></span>' + (k === 0 ? '<button class="btn-text" data-act="card-undo" data-ev="' + esc(e.id) + '" type="button">Annuler</button>' : '') + '</div>').join('') + '</div>' : '<p class="note">Aucun mouvement pour l\'instant.</p>') +
+    '<details class="card" style="padding:12px"><summary><b>Le client a changé de téléphone ?</b></summary><p class="note">Il scanne ce QR code avec son nouveau téléphone pour y retrouver sa carte.</p><div class="qr-box" id="card-restore-qr"></div></details>' +
+    '<p class="note">Carte créée le ' + esc(fmtDateFr(String(c.created_at).slice(0, 10))) + (c.email ? ' · ' + esc(c.email) : '') + '</p>' +
+    '<p class="st err" id="ed-err" role="alert"></p>' +
+    (IS_ADMIN ? '<button class="btn-line btn-danger' + (armed['cd' + c.id] ? ' armed' : '') + '" data-act="card-del" type="button">' + (armed['cd' + c.id] ? 'Confirmer la suppression' : 'Supprimer la carte') + '</button>' : '');
+  drawQR($('card-restore-qr'), siteLink('#fidelite-' + c.token));
+}
+async function cardAct(kind, t){
+  const c = SET.card; if(!c) return;
+  const key = kind === 'redeem' ? 'rd' + c.id + '_' + t.dataset.pts : kind === 'del' ? 'cd' + c.id : '';
+  // Cadeau et suppression en deux temps : ils retirent des points ou la carte.
+  if(key && !armed[key]){ armed[key] = true; drawCardSheet(); setTimeout(() => { delete armed[key]; drawCardSheet(); }, 5000); return; }
+  delete armed[key];
+  try {
+    if(kind === 'earn') await Store.cardEarn(c.id);
+    if(kind === 'redeem') await Store.cardRedeem(c.id, +t.dataset.pts);
+    if(kind === 'undo') await Store.cardUndo(c.id, +t.dataset.ev);
+    if(kind === 'del'){ await Store.cardDelete(c.id); C.cards = C.cards.filter(x => x.id !== c.id); closeEditor(); renderCards(); toast('Carte supprimée'); return; }
+  } catch(e){ $('ed-err').textContent = (kind === 'undo' && /non_autorise/.test(String(e && e.message)) ? 'Annulation réservée à son auteur (30 min) ou à un administrateur.' : errText(e)); return; }
+  const n = await Store.cardGet(c.id).catch(() => null); if(n) Object.assign(c, n);
+  SET.cardEv = await Store.cardEvents(c.id).catch(() => SET.cardEv);
+  drawCardSheet(); renderCards();
+  toast(kind === 'earn' ? 'Passage validé : ' + c.first_name + ' a ' + c.points + ' points' : kind === 'redeem' ? 'Cadeau offert : il reste ' + c.points + ' points' : 'Mouvement annulé');
+}
+async function openCardFromHash(){
+  const m = location.hash.match(/^#carte-([0-9a-f-]{36})$/i); if(!m || !hubReady) return;
+  history.replaceState(null, '', location.pathname);
+  C.mode = 'cards'; switchTab('clients'); await C.cardsP;
+  const c = C.cards.find(x => x.token === m[1].toLowerCase());
+  if(!c){ toast('Carte introuvable : elle a peut-être été supprimée'); return; }
+  openCard(c.id);
+}
 $('cust-filter').onclick = () => { C.onlyOptIn = !C.onlyOptIn; renderCustomers(); };
 $('cust-export').onclick = exportCustomers;
 $('cust-list').addEventListener('click', e => { const b = e.target.closest('[data-optout]'); if(b) return optOutCustomer(b.dataset.optout); const r = e.target.closest('[data-cust]'); if(r) openCustomer(r.dataset.cust); });
@@ -3593,7 +3806,9 @@ $('cust-list').addEventListener('click', e => { const b = e.target.closest('[dat
    Les valeurs écrites dans ce fichier ne servent qu'au premier chargement et en mode démo. */
 let CFG = null, DEFAULT_CFG = null, MENU_RAW = null;
 /* Offre du moment, fidélité et informations légales (Réglages du hub). */
-let PROMO = { on: false }, LOYALTY = { on: false, goal: 5, reward: '1 boisson offerte' }, LEGAL = {};
+/* Fidélité à points : X points par passage scanné, plafonnés, échangés contre un palier de cadeau. */
+const LOYALTY_DEF = () => ({ on: false, perVisit: 10, max: 150, tiers: [{ pts: 30, reward: 'Un café ou un soft offert' }, { pts: 60, reward: 'Un dessert offert' }, { pts: 100, reward: 'Un cocktail offert' }] });
+let PROMO = { on: false }, LOYALTY = LOYALTY_DEF(), LEGAL = {};
 /* Tables jumelables : groupes de tables voisines qu'on rapproche pour un grand groupe (Réglages > Plan de salle). */
 let COMBOS = [['t108', 't108bis', 't108ter']];
 function rebuildTables(){
@@ -3613,7 +3828,7 @@ function applySettings(d){
   if(d.closed) CLOSED = Object.assign({ midi: [], hh: [], soir: [] }, d.closed);
   if(d.tableHold != null && !isNaN(+d.tableHold)) TABLE_HOLD_MIN = +d.tableHold;
   if(d.promo) PROMO = Object.assign({ on: false }, d.promo);
-  if(d.loyalty) LOYALTY = Object.assign({ on: false, goal: 5, reward: '1 boisson offerte' }, d.loyalty);
+  if(d.loyalty){ LOYALTY = Object.assign(LOYALTY_DEF(), d.loyalty); if(!Array.isArray(LOYALTY.tiers) || !LOYALTY.tiers.length) LOYALTY.tiers = LOYALTY_DEF().tiers; LOYALTY.tiers = LOYALTY.tiers.slice().sort((a, b) => a.pts - b.pts); }
   if(d.legal) LEGAL = Object.assign({}, d.legal);
   if(Array.isArray(d.combos)) COMBOS = d.combos.filter(c => Array.isArray(c) && c.length > 1);
   if(Array.isArray(d.zones) && d.zones.length){
@@ -3652,7 +3867,7 @@ function applyMenu(raw){
 function loadDict(){
   if(window.MENU_I18N) return Promise.resolve();
   if(loadDict._p) return loadDict._p;
-  return loadDict._p = new Promise(ok => { const sc = document.createElement('script'); sc.src = '/i18n.js?v=3'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+  return loadDict._p = new Promise(ok => { const sc = document.createElement('script'); sc.src = '/i18n.js?v=4'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
 }
 function autoTr(fr, lang){ const d = fr && ((window.MENU_I18N && window.MENU_I18N[fr]) || (window.UI_I18N && window.UI_I18N[fr])); return d ? d[lang === 'en' ? 0 : 1] || '' : ''; }
 function trFields(prefix, obj, fields){
@@ -3715,6 +3930,7 @@ function refreshView(){
     if(!$('v-home').hidden) renderHome();
     if(!$('v-menu').hidden) renderMenu();
     if(!$('v-book').hidden) renderBook();
+    if(!$('v-card').hidden && !cardSeen) renderCard();
   } else if(hubReady){ renderAll(); if(V.tab === 'settings') renderSettings(); }
 }
 
@@ -3728,7 +3944,9 @@ const ICONS = [['c-entrees', 'Bol'], ['c-burger', 'Burger'], ['c-leaf', 'Feuille
 const fieldIn = (id, label, val, attrs) => '<div class="field"><label for="' + id + '">' + label + '</label><input class="input" id="' + id + '" value="' + esc(val == null ? '' : val) + '"' + (attrs || '') + '></div>';
 const setHead = title => '<div class="set-head"><button class="btn-line btn-sm" data-act="set-home" type="button">' + ico('i-back') + 'Réglages</button></div><h2 class="h2">' + esc(title) + '</h2>';
 const errText = e => { const m = String(e && e.message || ''); return m.indexOf('compte_introuvable') >= 0 ? 'Aucun compte avec cet e-mail : créez-le d\'abord dans Supabase.' :
-  m.indexOf('dernier_admin') >= 0 ? 'Il doit rester au moins un administrateur.' : m.indexOf('non_autorise') >= 0 ? 'Réservé aux administrateurs.' : m || 'vérifiez la connexion'; };
+  m.indexOf('dernier_admin') >= 0 ? 'Il doit rester au moins un administrateur.' : m.indexOf('deja_credite') >= 0 ? 'Passage déjà compté : un seul par carte et par service (4 h).' :
+  m.indexOf('plafond_atteint') >= 0 ? 'Plafond de points atteint : proposez un cadeau.' : m.indexOf('points_insuffisants') >= 0 ? 'Pas assez de points pour ce cadeau.' :
+  m.indexOf('palier_inconnu') >= 0 ? 'Ce cadeau n\'existe plus dans les réglages : rechargez la page.' : m.indexOf('pas_le_dernier') >= 0 ? 'Seul le dernier mouvement peut être annulé.' : m.indexOf('non_autorise') >= 0 ? 'Réservé aux administrateurs.' : m || 'vérifiez la connexion'; };
 function soundOn(){ try { return localStorage.getItem('tdb_sound') !== 'off'; } catch(e){ return true; } }
 
 function renderSettings(){
@@ -3745,7 +3963,7 @@ function renderSettings(){
     row('menu', 'i-menu', 'Carte et photos', CFG.cats.length + ' rubriques · ' + CFG.items.length + ' lignes · épuisés, prix, photos', false) +
     row('info', 'i-pin', 'Informations du restaurant', 'Nom, téléphone, adresse, mentions légales', true) +
     row('services', 'i-clock', 'Services et horaires', 'Créneaux, jours de fermeture, happy hour', true) +
-    row('promo', 'i-ticket', 'Offre du moment et fidélité', (PROMO.on ? 'Offre en ligne' : 'Aucune offre') + ' · ' + (LOYALTY.on ? 'fidélité ' + LOYALTY.goal + ' visites' : 'fidélité désactivée'), true) +
+    row('promo', 'i-ticket', 'Offre du moment et fidélité', (PROMO.on ? 'Offre en ligne' : 'Aucune offre') + ' · ' + (LOYALTY.on ? 'carte à points · ' + LOYALTY.tiers.length + ' cadeau' + (LOYALTY.tiers.length > 1 ? 'x' : '') : 'fidélité désactivée'), true) +
     row('tables', 'i-plan', 'Plan de salle', TLIST.length + ' tables', true) +
     row('team', 'i-team', 'Équipe', 'Comptes et rôles', true) +
     row('device', 'i-theme', 'Cet appareil', 'Mode nuit, son, notifications, déconnexion', false) + '</div>' +
@@ -3947,7 +4165,7 @@ function saveInfo(){
   saveSettingsPatch({ legal, emailConfirm: $('st-email').checked, name: v('st-name'), tagline: v('st-tagline'), city: v('st-city'), phone: v('st-phone'), instagram: v('st-insta'), address: v('st-address') }, 'Informations enregistrées');
 }
 function renderPromoEditor(){
-  const p = Object.assign({ on: false }, CFG.settings.promo || PROMO), l = Object.assign({ on: false, goal: 5, reward: '1 boisson offerte' }, CFG.settings.loyalty || LOYALTY);
+  const p = Object.assign({ on: false }, CFG.settings.promo || PROMO), l = Object.assign(LOYALTY_DEF(), CFG.settings.loyalty || LOYALTY); if(!Array.isArray(l.tiers)) l.tiers = LOYALTY_DEF().tiers;
   $('set-body').innerHTML = setHead('Offre du moment et fidélité') +
     '<div class="card"><h3 class="h3">Offre du moment</h3><p class="hint">Bandeau rouge en haut de l\'accueil et de la carte, avec un bouton vers la réservation. Ex. réveillons, soirée à thème, cocktail du mois.</p>' +
     '<label class="check" style="align-self:flex-start"><input type="checkbox" id="pr-on"' + (p.on ? ' checked' : '') + '>Afficher l\'offre sur le site</label>' +
@@ -3955,16 +4173,25 @@ function renderPromoEditor(){
     fieldIn('pr-title', 'Titre', p.title, ' placeholder="10 mocktails offerts" maxlength="60"') +
     '<div class="field"><label for="pr-text">Texte</label><textarea class="input" id="pr-text" maxlength="240" placeholder="Aux 10 premières réservations des réveillons.">' + esc(p.text || '') + '</textarea></div>' +
     '<div class="row2">' + fieldIn('pr-cta', 'Bouton', p.cta || 'Réserver ma table') + '<div class="field"><label for="pr-until">Retirer automatiquement après le</label><input class="input" type="date" id="pr-until" value="' + esc(p.until || '') + '"></div></div></div>' +
-    '<div class="card"><h3 class="h3">Programme fidélité</h3><p class="hint">Chaque réservation confirmée et passée compte une visite ; l\'équipe peut ajouter une visite en salle depuis la fiche client et noter la récompense offerte.</p>' +
-    '<label class="check" style="align-self:flex-start"><input type="checkbox" id="lo-on"' + (l.on ? ' checked' : '') + '>Afficher le programme fidélité</label>' +
-    '<div class="row2"><div class="field"><label for="lo-goal">Nombre de visites</label><input class="input num" type="number" min="2" max="20" id="lo-goal" value="' + esc(l.goal) + '"></div>' + fieldIn('lo-reward', 'Récompense', l.reward, ' placeholder="1 boisson offerte"') + '</div></div>' +
+    '<div class="card"><h3 class="h3">Carte fidélité à points</h3><p class="hint">Chaque client crée sa carte sur son téléphone (QR d\'inscription dans Clients) et la montre au serveur, qui la scanne à chaque passage : un passage par service. Les points s\'échangent contre un cadeau, ou se gardent pour un palier plus haut, jusqu\'au plafond.</p>' +
+    '<label class="check" style="align-self:flex-start"><input type="checkbox" id="lo-on"' + (l.on ? ' checked' : '') + '>Afficher la carte fidélité sur le site</label>' +
+    '<div class="row2"><div class="field"><label for="lo-per">Points par passage</label><input class="input num" type="number" min="1" max="100" id="lo-per" value="' + esc(l.perVisit) + '"></div>' +
+    '<div class="field"><label for="lo-max">Plafond de points</label><input class="input num" type="number" min="10" max="10000" id="lo-max" value="' + esc(l.max) + '"></div></div>' +
+    '<p class="hint" style="margin:4px 0 0">Paliers de cadeaux (laissez vide les lignes inutiles)</p>' +
+    [0, 1, 2, 3, 4].map(k => { const t = l.tiers[k] || {}; return '<div class="row2 tier-in"><div class="field"><label for="lo-pts' + k + '">Points</label><input class="input num" type="number" min="1" id="lo-pts' + k + '" value="' + esc(t.pts || '') + '"></div>' + fieldIn('lo-rw' + k, 'Cadeau', t.reward, ' maxlength="60" placeholder="Un dessert offert"') + '</div>'; }).join('') + '</div>' +
     '<p class="st err" id="st-err" role="alert"></p><button class="btn-primary" data-act="save-promo" type="button">Enregistrer</button>';
 }
 function savePromo(){
   const v = id => $(id).value.trim();
   const promo = { on: $('pr-on').checked, tag: v('pr-tag'), dates: v('pr-dates'), title: v('pr-title'), text: v('pr-text'), cta: v('pr-cta'), until: $('pr-until').value || '' };
-  const goal = parseInt($('lo-goal').value, 10), loyalty = { on: $('lo-on').checked, goal: goal >= 2 ? goal : 5, reward: v('lo-reward') || '1 boisson offerte' };
+  const per = parseInt($('lo-per').value, 10), max = parseInt($('lo-max').value, 10);
+  const tiers = [0, 1, 2, 3, 4].map(k => ({ pts: parseInt($('lo-pts' + k).value, 10), reward: v('lo-rw' + k) })).filter(t => t.pts > 0 || t.reward).sort((a, b) => a.pts - b.pts);
+  const loyalty = { on: $('lo-on').checked, perVisit: per, max, tiers };
   if(promo.on && !promo.title){ $('st-err').textContent = 'Indiquez le titre de l\'offre.'; return; }
+  const lerr = !(per >= 1 && per <= 100) ? 'Points par passage : entre 1 et 100.' : !(max >= 10 && max <= 10000) ? 'Plafond : entre 10 et 10 000 points.' :
+    tiers.some(t => !(t.pts > 0) || !t.reward) ? 'Chaque palier a besoin de points et d\'un cadeau.' : tiers.some(t => t.pts > max) ? 'Un palier dépasse le plafond de points.' :
+    tiers.some((t, k) => k && t.pts === tiers[k - 1].pts) ? 'Deux paliers ont le même nombre de points.' : loyalty.on && !tiers.length ? 'Ajoutez au moins un palier de cadeau.' : '';
+  if(lerr){ $('st-err').textContent = lerr; return; }
   saveSettingsPatch({ promo, loyalty }, 'Offre et fidélité enregistrées');
 }
 function renderServicesEditor(){
@@ -4106,7 +4333,6 @@ async function openCustomer(id){
     '<div class="checks"><span class="badge ' + (c.marketing_opt_in ? 'b-optin">Offres acceptées' : 'b-none">Pas d\'offres') + '</span>' +
     '<span class="badge b-none">' + c.requests + ' réservation' + (c.requests > 1 ? 's' : '') + '</span><span class="badge b-table">' + c.visits + ' confirmée' + (c.visits > 1 ? 's' : '') + '</span></div>' +
     (c.first_seen ? '<p class="note">Client depuis le ' + esc(fmtDateFr(String(c.first_seen).slice(0, 10))) + '</p>' : '') +
-    (LOYALTY.on ? '<div class="card" id="cust-loyal" style="padding:12px"><p class="note" style="margin:0">Fidélité : chargement…</p></div>' : '') +
     '<div class="row2">' + fieldIn('cu-name', 'Nom', c.name, ' maxlength="80"') + fieldIn('cu-phone', 'Téléphone', fmtPhone(c.phone), ' type="tel" maxlength="30"') + '</div>' +
     fieldIn('cu-email', 'E-mail', c.email, ' type="email" placeholder="Facultatif"') +
     '<div class="field"><label for="cust-notes">Notes de l\'équipe</label><textarea class="input" id="cust-notes" placeholder="Allergies, préférences, table favorite, occasion…">' + esc(c.notes || '') + '</textarea></div>' +
@@ -4119,28 +4345,9 @@ async function openCustomer(id){
   let hist = [];
   try { hist = await Store.customerHistory(c); } catch(e){ if($('cust-hist')) $('cust-hist').innerHTML = '<p class="st err">Historique indisponible : vérifiez la connexion.</p>'; return; }
   if(SET.cust !== c || !$('cust-hist')) return;
-  SET.custHist = hist; drawCustLoyal();
+  SET.custHist = hist;
   $('cust-hist').innerHTML = hist.length ? hist.map(r => '<div><span><b>' + esc(cap1(fmtDateFr(r.date))) + '</b> · ' + esc(r.time) + ' · ' + esc(r.guests) + ' pers.' + (r.table ? ' · table ' + esc(tName(r.table)) : '') +
     (r.notes ? '<br><span class="note">« ' + esc(r.notes) + ' »</span>' : '') + '</span><span class="status ' + (r.status || 'confirmed') + '">' + STATUS[r.status || 'confirmed'].short + '</span></div>').join('') : '<p class="note">Aucune réservation enregistrée.</p>';
-}
-/* Fidélité dans la fiche client : visites honorées + visites en salle, moins les récompenses déjà offertes. */
-function custLoyal(c, hist){
-  const goal = Math.max(1, +LOYALTY.goal || 5);
-  const honored = (hist || []).filter(r => (r.status || 'confirmed') === 'confirmed' && resaTs(r) < Date.now()).length + (+c.visits_extra || 0);
-  return { goal, honored, cur: Math.max(0, honored - (+c.rewards_used || 0) * goal) };
-}
-function drawCustLoyal(){
-  const c = SET.cust, box = $('cust-loyal'); if(!c || !box) return;
-  const L = custLoyal(c, SET.custHist);
-  box.innerHTML = '<div class="row-between"><b>Fidélité : ' + Math.min(L.cur, L.goal) + ' / ' + L.goal + ' visites' + (L.cur >= L.goal ? ' · <span style="color:var(--gold)">' + esc(LOYALTY.reward) + ' à offrir</span>' : '') + '</b></div>' +
-    '<p class="note" style="margin:4px 0 8px">' + L.honored + ' visite' + (L.honored > 1 ? 's' : '') + ' au total (dont ' + (+c.visits_extra || 0) + ' en salle) · ' + (+c.rewards_used || 0) + ' récompense' + ((+c.rewards_used || 0) > 1 ? 's' : '') + ' offerte' + ((+c.rewards_used || 0) > 1 ? 's' : '') + '</p>' +
-    '<div class="row2"><button class="btn-line btn-sm" data-act="cust-visit" type="button">+1 visite en salle</button><button class="btn-' + (L.cur >= L.goal ? 'primary' : 'line') + ' btn-sm" data-act="cust-reward" type="button"' + (L.cur >= L.goal ? '' : ' disabled') + '>Récompense offerte</button></div>';
-}
-async function loyaltyAdjust(kind){
-  const c = SET.cust; if(!c) return;
-  const patch = kind === 'visit' ? { visits_extra: (+c.visits_extra || 0) + 1 } : { rewards_used: (+c.rewards_used || 0) + 1 };
-  try { await Store.updateCustomer(c.id, patch); Object.assign(c, patch); drawCustLoyal(); toast(kind === 'visit' ? 'Visite ajoutée' : 'Récompense notée'); }
-  catch(e){ toast('Enregistrement impossible : ' + errText(e)); }
 }
 async function saveCustomer(){
   const c = SET.cust; if(!c) return;
@@ -4185,8 +4392,6 @@ function setAction(act, t){
     case 'save-info': saveInfo(); break;
     case 'save-services': saveServices(); break;
     case 'save-promo': savePromo(); break;
-    case 'cust-visit': loyaltyAdjust('visit'); break;
-    case 'cust-reward': loyaltyAdjust('reward'); break;
     case 'tb-add': readTables(); SET.zonesDraft[+t.dataset.z].tables.push({ id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: '', cap: 2 }); renderTablesEditor(); break;
     case 'tb-del': readTables(); SET.zonesDraft[+t.dataset.z].tables.splice(+t.dataset.t, 1); renderTablesEditor(); break;
     case 'tb-cancel': SET.zonesDraft = null; SET.combosDraft = null; SET.holdDraft = null; SET.view = 'home'; renderSettings(); break;
@@ -4199,6 +4404,10 @@ function setAction(act, t){
     case 'dev-notif': enableAlerts().then(renderDevice); break;
     case 'dev-logout': logout(); break;
     case 'cust-save': saveCustomer(); break;
+    case 'card-earn': cardAct('earn', t); break;
+    case 'card-redeem': cardAct('redeem', t); break;
+    case 'card-undo': cardAct('undo', t); break;
+    case 'card-del': cardAct('del', t); break;
     case 'cust-del': deleteCustomer(); break;
   }
 }
