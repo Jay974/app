@@ -419,6 +419,11 @@ alter table public.staff add column if not exists display_name text;
 do $$ begin
   alter table public.staff add constraint staff_role_check check (role in ('admin', 'staff'));
 exception when duplicate_object then null; end $$;
+-- Espace de chaque membre : salle ou cuisine (onglet Tâches et rappels). Les administrateurs voient les deux espaces.
+alter table public.staff add column if not exists team text not null default 'salle';
+do $$ begin
+  alter table public.staff add constraint staff_team_check check (team in ('salle', 'cuisine'));
+exception when duplicate_object then null; end $$;
 -- Le premier compte ajouté devient administrateur s'il n'y en a encore aucun.
 update public.staff set role = 'admin'
 where not exists (select 1 from public.staff where role = 'admin')
@@ -429,27 +434,45 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from staff where user_id = auth.uid() and role = 'admin');
 $$;
 
-create or replace function public.list_staff()
-returns table (user_id uuid, email text, role text, display_name text, created_at timestamptz, is_me boolean)
+drop function if exists public.list_staff();   -- colonne team ajoutée au résultat
+create function public.list_staff()
+returns table (user_id uuid, email text, role text, display_name text, created_at timestamptz, is_me boolean, team text)
 language plpgsql security definer set search_path = public, auth as $$
 begin
   if not public.is_staff() then raise exception 'non_autorise'; end if;
   return query
-    select s.user_id, u.email::text, s.role, s.display_name, s.created_at, s.user_id = auth.uid()
+    select s.user_id, u.email::text, s.role, s.display_name, s.created_at, s.user_id = auth.uid(), s.team
     from public.staff s join auth.users u on u.id = s.user_id
     order by s.created_at;
 end $$;
 
-create or replace function public.add_staff(p_email text, p_role text default 'staff') returns void
+drop function if exists public.add_staff(text, text);   -- remplacée par la version avec l'espace
+create or replace function public.add_staff(p_email text, p_role text default 'staff', p_team text default 'salle') returns void
 language plpgsql security definer set search_path = public, auth as $$
 declare v_id uuid;
 begin
   if not public.is_admin() then raise exception 'non_autorise'; end if;
   select id into v_id from auth.users where lower(email) = lower(trim(p_email));
   if v_id is null then raise exception 'compte_introuvable'; end if;
-  insert into public.staff (user_id, role) values (v_id, coalesce(p_role, 'staff'))
-  on conflict (user_id) do update set role = excluded.role;
+  insert into public.staff (user_id, role, team) values (v_id, coalesce(p_role, 'staff'), coalesce(p_team, 'salle'))
+  on conflict (user_id) do update set role = excluded.role, team = excluded.team;
 end $$;
+
+create or replace function public.set_staff_team(p_user uuid, p_team text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'non_autorise'; end if;
+  update staff set team = p_team where user_id = p_user;
+end $$;
+
+create or replace function public.my_team() returns text
+language sql stable security definer set search_path = public as $$
+  select team from staff where user_id = auth.uid();
+$$;
+create or replace function public.can_team(p_team text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from staff where user_id = auth.uid() and (role = 'admin' or team = p_team));
+$$;
 
 create or replace function public.set_staff_role(p_user uuid, p_role text) returns void
 language plpgsql security definer set search_path = public as $$
@@ -470,12 +493,16 @@ begin
 end $$;
 
 revoke all on function public.list_staff() from public, anon;
-revoke all on function public.add_staff(text, text) from public, anon;
+revoke all on function public.add_staff(text, text, text) from public, anon;
+revoke all on function public.set_staff_team(uuid, text) from public, anon;
 revoke all on function public.set_staff_role(uuid, text) from public, anon;
 revoke all on function public.remove_staff(uuid) from public, anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.list_staff() to authenticated;
-grant execute on function public.add_staff(text, text) to authenticated;
+grant execute on function public.add_staff(text, text, text) to authenticated;
+grant execute on function public.set_staff_team(uuid, text) to authenticated;
+grant execute on function public.my_team() to authenticated;
+grant execute on function public.can_team(text) to authenticated;
 grant execute on function public.set_staff_role(uuid, text) to authenticated;
 grant execute on function public.remove_staff(uuid) to authenticated;
 

@@ -13,19 +13,7 @@ module.exports = async (req, res) => {
 
   const body = readBody(req);
   const r = body.reservation || {}, subs = Array.isArray(body.subscriptions) ? body.subscriptions : [];
-  const cancel = body.kind === 'cancelled', modif = body.kind === 'modified', b = r.before || {};
-  const before = modif && (b.date !== r.date || b.time !== r.time || b.guests !== r.guests)
-    ? ' (avant : ' + (b.date !== r.date ? dateFr(b.date, true) + ' ' : '') + b.time + ', ' + b.guests + ' pers.)' : '';
-  const payload = JSON.stringify({
-    title: cancel ? (r.late ? 'Annulation tardive' : 'Réservation annulée par le client')
-         : modif ? (r.pending ? 'Réservation modifiée · à reconfirmer' : 'Note modifiée par le client')
-         : 'Nouvelle demande de réservation',
-    body: r.name + ' · ' + r.guests + ' pers. · ' + dateFr(r.date) + ' à ' + r.time + before +
-          (cancel && r.table ? ' · table ' + r.table + ' libérée' : cancel && r.was === 'pending' ? ' · demande retirée' : ''),
-    tag: (cancel ? 'annul-' : modif ? 'modif-' : 'resa-') + r.id,
-    url: '/equipe',
-    badge: body.pending || 0
-  });
+  const payload = body.kind === 'task' ? taskPayload(body.task || {}) : resaPayload(body, r);
 
   const gone = []; let sent = 0, failed = 0;
   await Promise.all(subs.map(s => webpush.sendNotification(s, payload, { TTL: 6 * 3600, urgency: 'high' })
@@ -42,3 +30,30 @@ module.exports = async (req, res) => {
   }
   res.status(200).json({ sent, failed, removed: gone.length });
 };
+
+/* Rappel de l'onglet Tâches (salle ou cuisine), envoyé par private.task_reminders(). */
+const CATS = { hygiene: 'Hygiène', nourriture: 'Nourriture', boissons: 'Boissons', entretien: 'Entretien', autre: 'Autre' };
+function taskPayload(t){
+  const what = t.kind === 'commande' ? 'Commande à relancer' : 'À faire';
+  return JSON.stringify({
+    title: (t.relance ? 'Rappel · ' : '') + what + ' · ' + (t.team === 'cuisine' ? 'Cuisine' : 'Salle'),
+    body: (t.title || '') + ' (' + (CATS[t.category] || 'Autre') + ')' + (t.detail ? ' · ' + t.detail : ''),
+    tag: 'task-' + t.id,
+    url: '/equipe#taches'
+  });
+}
+function resaPayload(body, r){
+  const cancel = body.kind === 'cancelled', modif = body.kind === 'modified', b = r.before || {};
+  const before = modif && (b.date !== r.date || b.time !== r.time || b.guests !== r.guests)
+    ? ' (avant : ' + (b.date !== r.date ? dateFr(b.date, true) + ' ' : '') + b.time + ', ' + b.guests + ' pers.)' : '';
+  return JSON.stringify({
+    title: cancel ? (r.late ? 'Annulation tardive' : 'Réservation annulée par le client')
+         : modif ? (r.pending ? 'Réservation modifiée · à reconfirmer' : 'Note modifiée par le client')
+         : 'Nouvelle demande de réservation',
+    body: r.name + ' · ' + r.guests + ' pers. · ' + dateFr(r.date) + ' à ' + r.time + before +
+          (cancel && r.table ? ' · table ' + r.table + ' libérée' : cancel && r.was === 'pending' ? ' · demande retirée' : ''),
+    tag: (cancel ? 'annul-' : modif ? 'modif-' : 'resa-') + r.id,
+    url: '/equipe',
+    badge: body.pending || 0
+  });
+}

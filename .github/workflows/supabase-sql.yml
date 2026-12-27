@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Appliquer supabase.sql puis supabase-push.sql
+      - name: Appliquer supabase.sql, supabase-push.sql puis supabase-equipe.sql
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
@@ -30,7 +30,7 @@ jobs:
             exit 1
           fi
           cd terrasse-de-bourbon
-          for f in supabase.sql supabase-push.sql; do
+          for f in supabase.sql supabase-push.sql supabase-equipe.sql; do
             echo "→ $f"
             # Une seule transaction par script (tout ou rien) ; résultats masqués pour ne jamais afficher de secret dans les journaux.
             psql "$DB_URL" -v ON_ERROR_STOP=1 --single-transaction -q -o /dev/null -f "$f"
