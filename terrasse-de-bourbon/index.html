@@ -365,7 +365,7 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 .status-bar span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; padding: 0 max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
 .nav-inner { pointer-events: auto; max-width: 448px; margin: 0 auto; background: var(--band); border-radius: 99px; box-shadow: 0 12px 30px rgba(15,26,15,.28); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; }
-#hub-nav .nav-inner { grid-template-columns: repeat(7, 1fr); max-width: 620px; }
+#hub-nav .nav-inner { grid-template-columns: repeat(8, 1fr); max-width: 680px; }
 #hub-nav .nav-btn { font-size: 10px; padding-inline: 2px; }
 /* Clôture de caisse */
 .cash-head { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -389,6 +389,17 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 .cash-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; }
 .cash-line input { max-width: 140px; text-align: right; }
 .cash-hist .resa .resa-meta b { font-variant-numeric: tabular-nums; }
+/* Tâches et commandes à relancer */
+.task { align-items: flex-start; }
+.task .resa-main { gap: 4px; }
+.task .resa-name { white-space: normal; }
+.task-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.b-cat { color: var(--muted); background: var(--field); }
+.task-detail { font-size: 13px; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.task .resa-meta { white-space: normal; }
+.task-late { color: var(--busy); font-weight: 600; }
+.task-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.task-acts .btn-primary { width: auto; padding: 9px 16px; font-size: 13px; }
 .cash-locked { padding: 10px 14px; border-radius: var(--r-sm); background: var(--gold-soft); color: var(--ink); font-size: 13px; }
 @media print {
   body * { visibility: hidden !important; }
@@ -1021,6 +1032,7 @@ body:not(.is-hub)::before { background: var(--bg); }
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/></symbol>
@@ -1328,6 +1340,11 @@ body:not(.is-hub)::before { background: var(--bg); }
       <div id="cash-hist" class="list cash-hist"></div>
     </section>
 
+    <section id="panel-tasks" class="stack" style="gap:14px" hidden>
+      <div class="pills" id="task-teams" role="group" aria-label="Espace" hidden><button class="pill" data-task-team="salle" type="button">Salle</button><button class="pill" data-task-team="cuisine" type="button">Cuisine</button></div>
+      <div id="task-body" class="stack" style="gap:14px"></div>
+    </section>
+
     <section id="panel-settings" class="stack" style="gap:14px" hidden><div id="set-body" class="stack" style="gap:14px"></div></section>
 
     <section id="panel-add" class="stack" style="gap:14px" hidden>
@@ -1384,6 +1401,7 @@ body:not(.is-hub)::before { background: var(--bg); }
       <button class="nav-btn" data-tab="list"><svg class="ico"><use href="#i-list"/></svg>Service</button>
       <button class="nav-btn" data-tab="clients"><svg class="ico"><use href="#i-team"/></svg>Clients</button>
       <button class="nav-btn" data-tab="cash"><svg class="ico"><use href="#i-cash"/></svg>Caisse</button>
+      <button class="nav-btn" data-tab="tasks"><svg class="ico"><use href="#i-tasks"/></svg>Tâches<span class="dot" id="tasks-dot" hidden></span></button>
       <button class="nav-btn" data-tab="add"><svg class="ico"><use href="#i-plus"/></svg>Ajouter</button>
     </div>
   </nav>
@@ -2112,9 +2130,31 @@ const Store = {
     const { error } = await this.sb.from('cash_closings').delete().eq('id', id); if(error) throw error;
   },
   cashLocal(){ try { return JSON.parse(localStorage.getItem('tdb_cash') || '[]'); } catch(e){ return []; } },
-  async listStaff(){ if(!this.live) return [{ user_id: 'demo', email: 'Compte de démonstration', role: 'admin', is_me: true }]; const { data, error } = await this.sb.rpc('list_staff'); if(error) throw error; return data; },
-  async addStaff(email, role){ if(!this.live) throw new Error('indisponible en mode démo'); const { error } = await this.sb.rpc('add_staff', { p_email: email, p_role: role }); if(error) throw error; },
+  async listStaff(){ if(!this.live) return [{ user_id: 'demo', email: 'Compte de démonstration', role: 'admin', team: 'salle', is_me: true }]; const { data, error } = await this.sb.rpc('list_staff'); if(error) throw error; return data; },
+  async addStaff(email, role, team){ if(!this.live) throw new Error('indisponible en mode démo'); const { error } = await this.sb.rpc('add_staff', { p_email: email, p_role: role, p_team: team }); if(error) throw error; },
   async setStaffRole(id, role){ if(!this.live) throw new Error('indisponible en mode démo'); const { error } = await this.sb.rpc('set_staff_role', { p_user: id, p_role: role }); if(error) throw error; },
+  async setStaffTeam(id, team){ if(!this.live) throw new Error('indisponible en mode démo'); const { error } = await this.sb.rpc('set_staff_team', { p_user: id, p_team: team }); if(error) throw error; },
+  /* Tâches et commandes à relancer (salle / cuisine) */
+  async myTeam(){ if(!this.live) return 'salle'; const { data, error } = await this.sb.rpc('my_team'); if(error) throw error; return data || 'salle'; },
+  async tasksList(){
+    if(!this.live) return this.tasksLocal();
+    const { data, error } = await this.sb.from('team_tasks').select('*').order('remind_at', { ascending: true, nullsFirst: false }).limit(500);
+    if(error) throw error; return data;
+  },
+  async taskSave(t){
+    if(!this.live){ const l = this.tasksLocal().filter(x => x.id !== t.id); l.push(Object.assign({ done: false, created_at: new Date().toISOString() }, this.tasksLocal().find(x => x.id === t.id) || {}, t)); this.tasksStore(l); return; }
+    const { data, error } = await this.sb.from('team_tasks').upsert(t).select('id'); if(error) throw error; if(!data || !data.length) throw new Error('non_autorise');
+  },
+  async taskDelete(id){
+    if(!this.live){ this.tasksStore(this.tasksLocal().filter(x => x.id !== id)); return; }
+    const { error } = await this.sb.from('team_tasks').delete().eq('id', id); if(error) throw error;
+  },
+  async taskDone(id, done){
+    if(!this.live){ this.tasksStore(this.tasksLocal().map(t => t.id === id ? taskAfterDone(t, done, 'Démo') : t)); return; }
+    const { error } = await this.sb.rpc('task_done', { p_id: id, p_done: done }); if(error) throw error;
+  },
+  tasksLocal(){ try { return JSON.parse(localStorage.getItem('tdb_tasks') || '[]'); } catch(e){ return []; } },
+  tasksStore(l){ try { localStorage.setItem('tdb_tasks', JSON.stringify(l)); } catch(e){} },
   async removeStaff(id){ if(!this.live) throw new Error('indisponible en mode démo'); const { error } = await this.sb.rpc('remove_staff', { p_user: id }); if(error) throw error; },
   async customerHistory(c){
     if(!this.live) return this.local().filter(r => intlPhone(r.tel) === c.phone).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
@@ -2837,7 +2877,7 @@ function openResaFromHash(){
   V.date = r.date; V.svc = viewOf(svcOf(r.time)); $('dash-date').value = r.date;
   switchTab('list'); openModal(r.id);
 }
-addEventListener('hashchange', () => { if(isHubPage()) openResaFromHash(); });
+addEventListener('hashchange', () => { if(!isHubPage()) return; openResaFromHash(); if(location.hash === '#taches' && hubReady){ history.replaceState(null, '', location.pathname); switchTab('tasks'); } });
 async function startHub(){
   $('login').hidden = true; $('hub').hidden = false; $('hub-nav').hidden = false; $('btn-logout').hidden = !Store.live;
   $('btn-alerts').hidden = false;
@@ -2850,9 +2890,13 @@ async function startHub(){
   Store.watch(onData, setMode);
   showInstall();
   IS_ADMIN = await Store.isAdmin().catch(() => false); $('btn-settings').hidden = false;
+  TASKS.my = TASKS.team = await Store.myTeam().catch(() => 'salle');
   loadConfig();
-  switchTab(S.resas.some(r => r.status === 'pending') ? 'inbox' : 'plan');
+  switchTab(location.hash === '#taches' ? 'tasks' : S.resas.some(r => r.status === 'pending') ? 'inbox' : 'plan');
+  if(location.hash === '#taches') history.replaceState(null, '', location.pathname);
   openResaFromHash();
+  if(V.tab !== 'tasks') loadTasks(true);
+  setInterval(() => loadTasks(V.tab !== 'tasks' || !!TASKS.form), 120000);   // pastille et liste à jour
 }
 async function logout(){
   // L'appareil ne reçoit plus les notifications une fois déconnecté.
@@ -3080,7 +3124,7 @@ async function loadCashHist(){
     const e = Math.round((num(f.total_ca) - num(f.total_ca_x)) * 100) / 100;
     return '<button class="resa" data-cash-open="' + esc(f.day) + '|' + esc(f.service) + '" type="button"><span class="resa-main"><span class="resa-name">' + esc(cap1(fmtDateFr(f.day))) + '</span>' +
       '<span class="resa-meta">CA <b>' + eur(f.total_ca) + '</b> · ticket X ' + eur(f.total_ca_x) + (f.manager ? ' · ' + esc(f.manager) : '') + '</span></span>' +
-      '<span class="badges"><span class="badge ' + (Math.abs(e) < 0.005 ? 'b-table">Juste' : 'b-no">Écart ' + (e > 0 ? '+' : '') + eur(e)) + '</span>' + (f.status === 'closed' ? '' : '<span class="badge b-pending">Brouillon</span>') + '</span></button>';
+      '<span class="badges"><span class="badge ' + (Math.abs(e) < 0.005 ? 'b-table">Juste' : (e > 0 ? 'b-optin' : 'b-no') + '">Écart ' + (e > 0 ? '+' : '') + eur(e)) + '</span>' + (f.status === 'closed' ? '' : '<span class="badge b-pending">Brouillon</span>') + '</span></button>';
   }).join('') + '<p class="note" style="text-align:right">Total du mois : <b>' + eur(tot) + '</b></p>' : '<p class="note">Aucune fiche ce mois-ci.</p>';
 }
 function exportCash(){
@@ -3096,13 +3140,113 @@ function exportCash(){
   a.download = 'clotures-caisse-' + ($('cash-day').value || today()).slice(0, 7) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
+/* ── HUB : TÂCHES ET COMMANDES À RELANCER (salle / cuisine) ── */
+// L'équipe voit son espace et coche « Fait » ; les administrateurs voient les deux espaces et gèrent la liste.
+const TASKS = { list: [], my: 'salle', team: 'salle', form: null, missing: false };
+const TASK_CATS = { hygiene: 'Hygiène', nourriture: 'Nourriture', boissons: 'Boissons', entretien: 'Entretien', autre: 'Autre' };
+const TASK_REP = { none: 'Une fois', daily: 'Chaque jour', weekly: 'Chaque semaine', monthly: 'Chaque mois' };
+const hhmm = d => pad(d.getHours()) + 'h' + pad(d.getMinutes());
+function taskWhen(ts){
+  if(!ts) return 'sans rappel';
+  const d = new Date(ts), day = isoLocal(d);
+  return (day === today() ? 'aujourd\'hui' : day === addDays(today(), 1) ? 'demain' : day === addDays(today(), -1) ? 'hier' : fmtDateFr(day)) + ' à ' + hhmm(d);
+}
+// Même règle que task_done() côté Supabase (utilisée en mode démo).
+function taskAfterDone(t, done, who){
+  t = Object.assign({}, t);
+  if(!done){ t.done = false; t.last_notified_at = new Date().toISOString(); return t; }
+  t.last_done_at = new Date().toISOString(); t.last_done_by = who;
+  if(t.repeat === 'none' || !t.remind_at){ t.done = true; return t; }
+  const d = new Date(t.remind_at);
+  do { if(t.repeat === 'daily') d.setDate(d.getDate() + 1); else if(t.repeat === 'weekly') d.setDate(d.getDate() + 7); else d.setMonth(d.getMonth() + 1); } while(d <= new Date());
+  t.remind_at = d.toISOString(); t.last_notified_at = null; return t;
+}
+const taskDue = t => !t.done && (!t.remind_at || new Date(t.remind_at) <= new Date());
+async function loadTasks(quiet){
+  try { TASKS.list = await Store.tasksList(); TASKS.missing = false; }
+  catch(e){ TASKS.missing = /team_tasks|does not exist|schema cache/i.test(String(e && e.message)); if(!quiet && !TASKS.missing) toast('Tâches : chargement impossible'); }
+  const due = TASKS.list.filter(t => taskDue(t) && (IS_ADMIN ? t.team === TASKS.my : true)).length;
+  $('tasks-dot').hidden = !due; $('tasks-dot').textContent = due;
+  if(V.tab === 'tasks' && !quiet) renderTasks();
+}
+function renderTasks(){
+  if(!IS_ADMIN) TASKS.team = TASKS.my;
+  $('task-teams').hidden = !IS_ADMIN;
+  document.querySelectorAll('[data-task-team]').forEach(b => b.classList.toggle('active', b.dataset.taskTeam === TASKS.team));
+  renderAll();
+  if(TASKS.missing){ $('task-body').innerHTML = '<p class="cash-locked">L\'espace Tâches n\'est pas encore installé sur la base : il le sera au prochain passage des scripts SQL (supabase-equipe.sql).</p>'; return; }
+  const mine = TASKS.list.filter(t => t.team === TASKS.team);
+  const now = mine.filter(taskDue), later = mine.filter(t => !t.done && !taskDue(t)),
+        done = mine.filter(t => t.done).sort((a, b) => String(b.last_done_at).localeCompare(String(a.last_done_at))).slice(0, 15);
+  const sec = (lbl, l, empty) => '<span class="section-lbl">' + lbl + (l.length ? ' · ' + l.length : '') + '</span>' + (l.length ? '<div class="list">' + l.map(taskRow).join('') + '</div>' : '<p class="note">' + empty + '</p>');
+  $('task-body').innerHTML = (IS_ADMIN ? (TASKS.form ? taskForm() : '<button class="btn-primary" data-task-act="new" type="button">' + ico('i-plus') + 'Ajouter une tâche ou une commande</button>') : '<p class="note">Espace ' + (TASKS.team === 'cuisine' ? 'cuisine' : 'salle') + '. Cochez « Fait » quand c\'est réglé : les rappels s\'arrêtent.</p>') +
+    sec('À faire maintenant', now, 'Rien à faire pour le moment.') + sec('Prévues', later, 'Aucun rappel programmé.') + (done.length ? sec('Faites', done, '') : '');
+}
+function taskRow(t){
+  const late = taskDue(t) && t.remind_at, admin = IS_ADMIN;
+  return '<div class="resa task' + (t.done ? ' dim' : '') + '"><span class="resa-main">' +
+    '<span class="task-tags"><span class="badge ' + (t.kind === 'commande' ? 'b-table">Commande à relancer' : 'b-optin">Tâche') + '</span><span class="badge b-cat">' + esc(TASK_CATS[t.category] || 'Autre') + '</span></span>' +
+    '<span class="resa-name">' + esc(t.title) + '</span>' + (t.detail ? '<span class="task-detail">' + esc(t.detail) + '</span>' : '') +
+    '<span class="resa-meta' + (late ? ' task-late' : '') + '">' + (t.done ? 'Fait' : esc(cap1(taskWhen(t.remind_at)))) + (t.repeat !== 'none' ? ' · ' + TASK_REP[t.repeat].toLowerCase() : '') + (t.nag_hours && !t.done ? ' · relance toutes les ' + t.nag_hours + ' h' : '') + '</span>' +
+    (t.last_done_at ? '<span class="resa-meta">Dernière fois : ' + esc(t.last_done_by || '?') + ', ' + esc(taskWhen(t.last_done_at)) + '</span>' : '') +
+    '<span class="task-acts">' + (t.done ? '<button class="btn-line btn-sm" data-task-act="undo" data-id="' + esc(t.id) + '" type="button">À refaire</button>' : '<button class="btn-primary btn-sm" data-task-act="done" data-id="' + esc(t.id) + '" type="button">' + ico('i-check') + 'Fait</button>') +
+    (admin ? '<button class="btn-line btn-sm" data-task-act="edit" data-id="' + esc(t.id) + '" type="button">Modifier</button><button class="btn-line btn-sm btn-danger' + (armed['tk' + t.id] ? ' armed' : '') + '" data-task-act="del" data-id="' + esc(t.id) + '" type="button">' + (armed['tk' + t.id] ? 'Confirmer' : 'Supprimer') + '</button>' : '') +
+    '</span></span></div>';
+}
+function taskForm(){
+  const f = TASKS.form, opt = (o, v) => Object.keys(o).map(k => '<option value="' + k + '"' + (k === String(v) ? ' selected' : '') + '>' + o[k] + '</option>').join('');
+  return '<div class="card stack" style="gap:12px"><h3 class="h3">' + (f.id ? 'Modifier' : 'Nouvelle tâche ou commande') + '</h3>' +
+    '<div class="row2"><div class="field"><label for="tk-team">Espace</label><select class="input" id="tk-team">' + opt({ salle: 'Salle', cuisine: 'Cuisine' }, f.team) + '</select></div>' +
+    '<div class="field"><label for="tk-kind">Type</label><select class="input" id="tk-kind">' + opt({ tache: 'Tâche', commande: 'Commande à relancer' }, f.kind) + '</select></div></div>' +
+    '<div class="field"><label for="tk-cat">Catégorie</label><select class="input" id="tk-cat">' + opt(TASK_CATS, f.category) + '</select></div>' +
+    '<div class="field"><label for="tk-title">Intitulé</label><input class="input" id="tk-title" maxlength="200" value="' + esc(f.title) + '" placeholder="Ex. relancer la commande d\'huile de friture"></div>' +
+    '<div class="field"><label for="tk-detail">Détail (fournisseur, quantité…)</label><textarea class="input" id="tk-detail" maxlength="1000" placeholder="Ex. 2 bidons de 10 L, Metro">' + esc(f.detail) + '</textarea></div>' +
+    '<div class="row2"><div class="field"><label for="tk-day">Rappel le</label><input class="input" type="date" id="tk-day" value="' + esc(f.day) + '"></div>' +
+    '<div class="field"><label for="tk-time">à</label><input class="input" type="time" id="tk-time" value="' + esc(f.time) + '"></div></div>' +
+    '<div class="row2"><div class="field"><label for="tk-rep">Répéter</label><select class="input" id="tk-rep">' + opt(TASK_REP, f.repeat) + '</select></div>' +
+    '<div class="field"><label for="tk-nag">Si ce n\'est pas fait</label><select class="input" id="tk-nag">' + opt({ 0: 'Une seule notification', 1: 'Relancer toutes les heures', 2: 'Relancer toutes les 2 h', 4: 'Relancer toutes les 4 h' }, f.nag_hours) + '</select></div></div>' +
+    '<p class="note">La notification part sur les téléphones de l\'espace choisi (notifications activées). Sans date, la tâche s\'affiche sans notification. Les relances se taisent de 22 h à 8 h.</p>' +
+    '<p class="st err" id="tk-err" role="alert"></p><div class="modal-actions"><button class="btn-line" data-task-act="cancel" type="button">Annuler</button><button class="btn-primary" data-task-act="save" type="button">Enregistrer</button></div></div>';
+}
+function taskEdit(t){
+  const d = t && t.remind_at ? new Date(t.remind_at) : null;
+  TASKS.form = t ? { id: t.id, team: t.team, kind: t.kind, category: t.category, title: t.title, detail: t.detail || '', day: d ? isoLocal(d) : '', time: d ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '', repeat: t.repeat, nag_hours: t.nag_hours || 0 }
+                 : { team: TASKS.team, kind: 'tache', category: 'autre', title: '', detail: '', day: today(), time: '10:00', repeat: 'none', nag_hours: 0 };
+  renderTasks(); window.scrollTo(0, 0); $('tk-title').focus();
+}
+async function taskSave(){
+  const v = id => $(id).value, title = v('tk-title').trim(), day = v('tk-day'), time = v('tk-time');
+  if(!title){ $('tk-err').textContent = 'Indiquez un intitulé.'; return; }
+  if(!!day !== !!time){ $('tk-err').textContent = 'Indiquez le jour et l\'heure du rappel, ou aucun des deux.'; return; }
+  const old = TASKS.form.id && TASKS.list.find(t => t.id === TASKS.form.id), at = day ? new Date(day + 'T' + time).toISOString() : null;
+  const rec = { id: TASKS.form.id || uuid(), team: v('tk-team'), kind: v('tk-kind'), category: v('tk-cat'), title, detail: v('tk-detail').trim(), remind_at: at, repeat: v('tk-rep'), nag_hours: +v('tk-nag') || 0 };
+  if(!old || old.remind_at !== at){ rec.last_notified_at = null; rec.done = false; }   // nouvelle échéance : le rappel repartira
+  try { await Store.taskSave(rec); } catch(e){ $('tk-err').textContent = errText(e); return; }
+  TASKS.form = null; TASKS.team = rec.team; toast('Enregistré'); loadTasks();
+}
+async function taskAct(act, id){
+  if(act === 'new') return taskEdit(null);
+  if(act === 'cancel'){ TASKS.form = null; return renderTasks(); }
+  if(act === 'save') return taskSave();
+  if(act === 'edit') return taskEdit(TASKS.list.find(t => t.id === id));
+  try {
+    if(act === 'done' || act === 'undo'){ await Store.taskDone(id, act === 'done'); toast(act === 'done' ? 'C\'est noté, merci' : 'Remise à faire'); }
+    if(act === 'del'){
+      if(!armed['tk' + id]){ armed['tk' + id] = true; renderTasks(); setTimeout(() => { delete armed['tk' + id]; }, 4000); return; }
+      delete armed['tk' + id]; await Store.taskDelete(id); toast('Supprimé');
+    }
+  } catch(e){ toast(errText(e)); }
+  loadTasks();
+}
+
 /* ── HUB : VUES ─────────────────────────────────────────── */
 function switchTab(tab){
   V.tab = tab;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['inbox','cal','plan','list','clients','add','settings','cash'].forEach(t => $('panel-' + t).hidden = t !== tab);
-  $('svc-ctrl').hidden = tab === 'inbox' || tab === 'add' || tab === 'clients' || tab === 'settings' || tab === 'cal' || tab === 'cash';
+  ['inbox','cal','plan','list','clients','add','settings','cash','tasks'].forEach(t => $('panel-' + t).hidden = t !== tab);
+  $('svc-ctrl').hidden = tab === 'inbox' || tab === 'add' || tab === 'clients' || tab === 'settings' || tab === 'cal' || tab === 'cash' || tab === 'tasks';
   if(tab === 'cash') openCash();
+  if(tab === 'tasks') loadTasks();
   if(tab === 'cal'){ CAL.sel = CAL.sel || V.date || today(); CAL.month = CAL.month || CAL.sel.slice(0, 7); ensureMonthLoaded(); }
   $('btn-settings').classList.toggle('active', tab === 'settings');
   if(tab === 'clients') loadCustomers();
@@ -3153,9 +3297,9 @@ function renderAll(){
   $('pending-dot').hidden = !pend.length; $('pending-dot').textContent = pend.length;
   document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Hub · ' + RESTO;
   try { if(navigator.setAppBadge) (pend.length ? navigator.setAppBadge(pend.length) : navigator.clearAppBadge()).catch(() => {}); } catch(e){}   // pastille sur l'icône
-  const titles = { inbox: pend.length ? pend.length + ' demande' + (pend.length > 1 ? 's' : '') + ' à confirmer' : 'Aucune demande en attente', add: 'Ajouter une réservation', clients: 'Fichier clients', settings: 'Réglages', cal: 'Agenda des réservations', cash: 'Clôture de caisse du soir' };
+  const titles = { inbox: pend.length ? pend.length + ' demande' + (pend.length > 1 ? 's' : '') + ' à confirmer' : 'Aucune demande en attente', add: 'Ajouter une réservation', clients: 'Fichier clients', settings: 'Réglages', cal: 'Agenda des réservations', cash: 'Clôture de caisse du soir', tasks: 'Tâches et commandes' };
   $('hub-title').textContent = titles[V.tab] || (V.date === today() ? 'Aujourd\'hui, ' + fmtDateFr(V.date).split(' ').slice(1).join(' ') : cap1(fmtDateFr(V.date)));
-  $('hub-eyebrow').textContent = V.tab === 'cash' ? 'Hub équipe · fiche de caisse' : V.tab === 'cal' ? 'Hub équipe · synchronisé en direct' : V.tab === 'inbox' ? 'Hub équipe · demandes en ligne' : V.tab === 'clients' ? 'Hub équipe · fidélisation' : V.tab === 'settings' ? 'Hub équipe · ' + (IS_ADMIN ? 'administrateur' : 'équipe') : 'Hub équipe · ' + viewLabel(V.svc);
+  $('hub-eyebrow').textContent = V.tab === 'tasks' ? 'Hub équipe · espace ' + (TASKS.team === 'cuisine' ? 'cuisine' : 'salle') : V.tab === 'cash' ? 'Hub équipe · fiche de caisse' : V.tab === 'cal' ? 'Hub équipe · synchronisé en direct' : V.tab === 'inbox' ? 'Hub équipe · demandes en ligne' : V.tab === 'clients' ? 'Hub équipe · fidélisation' : V.tab === 'settings' ? 'Hub équipe · ' + (IS_ADMIN ? 'administrateur' : 'équipe') : 'Hub équipe · ' + viewLabel(V.svc);
   if(V.tab === 'inbox') renderInbox(pend);
   if(V.tab === 'plan' || V.tab === 'list'){
     document.querySelectorAll('[data-svc]').forEach(b => b.classList.toggle('active', b.dataset.svc === V.svc));
@@ -3916,14 +4060,15 @@ function drawTeam(){
   $('team-card').innerHTML = '<div class="team-list">' + SET.team.map(m => '<div class="team-row"><span class="set-txt" style="flex:1;min-width:180px">' +
     '<input class="input" data-staff-name="' + esc(m.user_id) + '" value="' + esc(m.display_name || '') + '" placeholder="Nom affiché (ex. Marie)" aria-label="Nom affiché">' +
     '<small>' + esc(who(m)) + (m.is_me ? ' · vous' : '') + '</small></span>' +
-    '<span class="ed-acts"><select class="input" data-role="' + esc(m.user_id) + '" aria-label="Rôle">' + [['admin', 'Administrateur'], ['staff', 'Équipe']].map(r => '<option value="' + r[0] + '"' + (m.role === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select>' +
+    '<span class="ed-acts"><select class="input" data-team="' + esc(m.user_id) + '" aria-label="Espace">' + [['salle', 'Salle'], ['cuisine', 'Cuisine']].map(r => '<option value="' + r[0] + '"' + ((m.team || 'salle') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select><select class="input" data-role="' + esc(m.user_id) + '" aria-label="Rôle">' + [['admin', 'Administrateur'], ['staff', 'Équipe']].map(r => '<option value="' + r[0] + '"' + (m.role === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select>' +
     '<button class="btn-line btn-sm btn-danger' + (armed['rm' + m.user_id] ? ' armed' : '') + '" data-act="team-rm" data-id="' + esc(m.user_id) + '" type="button">' + (armed['rm' + m.user_id] ? 'Confirmer' : 'Retirer') + '</button></span></div>').join('') + '</div>' +
     '<h3 class="h3">Ajouter un membre</h3>' +
     '<ol class="hint" style="padding-left:18px"><li>Bouton <b>Créer un compte</b> ci-dessous, puis <b>Add user</b> dans Supabase.</li><li>E-mail : <b>prenom@' + STAFF_DOMAIN + '</b> (ou une vraie adresse), un mot de passe, et cochez <b>Auto Confirm User</b>.</li><li>Revenez ici et ajoutez son identifiant : <b>prenom</b>.</li></ol>' +
-    '<div class="row2" style="grid-template-columns:1fr auto"><input class="input" id="team-email" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="marie ou marie@exemple.re" aria-label="Identifiant ou e-mail"><select class="input" id="team-role" aria-label="Rôle"><option value="staff">Équipe</option><option value="admin">Administrateur</option></select></div>' +
+    '<input class="input" id="team-email" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="marie ou marie@exemple.re" aria-label="Identifiant ou e-mail"><div class="row2"><select class="input" id="team-team" aria-label="Espace"><option value="salle">Espace salle</option><option value="cuisine">Espace cuisine</option></select><select class="input" id="team-role" aria-label="Rôle"><option value="staff">Équipe</option><option value="admin">Administrateur</option></select></div>' +
     '<p class="st err" id="team-err" role="alert"></p><div class="modal-actions"><a class="btn-line" href="https://supabase.com/dashboard/project/' + ref + '/auth/users" target="_blank" rel="noopener">Créer un compte</a><button class="btn-primary" data-act="team-add" type="button">Ajouter</button></div>' +
     '<p class="note">Avec un identifiant (« marie »), la personne se connecte au hub en tapant juste « marie » et son mot de passe. Mot de passe oublié : un administrateur le change dans Supabase (Users, puis le compte).</p>' +
-    '<p class="note">Administrateur : réglages du restaurant, plan de salle, équipe, suppression de fiches clients. Équipe : demandes, plan, clients et carte.</p>';
+    '<p class="note">Administrateur : réglages du restaurant, plan de salle, équipe, suppression de fiches clients, et les tâches des deux espaces. Équipe : demandes, plan, clients et carte.</p>' +
+    '<p class="note">Espace : la salle ne voit que les tâches de la salle, la cuisine que celles de la cuisine, et chacun ne reçoit que ses rappels. Les notifications de réservation vont à la salle et aux administrateurs. Pour un administrateur, l\'espace choisit seulement les rappels qu\'il reçoit.</p>';
 }
 async function teamAction(fn, okMsg){
   try { await fn(); toast(okMsg); SET.team = await Store.listStaff(); drawTeam(); }
@@ -3932,7 +4077,7 @@ async function teamAction(fn, okMsg){
 function addMember(){
   const login = staffLogin($('team-email').value);
   if(!/^\S+@\S+\.\S+$/.test(login)){ $('team-err').textContent = 'Indiquez un identifiant (ex. marie) ou un e-mail.'; return; }
-  teamAction(() => Store.addStaff(login, $('team-role').value), login.split('@')[0] + ' a accès au hub');
+  teamAction(() => Store.addStaff(login, $('team-role').value, $('team-team').value), login.split('@')[0] + ' a accès au hub');
 }
 function removeMember(id){
   if(!armed['rm' + id]){ armed['rm' + id] = true; drawTeam(); setTimeout(() => { delete armed['rm' + id]; }, 4000); return; }
@@ -4070,6 +4215,7 @@ document.addEventListener('change', e => {
   if(act === 'dev-theme'){ toggleTheme(); return; }
   if(act === 'dev-sound'){ try { localStorage.setItem('tdb_sound', t.checked ? 'on' : 'off'); } catch(err){} if(t.checked) chime(); return; }
   if(t.dataset && t.dataset.role) teamAction(() => Store.setStaffRole(t.dataset.role, t.value), 'Rôle modifié');
+  if(t.dataset && t.dataset.team) teamAction(() => Store.setStaffTeam(t.dataset.team, t.value), 'Espace modifié');
   if(t.dataset && t.dataset.staffName) teamAction(() => Store.setStaffName(t.dataset.staffName, t.value), 'Nom enregistré');
 });
 $('ed-overlay').onclick = e => { if(e.target === $('ed-overlay')) closeEditor(); };
@@ -4467,6 +4613,11 @@ $('cash-sheet').addEventListener('click', e => {
   if(add){ const k = add.dataset.cashAdd; d[k].push(k === 'outflows' ? { label: '', amount: '' } : k === 'tr' ? { n: '', v: '' } : ''); renderCashSheet(); const ins = document.querySelectorAll(k === 'outflows' ? '[data-out="label"]' : k === 'tr' ? '[data-tr="n"]' : '[data-cl="' + k + '"]'); if(ins.length) ins[ins.length - 1].focus(); return; }
   if(del){ d[del.dataset.cashDel].splice(+del.dataset.i, 1); renderCashSheet(); cashRefresh(); cashQueueSave(); return; }
   if(act) cashAction(act.dataset.cashAct);
+});
+$('panel-tasks').addEventListener('click', e => {
+  const b = e.target.closest('[data-task-act],[data-task-team]'); if(!b) return;
+  if(b.dataset.taskTeam){ TASKS.team = b.dataset.taskTeam; TASKS.form = null; renderTasks(); return; }
+  taskAct(b.dataset.taskAct, b.dataset.id);
 });
 $('cash-hist').addEventListener('click', e => { const b = e.target.closest('[data-cash-open]'); if(!b) return; const [day] = b.dataset.cashOpen.split('|'); $('cash-day').value = day; loadCashSheet(); loadCashHist(); window.scrollTo(0, 0); });
 $('btn-m-block').onclick = blockModal;

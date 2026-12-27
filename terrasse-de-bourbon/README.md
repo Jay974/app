@@ -46,6 +46,14 @@ Statuts : `pending` (en attente) → `confirmed` / `declined`, et `cancelled` si
 - Historique du mois avec le CA et l'écart de chaque fiche, total du mois, **export CSV** (Excel, comptable) et impression.
 - Relevé de fin de service uniquement : l'application n'encaisse pas (table `cash_closings`).
 
+## Tâches et commandes à relancer (hub, onglet « Tâches »)
+
+- Deux espaces, **Salle** et **Cuisine**. Chaque membre a un espace (Réglages > Équipe, choix à la création et modifiable ensuite ; par défaut Salle). La salle ne voit pas l'espace cuisine et inversement ; les **administrateurs voient les deux**.
+- L'administrateur crée, modifie et supprime : type (tâche ou commande à relancer), catégorie (hygiène, nourriture, boissons, entretien, autre), intitulé, détail, date et heure du rappel, répétition (une fois, chaque jour, semaine, mois) et relance tant que ce n'est pas fait (toutes les 1, 2 ou 4 h, silencieuse de 22 h à 8 h).
+- L'équipe coche seulement **Fait** (ou **À refaire**). Une tâche répétée repart à sa prochaine échéance. Qui l'a faite et quand reste affiché.
+- Rappels : `private.task_reminders()` tourne chaque minute (pg_cron) et envoie la notification aux téléphones **de l'espace** concerné, par `/api/notify`. Les notifications de réservation vont à la salle et aux administrateurs, plus à la cuisine.
+- Droits vérifiés par la base (`supabase-equipe.sql`, politiques sur `team_tasks` et fonction `task_done`), pas seulement par l'écran.
+
 ## Langues (site client)
 
 - Français, **anglais** et **allemand** : sélecteur FR / EN / DE en haut de chaque page du site client ; la langue du téléphone est choisie d'office la première fois. Le hub équipe reste en français.
@@ -109,7 +117,7 @@ Fonctionnement : une nouvelle demande du site déclenche `private.notify_new_req
 
 ## Scripts SQL appliqués automatiquement
 
-À chaque fusion sur `main` qui modifie `supabase.sql` ou `supabase-push.sql`, GitHub les relance sur Supabase (`.github/workflows/supabase-sql.yml`). Les scripts sont relançables sans perte de données ; chacun passe en entier ou pas du tout.
+À chaque fusion sur `main` qui modifie `supabase.sql`, `supabase-push.sql` ou `supabase-equipe.sql`, GitHub les relance sur Supabase (`.github/workflows/supabase-sql.yml`). Les scripts sont relançables sans perte de données ; chacun passe en entier ou pas du tout.
 
 Mise en place, une seule fois :
 1. Supabase > bouton **Connect** (en haut du projet) > **Session pooler** : copier la chaîne `postgresql://postgres.xxx:[YOUR-PASSWORD]@aws-…pooler.supabase.com:5432/postgres` et y mettre le mot de passe de la base (Project Settings > Database > *Reset database password* si vous ne l'avez plus).
