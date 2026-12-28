@@ -13,7 +13,7 @@ module.exports = async (req, res) => {
 
   const body = readBody(req);
   const r = body.reservation || {}, subs = Array.isArray(body.subscriptions) ? body.subscriptions : [];
-  const payload = body.kind === 'task' ? taskPayload(body.task || {}) : resaPayload(body, r);
+  const payload = body.kind === 'task' ? taskPayload(body.task || {}) : body.kind === 'stock' ? stockPayload(body.stock || {}) : resaPayload(body, r);
 
   const gone = []; let sent = 0, failed = 0;
   await Promise.all(subs.map(s => webpush.sendNotification(s, payload, { TTL: 6 * 3600, urgency: 'high' })
@@ -31,15 +31,27 @@ module.exports = async (req, res) => {
   res.status(200).json({ sent, failed, removed: gone.length });
 };
 
-/* Rappel de l'onglet Tâches (salle ou cuisine), envoyé par private.task_reminders(). */
+/* Rappel de l'onglet Tâches (salle, cuisine ou bar), envoyé par private.task_reminders(). */
 const CATS = { hygiene: 'Hygiène', nourriture: 'Nourriture', boissons: 'Boissons', entretien: 'Entretien', autre: 'Autre' };
 function taskPayload(t){
   const what = t.kind === 'commande' ? 'Commande à relancer' : 'À faire';
   return JSON.stringify({
-    title: (t.relance ? 'Rappel · ' : '') + what + ' · ' + (t.team === 'cuisine' ? 'Cuisine' : 'Salle'),
+    title: (t.relance ? 'Rappel · ' : '') + what + ' · ' + (TEAMS[t.team] || 'Salle'),
     body: (t.title || '') + ' (' + (CATS[t.category] || 'Autre') + ')' + (t.detail ? ' · ' + t.detail : ''),
     tag: 'task-' + t.id,
     url: '/equipe#taches'
+  });
+}
+/* Alerte « stock bas » d'un espace, envoyée par private.stock_alerts() : tous les produits sous la jauge. */
+const TEAMS = { salle: 'Salle', cuisine: 'Cuisine', bar: 'Bar' };
+function stockPayload(st){
+  const items = Array.isArray(st.items) ? st.items : [], n = items.length;
+  const q = i => String(+i.qty).replace('.', ',') + (i.unit ? ' ' + i.unit : '');
+  return JSON.stringify({
+    title: 'Stock bas · ' + (TEAMS[st.team] || 'Salle') + ' : ' + n + (n > 1 ? ' produits' : ' produit') + ' à recommander',
+    body: items.slice(0, 4).map(i => i.name + ' (' + q(i) + ', jauge ' + String(+i.min).replace('.', ',') + ')').join(' · ') + (n > 4 ? ' · …' : ''),
+    tag: 'stock-' + st.team,
+    url: '/equipe#stock'
   });
 }
 function resaPayload(body, r){
