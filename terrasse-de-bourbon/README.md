@@ -48,11 +48,20 @@ Statuts : `pending` (en attente) → `confirmed` / `declined`, et `cancelled` si
 
 ## Tâches et commandes à relancer (hub, onglet « Tâches »)
 
-- Deux espaces, **Salle** et **Cuisine**. Chaque membre a un espace (Réglages > Équipe, choix à la création et modifiable ensuite ; par défaut Salle). La salle ne voit pas l'espace cuisine et inversement ; les **administrateurs voient les deux**.
+- Trois espaces, **Salle**, **Cuisine** et **Bar**. Chaque membre a un espace (Réglages > Équipe, choix à la création et modifiable ensuite ; par défaut Salle). Chaque espace ne voit que ses propres tâches ; les **administrateurs voient les trois**.
 - L'administrateur crée, modifie et supprime : type (tâche ou commande à relancer), catégorie (hygiène, nourriture, boissons, entretien, autre), intitulé, détail, date et heure du rappel, répétition (une fois, chaque jour, semaine, mois) et relance tant que ce n'est pas fait (toutes les 1, 2 ou 4 h, silencieuse de 22 h à 8 h).
 - L'équipe coche seulement **Fait** (ou **À refaire**). Une tâche répétée repart à sa prochaine échéance. Qui l'a faite et quand reste affiché.
-- Rappels : `private.task_reminders()` tourne chaque minute (pg_cron) et envoie la notification aux téléphones **de l'espace** concerné, par `/api/notify`. Les notifications de réservation vont à la salle et aux administrateurs, plus à la cuisine.
+- Rappels : `private.task_reminders()` tourne chaque minute (pg_cron) et envoie la notification aux téléphones **de l'espace** concerné, par `/api/notify`. Les notifications de réservation vont à la salle et aux administrateurs, pas à la cuisine ni au bar.
 - Droits vérifiés par la base (`supabase-equipe.sql`, politiques sur `team_tasks` et fonction `task_done`), pas seulement par l'écran.
+
+## Stock par espace (hub, onglet « Tâches », bouton « Stock »)
+
+- Chaque espace (salle, cuisine, bar) a sa liste de produits : nom, unité, quantité, **jauge minimale**.
+- **Entrée du jour** : un membre de l'espace saisit la quantité restante et touche **Enregistrer**. On voit qui a compté et à quelle heure ; un produit pas encore compté dans la journée est signalé.
+- À la jauge ou en dessous, le produit passe **en rouge** (en tête de liste, avec un bandeau « N produits à recommander ») et le reste tant que le stock n'est pas remonté. La pastille de l'onglet compte aussi ces produits.
+- **Alertes** : `private.stock_alerts()` tourne chaque minute (pg_cron) et envoie aux téléphones de l'espace une notification « Stock bas · Bar : 2 produits à recommander » qui regroupe tous les produits sous la jauge. Au plus **N alertes par jour** (réglable de 1 à 10, 2 par défaut), espacées de 14 h / N, seulement de 8 h à 22 h (heure de La Réunion).
+- Droits : l'équipe voit et compte le stock de son espace. Le **responsable de secteur** (rôle dans Réglages > Équipe) ajoute, modifie et supprime les produits de son espace, règle les jauges et le nombre d'alertes. Les administrateurs le font pour tous les espaces. Vérifié par la base (`supabase-equipe.sql` : `stock_items`, `stock_teams`, `stock_count`, `stock_set_alerts`).
+- Lien direct : `/equipe#stock` (c'est l'adresse ouverte en touchant la notification).
 
 ## Langues (site client)
 

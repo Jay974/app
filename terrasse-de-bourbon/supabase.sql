@@ -414,16 +414,15 @@ grant execute on function public.loyalty_status(uuid) to anon, authenticated;
 
 -- ── Rôles de l'équipe ──────────────────────────────────────
 -- admin : réglages du restaurant et gestion de l'équipe ; staff : réservations, clients et carte.
+-- manager (responsable de secteur) : comme staff, et gère le stock de son espace (produits, jauges, alertes).
 alter table public.staff add column if not exists role text not null default 'staff';
 alter table public.staff add column if not exists display_name text;
-do $$ begin
-  alter table public.staff add constraint staff_role_check check (role in ('admin', 'staff'));
-exception when duplicate_object then null; end $$;
--- Espace de chaque membre : salle ou cuisine (onglet Tâches et rappels). Les administrateurs voient les deux espaces.
+alter table public.staff drop constraint if exists staff_role_check;   -- recréée avec le rôle manager
+alter table public.staff add constraint staff_role_check check (role in ('admin', 'manager', 'staff'));
+-- Espace de chaque membre : salle, cuisine ou bar (onglet Tâches et rappels). Les administrateurs voient tous les espaces.
 alter table public.staff add column if not exists team text not null default 'salle';
-do $$ begin
-  alter table public.staff add constraint staff_team_check check (team in ('salle', 'cuisine'));
-exception when duplicate_object then null; end $$;
+alter table public.staff drop constraint if exists staff_team_check;   -- recréée avec l'espace bar
+alter table public.staff add constraint staff_team_check check (team in ('salle', 'cuisine', 'bar'));
 -- Le premier compte ajouté devient administrateur s'il n'y en a encore aucun.
 update public.staff set role = 'admin'
 where not exists (select 1 from public.staff where role = 'admin')
@@ -469,6 +468,11 @@ create or replace function public.my_team() returns text
 language sql stable security definer set search_path = public as $$
   select team from staff where user_id = auth.uid();
 $$;
+create or replace function public.my_role() returns text
+language sql stable security definer set search_path = public as $$
+  select role from staff where user_id = auth.uid();
+$$;
+
 create or replace function public.can_team(p_team text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from staff where user_id = auth.uid() and (role = 'admin' or team = p_team));
@@ -502,6 +506,7 @@ grant execute on function public.list_staff() to authenticated;
 grant execute on function public.add_staff(text, text, text) to authenticated;
 grant execute on function public.set_staff_team(uuid, text) to authenticated;
 grant execute on function public.my_team() to authenticated;
+grant execute on function public.my_role() to authenticated;
 grant execute on function public.can_team(text) to authenticated;
 grant execute on function public.set_staff_role(uuid, text) to authenticated;
 grant execute on function public.remove_staff(uuid) to authenticated;
