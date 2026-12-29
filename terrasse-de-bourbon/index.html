@@ -587,6 +587,14 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
 .overlay[hidden] { display: none; }
 .modal { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; border-radius: var(--r-lg) var(--r-lg) 0 0; padding-bottom: max(22px, env(safe-area-inset-bottom, 0px)); padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.modal-x { position: absolute; top: 12px; right: 12px; background: var(--surface); border: 1px solid var(--line-strong); }
+.modal-x .ico { width: 22px; height: 22px; }
+#overlay .modal { position: relative; }
+#overlay .title-block { padding-right: 52px; }
+.modal-close { position: sticky; bottom: calc(-1 * max(22px, env(safe-area-inset-bottom, 0px))); margin: 0 -2px calc(-1 * max(22px, env(safe-area-inset-bottom, 0px))); padding: 12px 2px max(22px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--sheet) 12px); }
+.modal-close .btn-primary { box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.saved-banner { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r); background: var(--ok-soft); border: 1px solid var(--ok); color: var(--ok); font-weight: 700; font-size: 15px; }
+.saved-banner .ico { width: 22px; height: 22px; stroke-width: 2.6; }
 .sheet-handle { width: 40px; height: 4px; border-radius: 4px; background: var(--line-strong); margin: 0 auto; }
 .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -1472,6 +1480,8 @@ body:not(.is-hub)::before { background: var(--bg); }
 <div class="overlay" id="overlay" hidden>
   <div class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="m-name">
     <div class="sheet-handle"></div>
+    <button class="icon-btn modal-x" id="btn-m-x" type="button" aria-label="Fermer la fiche"><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="saved-banner" id="m-saved" role="status" hidden><svg class="ico"><use href="#i-check"/></svg>Réservation enregistrée</div>
     <div class="title-block">
       <span class="eyebrow" id="m-meta">—</span>
       <h2 class="h1" id="m-name" style="font-size:26px">—</h2>
@@ -1488,7 +1498,7 @@ body:not(.is-hub)::before { background: var(--bg); }
       <button class="btn-line" id="btn-m-copy" type="button"><svg class="ico"><use href="#i-copy"/></svg>Copier le résumé</button>
       <button class="btn-line btn-danger" id="btn-m-del" type="button">Supprimer</button>
     </div>
-    <button class="btn-text" id="btn-m-close" type="button">Fermer</button>
+    <div class="modal-close"><button class="btn-primary" id="btn-m-close" type="button"><svg class="ico"><use href="#i-check"/></svg>Fermer la fiche</button></div>
   </div>
 </div>
 <div class="overlay" id="ed-overlay" hidden><div class="sheet modal" id="ed-body" role="dialog" aria-modal="true" aria-label="Édition"></div></div>
@@ -4703,7 +4713,7 @@ async function staffAdd(e){
     ['a-name','a-tel','a-notes'].forEach(i => $(i).value = ''); $('a-guests').value = '2'; $('a-zone').value = ''; $('a-table').value = 'auto';
     V.date = date; V.svc = viewOf(svcOf(time)); $('dash-date').value = date;
     toast('Réservation ajoutée' + (table ? ' · table ' + tablesTxt(r) : ''));
-    openModal(r.id);
+    openModal(r.id, true);
   } catch(err){}
   $('btn-add').disabled = false;
   renderAll();
@@ -4832,8 +4842,9 @@ function bindScan(e, isChange){
 }
 
 /* ── HUB : FICHE RÉSERVATION ────────────────────────────── */
-function openModal(id){
+function openModal(id, saved){
   const r = S.resas.find(x => x.id === id); if(!r) return;
+  $('m-saved').hidden = !saved;   // juste après l'ajout : on confirme et on montre comment fermer
   modalId = id; delArmed = false; $('btn-m-del').textContent = 'Supprimer'; $('btn-m-del').classList.remove('armed');
   const st = r.status || 'confirmed';
   $('m-name').textContent = r.name;
@@ -4867,7 +4878,7 @@ function openModal(id){
   }
   modalMsg = fmtTeamMsg(r);
   $('overlay').hidden = false;
-  $('btn-m-close').focus();
+  $('overlay').querySelector('.modal').scrollTop = 0; $('btn-m-close').focus({ preventScroll: true });
 }
 async function blockModal(){
   const r = S.resas.find(x => x.id === modalId); if(!r || !r.dev) return;
@@ -5049,7 +5060,7 @@ $('m-join').addEventListener('click', e => {
   if(e.target.closest('[data-join-all]')){ joinAll = true; const r = S.resas.find(x => x.id === modalId); if(r) renderModalJoin(r); return; }
   const b = e.target.closest('[data-join]'); if(b) toggleJoin(b.dataset.join);
 });
-$('btn-m-close').onclick = closeModal;
+$('btn-m-close').onclick = closeModal; $('btn-m-x').onclick = closeModal;
 $('overlay').onclick = e => { if(e.target === $('overlay')) closeModal(); };
 
 /* ── INIT ───────────────────────────────────────────────── */
