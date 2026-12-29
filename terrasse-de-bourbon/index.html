@@ -534,6 +534,14 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 .tile.manual .seat-back { stroke: var(--busy); }
 .tile.manual .t-sub { color: var(--busy); font-weight: 600; }
 .tile.pending { border-style: dashed; }
+.floor-wrap { overflow: auto; border-radius: var(--r); -webkit-overflow-scrolling: touch; }
+.floor { position: relative; min-width: 100%; }
+.floor .tile { position: absolute; width: 100px; height: 106px; }
+.floor.edit { background-image: radial-gradient(var(--line-strong) 1px, transparent 1px); background-size: 20px 20px; border: 1px dashed var(--line-strong); border-radius: var(--r); }
+.floor.edit .tile { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.floor.edit .tile:active { transform: none; }
+.floor .tile.dragging { z-index: 3; cursor: grabbing; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+.floor-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tbl { fill: var(--table); }
 .seat { fill: var(--seat); }
 .seat-back { fill: none; stroke: var(--seat); stroke-width: 1.4; }
@@ -1351,7 +1359,7 @@ body:not(.is-hub)::before { background: var(--bg); }
         <button class="pill" data-pz="ter">Terrasse</button>
         <button class="pill" data-pz="rof">Rooftop</button>
       </div>
-      <div class="legend"><span><i style="background:var(--gold)"></i>Réservée</span><span><i style="background:var(--seat)"></i>Libre</span><span><i style="background:var(--busy)"></i>Occupée sans résa</span><span>Toucher une table libre : créer une réservation, placer une réservation ou la marquer occupée.</span></div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>Réservée</span><span><i style="background:var(--seat)"></i>Libre</span><span><i style="background:var(--busy)"></i>Occupée sans résa</span><span>Toucher une table libre : créer une réservation, placer une réservation ou la marquer occupée. Administrateurs : « Disposer les tables » pour reproduire la salle.</span></div>
       <div id="plan-zones" class="stack" style="gap:26px"></div>
     </section>
 
@@ -3701,6 +3709,7 @@ function stepDay(n){
   renderAll();
 }
 function renderPlan(occ){
+  if(DRAG) return;   // pas de rafraîchissement pendant qu'on fait glisser une table
   const un = resasOfView().filter(r => isActive(r) && !r.table);
   $('unplaced-box').hidden = !un.length;
   $('unplaced-lbl').textContent = 'À placer (' + un.length + ')';
@@ -3708,19 +3717,74 @@ function renderPlan(occ){
   document.querySelectorAll('[data-pz]').forEach(b => b.classList.toggle('active', b.dataset.pz === V.pz));
   const done = {};   // tables libérées automatiquement : on rappelle quelle réservation y était
   resasOfView().filter(r => isActive(r) && r.table && tableReleased(r)).forEach(r => tablesOf(r).forEach(id => { done[id] = r; }));
+  const scroll = {}; document.querySelectorAll('[data-floor]').forEach(f => { scroll[f.dataset.floor] = [f.parentNode.scrollLeft, f.parentNode.scrollTop]; });
   $('plan-zones').innerHTML = ZONES.filter(z => V.pz === 'all' || z.short === V.pz).map(z => {
-    const free = z.tables.filter(t => !occ[t.id]);
-    return '<div class="zone-block"><div class="zone-head"><h2 class="h2">' + z.label + '</h2><span>' + free.length + '/' + z.tables.length + ' libres · ' + free.reduce((s, t) => s + t.cap, 0) + ' places</span></div><div class="tiles">' +
+    const free = z.tables.filter(t => !occ[t.id]), ed = EDIT && EDIT.zone === z.short;
+    const laid = ed || z.tables.some(t => t.x != null), pos = laid ? floorPos(z) : null;
+    const bar = !IS_ADMIN ? '' : ed ? '<div class="floor-bar"><button class="btn-primary btn-sm" data-floor-act="save" type="button">Enregistrer la disposition</button><button class="btn-line btn-sm" data-floor-act="cancel" type="button">Annuler</button>' +
+        '<button class="btn-text btn-danger" data-floor-act="grid" type="button">' + (armed.floorGrid ? 'Confirmer : revenir à la grille' : 'Revenir à la grille') + '</button></div><p class="note">Faites glisser chaque table à sa place, comme dans la salle. Laissez de l\'espace pour les allées : le plan s\'agrandit vers la droite et vers le bas. Au clavier : flèches (Maj pour aller plus vite).</p>'
+      : EDIT ? '' : '<div class="floor-bar"><button class="btn-line btn-sm" data-floor-act="edit" data-z="' + z.short + '" type="button">Disposer les tables</button></div>';
+    let W = 0, H = 0; if(pos) Object.values(pos).forEach(p => { W = Math.max(W, p.x + TW); H = Math.max(H, p.y + TH); });
+    return '<div class="zone-block"><div class="zone-head"><h2 class="h2">' + z.label + '</h2><span>' + free.length + '/' + z.tables.length + ' libres · ' + free.reduce((s, t) => s + t.cap, 0) + ' places</span></div>' + bar +
+      (laid ? '<div class="floor-wrap"><div class="floor' + (ed ? ' edit' : '') + '" data-floor="' + z.short + '" style="width:' + (W + (ed ? 240 : 0)) + 'px;height:' + (H + (ed ? 200 : 0)) + 'px">' : '<div class="tiles">') +
       z.tables.map(t => {
         const o = occ[t.id];
         const fin = !o && done[t.id];
         const cls = o ? (o.resa ? 'busy hot' + (o.resa.status === 'pending' ? ' pending' : '') : 'manual') : fin ? 'done' : '';
         const sub = fin ? 'Libérée · ' + esc(fin.name) + ' ' + esc(fin.time) : o ? (o.resa ? (o.joined ? 'Jumelée ' + esc(tName(o.resa.table)) + ' · ' : (o.resa.joined || []).length ? 'Jumelée · ' : '') + esc(o.resa.name) + ' · ' + esc(o.resa.guests) + 'p · ' + esc(o.resa.time) : 'Occupée') : capTxt(t);
-        return '<button class="tile ' + cls + '" data-tid="' + t.id + '" aria-label="Table ' + esc(t.name) + (o ? ', occupée' : ', libre') + '">' + tileSVG(t) +
+        const st = pos ? ' style="left:' + pos[t.id].x + 'px;top:' + pos[t.id].y + 'px"' : '';
+        return '<button class="tile ' + cls + '" data-tid="' + t.id + '"' + st + ' aria-label="Table ' + esc(t.name) + (ed ? ', à déplacer' : o ? ', occupée' : ', libre') + '">' + tileSVG(t) +
           '<span class="t-name">' + esc(t.name) + '</span><span class="t-sub">' + sub + '</span></button>';
-      }).join('') + '</div></div>';
+      }).join('') + (laid ? '</div></div>' : '</div>') + '</div>';
   }).join('');
+  document.querySelectorAll('[data-floor]').forEach(f => { const v = scroll[f.dataset.floor]; if(v){ f.parentNode.scrollLeft = v[0]; f.parentNode.scrollTop = v[1]; } });
 }
+/* Plan libre (Plan > Disposer les tables, administrateurs) : chaque table garde x / y en pixels dans settings.zones. */
+let EDIT = null, DRAG = null;
+const TW = 100, TH = 106, SNAP = 10;
+function floorPos(z){
+  const src = EDIT && EDIT.zone === z.short ? EDIT.pos : null, pos = {};
+  let maxY = -1;
+  z.tables.forEach(t => { const p = src ? src[t.id] : t.x != null ? { x: +t.x, y: +t.y } : null; if(p){ pos[t.id] = p; maxY = Math.max(maxY, p.y); } });
+  // tables sans place (plan jamais disposé, ou table ajoutée ensuite) : rangées en grille sous les autres
+  const cols = Math.max(3, Math.floor(($('plan-zones').clientWidth || 360) / (TW + 10)));
+  let i = 0; const y0 = maxY < 0 ? 0 : maxY + TH + 20;
+  z.tables.forEach(t => { if(!pos[t.id]){ pos[t.id] = { x: (i % cols) * (TW + 10), y: y0 + Math.floor(i / cols) * (TH + 10) }; i++; } });
+  return pos;
+}
+async function floorAct(act, zs){
+  if(act === 'edit'){ const z = ZONES.find(x => x.short === zs); if(!z) return; EDIT = null; const pos = floorPos(z); EDIT = { zone: z.short, pos }; delete armed.floorGrid; return renderAll(); }
+  if(act === 'cancel'){ EDIT = null; return renderAll(); }
+  if(act === 'grid' && !armed.floorGrid){ armed.floorGrid = true; renderAll(); setTimeout(() => { delete armed.floorGrid; if(EDIT) renderAll(); }, 4000); return; }
+  const zone = EDIT.zone, pos = act === 'grid' ? null : EDIT.pos;
+  delete armed.floorGrid;
+  const zones = JSON.parse(JSON.stringify((CFG.settings && CFG.settings.zones) || buildDefaultCfg().settings.zones));
+  zones.forEach(z => { if(z.short === zone) z.tables.forEach(t => { if(pos && pos[t.id]){ t.x = pos[t.id].x; t.y = pos[t.id].y; } else { delete t.x; delete t.y; } }); });
+  EDIT = null;
+  await saveSettingsPatch({ zones }, pos ? 'Disposition enregistrée' : 'Plan remis en grille');
+}
+function floorMove(id, x, y){ EDIT.pos[id] = { x: Math.max(0, Math.round(x / SNAP) * SNAP), y: Math.max(0, Math.round(y / SNAP) * SNAP) }; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-floor-act]'); if(b) floorAct(b.dataset.floorAct, b.dataset.z); });
+document.addEventListener('pointerdown', e => {
+  const tile = EDIT && e.target.closest('.floor.edit .tile'); if(!tile || e.button > 0) return;
+  e.preventDefault(); const p = EDIT.pos[tile.dataset.tid];
+  DRAG = { tile, id: tile.dataset.tid, sx: e.clientX, sy: e.clientY, x: p.x, y: p.y, moved: false };
+  tile.setPointerCapture(e.pointerId); tile.classList.add('dragging');
+});
+document.addEventListener('pointermove', e => {
+  if(!DRAG) return;
+  const nx = Math.max(0, DRAG.x + e.clientX - DRAG.sx), ny = Math.max(0, DRAG.y + e.clientY - DRAG.sy);
+  DRAG.moved = true; DRAG.tile.style.left = nx + 'px'; DRAG.tile.style.top = ny + 'px'; DRAG.nx = nx; DRAG.ny = ny;
+});
+const floorDrop = () => { if(!DRAG) return; const d = DRAG; DRAG = null; if(d.moved) floorMove(d.id, d.nx, d.ny); renderAll(); };
+document.addEventListener('pointerup', floorDrop); document.addEventListener('pointercancel', floorDrop);
+document.addEventListener('keydown', e => {
+  const tile = EDIT && e.target.closest && e.target.closest('.floor.edit .tile'), k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if(!tile || !k) return;
+  e.preventDefault(); const id = tile.dataset.tid, p = EDIT.pos[id], st = e.shiftKey ? 50 : SNAP;
+  floorMove(id, p.x + k[0] * st, p.y + k[1] * st); renderAll();
+  const again = document.querySelector('.floor.edit [data-tid="' + id + '"]'); if(again) again.focus();
+});
 function renderList(){
   const resas = resasOfView(), el = $('resa-list');
   if(!resas.length){ el.innerHTML = '<div class="empty">' + EMPTY_SVG + 'Aucune réservation sur ce service.</div>'; return; }
@@ -3743,6 +3807,7 @@ async function toggleManual(tid){
 }
 /* Toucher une table : réservée → sa fiche ; occupée à la main → libérée ; libre → choix (créer, placer, occuper). */
 function onTableTap(tid){
+  if(EDIT && TBY[tid] && TBY[tid].zone === EDIT.zone) return;   // en disposition, toucher sert à déplacer
   const o = occupancy()[tid];
   if(o && o.resa) return openModal(o.resa.id);
   if(o && o.manual) return toggleManual(tid);
@@ -4003,7 +4068,7 @@ function buildDefaultCfg(){
     name: RESTO, emailConfirm: EMAIL_ON, tagline: CONTACT.tagline, city: CONTACT.city, phone: CONTACT.phone, instagram: CONTACT.instagram, address: CONTACT.address, hoursText: CONTACT.hoursText,
     services: JSON.parse(JSON.stringify(SVC)), happyHours: HAPPY_HOURS.map(h => h.slice()), closed: JSON.parse(JSON.stringify(CLOSED)),
     zones: ZONES.map(z => ({ short: z.short, label: z.label, txt: ZONE_TXT[z.short], tables: z.tables.map(t => {
-      const o = { id: t.id, name: t.name, cap: t.cap }; if(t.maxCap) o.maxCap = t.maxCap; if(t.salon) o.salon = true; return o; }) })),
+      const o = { id: t.id, name: t.name, cap: t.cap }; if(t.maxCap) o.maxCap = t.maxCap; if(t.salon) o.salon = true; if(t.x != null){ o.x = t.x; o.y = t.y; } return o; }) })),
     combos: COMBOS.map(c => c.slice()), tableHold: TABLE_HOLD_MIN,
     promo: Object.assign({}, PROMO), loyalty: Object.assign({}, LOYALTY), legal: Object.assign({}, LEGAL)
   };
@@ -4388,7 +4453,7 @@ function saveTables(){
   const combos = SET.combosDraft.map(c => c.filter(id => known.has(id))).filter(c => c.length);   // tables supprimées retirées d'office
   const cbErr = combos.some(c => c.length < 2) ? 'Un jumelage doit contenir au moins deux tables.' : '';
   if(err || cbErr){ $('st-err').textContent = err || cbErr; return; }
-  const zones = SET.zonesDraft.map(z => ({ short: z.short, label: z.label, txt: z.txt, tables: z.tables.map(t => { const o = { id: t.id, name: t.name, cap: t.cap }; if(t.maxCap) o.maxCap = t.maxCap; if(t.salon) o.salon = true; return o; }) }));
+  const zones = SET.zonesDraft.map(z => ({ short: z.short, label: z.label, txt: z.txt, tables: z.tables.map(t => { const o = { id: t.id, name: t.name, cap: t.cap }; if(t.maxCap) o.maxCap = t.maxCap; if(t.salon) o.salon = true; if(t.x != null){ o.x = t.x; o.y = t.y; } return o; }) }));
   saveSettingsPatch({ zones, combos, tableHold: SET.holdDraft }, 'Plan de salle enregistré');
   SET.combosDraft = null; SET.holdDraft = null;
 }
