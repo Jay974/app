@@ -542,6 +542,11 @@ select.input option, select.input optgroup { background: var(--sheet); color: va
 .floor.edit .tile:active { transform: none; }
 .floor .tile.dragging { z-index: 3; cursor: grabbing; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
 .floor-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.slot-warn { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--busy); background: var(--busy-soft); border-radius: var(--r); color: var(--busy); font-size: 13px; line-height: 1.35; }
+.slot-warn .ico { flex: none; width: 22px; height: 22px; stroke: var(--busy); stroke-width: 2.2; }
+.slot-warn b { font-weight: 700; }
+.slot-warn .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.slot-warn .chip { font-size: 12px; padding: 5px 10px; }
 .tbl { fill: var(--table); }
 .seat { fill: var(--seat); }
 .seat-back { fill: none; stroke: var(--seat); stroke-width: 1.4; }
@@ -1072,6 +1077,7 @@ body:not(.is-hub)::before { background: var(--bg); }
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0ZM12 9.5v4.5M12 17.5v.01"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/></symbol>
@@ -1416,7 +1422,7 @@ body:not(.is-hub)::before { background: var(--bg); }
           <div class="field"><label for="a-date">Date</label><input class="input" id="a-date" type="date"></div>
         </div>
         <div class="row2">
-          <div class="field"><label for="a-time">Heure</label><select class="input" id="a-time"></select></div>
+          <div class="field"><label for="a-time">Heure</label><select class="input" id="a-time"></select><div class="slot-warn" id="a-time-warn" role="status" hidden></div></div>
           <div class="field"><label for="a-zone">Zone</label>
             <select class="input" id="a-zone"><option value="">Indifférent</option><option value="int">Intérieur</option><option value="ext">Extérieur (terrasse ou rooftop)</option><option value="ter">Terrasse</option><option value="rof">Rooftop</option></select>
           </div>
@@ -3571,7 +3577,7 @@ function renderAll(){
     $('s-seats').textContent = freeT.reduce((s, t) => s + t.cap, 0);
     if(V.tab === 'plan') renderPlan(occ); else renderList();
   }
-  if(V.tab === 'add') buildAddTable();
+  if(V.tab === 'add'){ if(document.activeElement !== $('a-time')) buildAddTimes(); buildAddTable(); }
   if(V.tab === 'cal') renderCal();
 }
 /* Demande modifiée par le client : rappel du créneau d'avant. */
@@ -4010,6 +4016,7 @@ function applySettings(d){
   if(Array.isArray(d.happyHours)) HAPPY_HOURS = d.happyHours;
   if(d.closed) CLOSED = Object.assign({ midi: [], hh: [], soir: [] }, d.closed);
   if(d.tableHold != null && !isNaN(+d.tableHold)) TABLE_HOLD_MIN = +d.tableHold;
+  if(d.slotWarn != null && !isNaN(+d.slotWarn)) SLOT_WARN = +d.slotWarn;
   if(d.promo) PROMO = Object.assign({ on: false }, d.promo);
   if(d.loyalty){ LOYALTY = Object.assign(LOYALTY_DEF(), d.loyalty); if(!Array.isArray(LOYALTY.tiers) || !LOYALTY.tiers.length) LOYALTY.tiers = LOYALTY_DEF().tiers; LOYALTY.tiers = LOYALTY.tiers.slice().sort((a, b) => a.pts - b.pts); }
   if(d.legal) LEGAL = Object.assign({}, d.legal);
@@ -4069,7 +4076,7 @@ function buildDefaultCfg(){
     services: JSON.parse(JSON.stringify(SVC)), happyHours: HAPPY_HOURS.map(h => h.slice()), closed: JSON.parse(JSON.stringify(CLOSED)),
     zones: ZONES.map(z => ({ short: z.short, label: z.label, txt: ZONE_TXT[z.short], tables: z.tables.map(t => {
       const o = { id: t.id, name: t.name, cap: t.cap }; if(t.maxCap) o.maxCap = t.maxCap; if(t.salon) o.salon = true; if(t.x != null){ o.x = t.x; o.y = t.y; } return o; }) })),
-    combos: COMBOS.map(c => c.slice()), tableHold: TABLE_HOLD_MIN,
+    combos: COMBOS.map(c => c.slice()), tableHold: TABLE_HOLD_MIN, slotWarn: SLOT_WARN,
     promo: Object.assign({}, PROMO), loyalty: Object.assign({}, LOYALTY), legal: Object.assign({}, LEGAL)
   };
   const cats = [], items = [];
@@ -4387,7 +4394,9 @@ function renderServicesEditor(){
   }).join('') +
     '<div class="card"><h3 class="h3">Happy hour et texte des horaires</h3>' + fieldIn('sv-hh', 'Plages de happy hour', (s.happyHours || HAPPY_HOURS).map(h => h[0] + '-' + h[1]).join(', '), ' placeholder="12h00-14h30, 17h00-19h00"') +
     '<div class="field"><label for="sv-text">Texte des horaires sur l\'accueil</label><textarea class="input" id="sv-text">' + esc(s.hoursText || '') + '</textarea></div>' +
-    '<p class="note">Les créneaux avant 16h comptent pour le midi, de 16h à 19h pour l\'happy hour, à partir de 19h pour le soir.</p>' +
+    '<p class="note">Les créneaux avant 16h comptent pour le midi, de 16h à 19h pour l\'happy hour, à partir de 19h pour le soir.</p></div>' +
+    '<div class="card"><h3 class="h3">Créneau chargé</h3><div class="field"><label for="sv-warn">Alerte à partir de (couverts sur une même heure)</label><input class="input num" id="sv-warn" type="number" min="0" max="500" inputmode="numeric" value="' + esc(s.slotWarn != null ? s.slotWarn : SLOT_WARN) + '"></div>' +
+    '<p class="note">Dans « Ajouter », un panneau rouge signale l\'heure qui a déjà ce nombre de couverts (réservations confirmées et à confirmer) et propose des heures plus calmes. 0 = pas d\'alerte.</p>' +
     '<p class="st err" id="st-err" role="alert"></p><button class="btn-primary" data-act="save-services" type="button">Enregistrer</button></div>';
 }
 function saveServices(){
@@ -4403,8 +4412,10 @@ function saveServices(){
   });
   const hh = $('sv-hh').value.split(',').map(x => x.trim()).filter(Boolean).map(x => x.split(/\s*(?:-|–|à)\s*/).map(normTime));
   if(hh.some(h => h.length !== 2 || !h[0] || !h[1])) err = 'Plages de happy hour : écrivez par exemple 12h00-14h30, 17h00-19h00.';
+  const warn = $('sv-warn').value.trim() === '' ? 0 : +$('sv-warn').value;
+  if(!Number.isInteger(warn) || warn < 0 || warn > 500) err = 'Créneau chargé : indiquez un nombre de couverts entre 0 et 500.';
   if(err){ $('st-err').textContent = err; return; }
-  saveSettingsPatch({ services, closed, happyHours: hh, hoursText: $('sv-text').value.trim() }, 'Services enregistrés');
+  saveSettingsPatch({ services, closed, happyHours: hh, hoursText: $('sv-text').value.trim(), slotWarn: warn }, 'Services enregistrés');
 }
 function renderTablesEditor(){
   const zones = SET.zonesDraft || (SET.zonesDraft = JSON.parse(JSON.stringify(CFG.settings.zones)));
@@ -4633,17 +4644,29 @@ function buildAddTimes(want){
   sel.innerHTML = Object.keys(SVC).map(k => {
     const closed = svcClosed(date, k), ts = quarterSlots(k);
     if(ts.indexOf(cur) >= 0) found = true;
-    return '<optgroup label="' + esc(SVC[k].label + (closed ? ' · fermé ce jour-là' : '')) + '">' + ts.map(t => '<option value="' + t + '">' + t + '</option>').join('') + '</optgroup>';
+    return '<optgroup label="' + esc(SVC[k].label + (closed ? ' · fermé ce jour-là' : '')) + '">' + ts.map(t => { const c = slotCovers(date, t); return '<option value="' + t + '">' + t + (slotFull(c) ? ' ⚠ ' + c + ' couv.' : '') + '</option>'; }).join('') + '</optgroup>';
   }).join('') + (found ? '' : '<optgroup label="Autre"><option value="' + cur + '">' + cur + '</option></optgroup>');
   sel.value = cur;
 }
 function setAddTime(t){ buildAddTimes(normTime(t)); }
+/* Créneau chargé (Réglages > Services) : couverts déjà réservés à cette heure précise, demandes à confirmer comprises. */
+let SLOT_WARN = 50;
+const slotFull = c => SLOT_WARN > 0 && c >= SLOT_WARN;
+function slotCovers(date, time){ return S.resas.reduce((n, r) => n + (r.date === date && normTime(r.time) === time && isActive(r) ? +r.guests || 0 : 0), 0); }
+function addTimeWarn(){
+  const box = $('a-time-warn'), date = $('a-date').value || V.date, time = normTime($('a-time').value), c = time ? slotCovers(date, time) : 0;
+  box.hidden = !time || !slotFull(c); if(box.hidden) return;
+  const k = svcOf(time), mins = t => { const [h, m] = t.split('h').map(Number); return h * 60 + m; };
+  const alt = quarterSlots(k).filter(t => t !== time && !slotPast(date, t) && !slotFull(slotCovers(date, t))).sort((a, b) => Math.abs(mins(a) - mins(time)) - Math.abs(mins(b) - mins(time))).slice(0, 4).sort();
+  box.innerHTML = ico('i-warn') + '<div><b>' + time + ' est chargé : déjà ' + c + ' couverts</b> (alerte à ' + SLOT_WARN + '). ' +
+    (alt.length ? 'Proposez plutôt au client :<div class="chips">' + alt.map(t => '<button class="chip" type="button" data-add-time="' + t + '">' + t + ' · ' + slotCovers(date, t) + ' couv.</button>').join('') + '</div>' : 'Les autres heures de ce service sont aussi chargées.') + '</div>';
+}
 function buildAddTable(){
   const date = $('a-date').value || V.date, time = normTime($('a-time').value) || SVC[V.svc].time;
   const sel = $('a-table'), prev = sel.options.length ? sel.value : 'auto';   // par défaut : table proposée automatiquement
   sel.innerHTML = tableOptions(occupancy(date, svcOf(time)), $('a-zone').value, '', '<option value="auto">Proposer automatiquement</option><option value="">Aucune</option>');
   sel.value = Array.prototype.some.call(sel.options, o => o.value === prev && !o.disabled) ? prev : 'auto';
-  addTableInfo();
+  addTableInfo(); addTimeWarn();
 }
 /* Table choisie : zone remplie d'office et rappel des infos de la table. */
 function addTableInfo(){
@@ -4985,6 +5008,7 @@ $('panel-cal').addEventListener('click', calClick);
 $('svc-ctrl').addEventListener('click', e => { const b = e.target.closest('[data-day-step]'); if(b) stepDay(+b.dataset.dayStep); });
 $('add-form').onsubmit = staffAdd;
 ['a-zone','a-date','a-time'].forEach(i => $(i).addEventListener('change', () => { if(i === 'a-date') buildAddTimes(); buildAddTable(); }));
+$('a-time-warn').addEventListener('click', e => { const b = e.target.closest('[data-add-time]'); if(b){ setAddTime(b.dataset.addTime); buildAddTable(); $('a-time').focus(); } });
 $('a-table').addEventListener('change', onAddTableChange);
 $('a-guests').addEventListener('input', addTableInfo);
 $('btn-qf').onclick = quickFill;
