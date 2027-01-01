@@ -13,7 +13,7 @@ export function Scene({ word, stones, drop, className = "", children }: { word?:
   return (
     <div className={`scene ${className}`}>
       <div className="plate" aria-hidden="true">
-        <img className="sky" src="/img/aube.webp" alt="" width={1344} height={1800} fetchPriority="high" />
+        <div className="sky" />
         <div className="shade" />
         {word ? <div className="word" style={{ "--n": Math.max(word.length, 5) } as CSSProperties}>{word}</div> : null}
         <div className="cairn">

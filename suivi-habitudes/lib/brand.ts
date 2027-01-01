@@ -1,6 +1,7 @@
 // TOUT ce qui dépend du nom est ici. Change ces lignes et l'app entière suit.
 export const BRAND = {
-  name: "Kairn", // nom provisoire
+  name: "The Original Sparta",
+  short: "Sparta", // sous l'icône du téléphone
   tagline: "Un jour tenu, une pierre posée.",
   // À compléter avant la mise en vente (pages légales)
   company: "[RAISON SOCIALE]",

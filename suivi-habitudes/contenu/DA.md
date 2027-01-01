@@ -1,35 +1,37 @@
-# Direction artistique des contenus
+# The Original Sparta : direction artistique des contenus et de l'app
 
-**L'idée :** un jour tenu, une pierre posée. Chaque contenu montre le même muret face au même paysage. Ce qui change : la lumière, et le nombre de pierres.
-Le nom n'apparaît nulle part tant qu'il n'est pas choisi.
+Base : le dossier de marque « The Original Sparta ». Ce document dit comment l'appliquer à l'app, aux vidéos courtes et aux carrousels.
+**Le logo, les monogrammes et la signature sont ceux de la marque : on ne les redessine jamais.** En attendant les fichiers, le nom est composé en Bebas Neue, comme sur la bannière.
 
-## Ce qui ne bouge jamais
+## L'idée
+Un jour tenu, une pierre posée. Toujours la même scène : sable noir ratissé, mur sombre, une branche, un rayon de lumière. Ce qui change : la lumière, et le nombre de pierres.
+
 | Élément | Règle |
 |---|---|
-| Décor | Un seul cadrage, 4 lumières alignées au pixel : **aube** (on commence), **orage** (on rate), **soleil** (on repart), **nuit** (on fait le bilan) |
-| Pierres | 12 pierres, toujours dans le même ordre, de la plus large à la plus petite |
-| Police | Archivo, large et grasse pour les titres |
-| Couleurs | Blanc cassé `#F8F5EE`, or `#F3D27A` (le mot qui compte), corail `#F2A48E` (le raté, et rien d'autre), nuit `#11191F` |
-| Verre | Les écrans et cartes de l'app sont en verre dépoli : fond flouté, reflet clair sur le bord haut, paysage visible derrière |
-| Son | Choc de pierre à chaque pose, vent, nappe grave. Créé par le studio, donc sans droits à payer |
-| Voix | « Charon » : grave, proche, sans ton de coach |
+| Noirs | `#0D0D0D` (fond), `#1A1A1A` (surfaces) |
+| Blanc | `#FFFFFF` pour les titres et tout ce qui est tenu |
+| Rouge | `#D0222B`. Il montre **où agir** : bouton, retard, mot qui compte. Jamais en décoration |
+| Titres | Bebas Neue, capitales espacées |
+| Petits textes | Archivo (Bebas Neue devient illisible sous 20 px) |
+| Verre | Cartes en verre dépoli : fond flouté, reflet clair sur le bord haut |
+| Lumières | **noir** (on tient), **éteint** (le doute), **rouge** (le raté), **rayon** (on repart). Toutes alignées au pixel |
 
-## La voix de la marque
-- On tutoie. Phrases courtes. On parle du lendemain, jamais de la honte.
-- Un fait vérifiable ou rien : pas de chiffre inventé, pas de faux témoignage.
-- Interdits : guerrier, Sparte, « discipline ou rien », « 1 % meilleur », marbre et statues (univers de la vidéo de départ).
+## Le ton
+Un grand frère exigeant mais bienveillant. On tutoie, « t'as raté » plutôt que « tu as échoué ». On vise les excuses, jamais quelqu'un.
+- Un fait vérifiable ou rien. Santé : source affichée, « les études montrent », « ne remplace pas un médecin ».
+- Jamais de contenu qui rabaisse les femmes ou un groupe, jamais de complotisme.
+- Pas de statue grecque, de casque ni de marbre : c'est l'univers de la vidéo qui a servi de modèle à l'app.
 
-## La vidéo (1080 × 1920, 20 à 30 s)
-1. **0 à 4 s :** l'accroche écrite en grand. Pas d'intro, pas de logo.
-2. **4 à 20 s :** une seule idée, racontée par les pierres. Un mot géant passe derrière le cairn.
-3. **Fin :** l'app en situation, puis « le lien est dans la bio ».
-
-Sous-titres sur le muret sombre, au-dessus des boutons de TikTok et d'Instagram.
-**Avatar :** prévu, pas encore branché. Il remplacerait le cairn sur l'accroche ou se placerait en bas à gauche ; la voix et les sous-titres ne changent pas.
+## La vidéo (1080 × 1920, 25 à 32 s)
+- **Un changement visuel toutes les 2 à 4 s :** lumière, plan, mot géant, compteur ou pierre.
+- **Texte mot à mot**, calé sur la voix ; le mot en cours est sur fond rouge.
+- **Son :** pulsation sombre à 96 bpm, impact à chaque révélation, souffle avant chaque changement de lumière. La musique **se coupe** au moment du raté. Tout est créé par le studio : aucun droit, aucun crédit à ajouter.
+- **Voix :** Charon en attendant le choix définitif, environ 180 mots par minute. Mets `voix.wav` dans le dossier du jour pour la remplacer par la tienne.
+- **Fin :** l'app, THE ORIGINAL **SPARTA**, puis l'appel à l'action.
+- **Avatar :** prévu, pas encore branché.
 
 ## Le carrousel (1080 × 1350, 7 slides)
-Une pierre de plus à chaque glissement : on a envie d'aller au bout pour voir le cairn monter.
-Accroche, 5 slides utiles (une idée chacune), puis l'action à faire.
+Une pierre de plus à chaque glissement. Accroche, 5 slides utiles (une idée chacune), puis l'action à faire.
 
 ## Les 7 rendez-vous
 | Jour | Nom | Forme | Appel à l'action |
@@ -42,14 +44,14 @@ Accroche, 5 slides utiles (une idée chacune), puis l'action à faire.
 | Samedi | Le miroir | Une scène où l'on se reconnaît | Envoie-le à quelqu'un |
 | Dimanche | Le bilan | Une question | Commentaire |
 
-Chaque semaine a son thème. Les 365 accroches vidéo et les 365 titres de carrousel sont dans `calendrier.csv` (s'ouvre dans Excel ou Google Sheets).
+Les 365 accroches vidéo et les 365 titres de carrousel sont dans `calendrier.csv`.
 
 ## Produire un jour
 ```bash
 node contenu/studio/calendrier.mjs 2027-01-11   # recalcule les dates (les thèmes de saison supposent un départ mi-janvier)
-node contenu/studio/ecrans.mjs 1                # captures de l'app (app lancée sur le port 3100)
-node contenu/studio/video.mjs 1                 # vidéo du jour 1, environ 45 s de calcul
+node contenu/studio/ecrans.mjs 1                # captures de l'app (npx next build, puis npx next start -p 3100)
+node contenu/studio/video.mjs 1                 # vidéo du jour 1, environ 1 min de calcul
 node contenu/studio/carrousel.mjs 1             # carrousel du jour 1
 ```
 Il faut Playwright, ffmpeg, et les variables `GEMINI_API_KEY` (voix) et `GROQ_API_KEY` (sous-titres). Ne les écris jamais dans un fichier du dépôt.
-Chaque jour tient dans `contenu/jours/jNNN/` : `video.json`, `carrousel.json`, `publication.md`. Les vidéos et images générées ne sont pas enregistrées dans Git.
+Chaque jour tient dans `contenu/jours/jNNN/`. Les vidéos et images générées ne sont pas enregistrées dans Git.

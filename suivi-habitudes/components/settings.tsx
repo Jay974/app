@@ -10,7 +10,7 @@ import { ReorderGoals } from "./goal-views";
 import { useSpace } from "./store";
 import { ActionForm, Field, Icon, Modal, Switch } from "./ui";
 
-const THEMES: [Theme, string, string, string][] = [["aube", "Aube", "#11191f", "#f3d27a"], ["jour", "Plein jour", "#e9edef", "#f0c453"], ["foret", "Sous-bois", "#0f1a16", "#cfe07a"], ["braise", "Braise", "#1d1312", "#ffb38a"], ["brume", "Brume", "#1b1e23", "#c9d8ec"]];
+const THEMES: [Theme, string, string, string][] = [["aube", "Noir", "#0d0d0d", "#d0222b"], ["jour", "Clair", "#efeeec", "#1a1a1a"], ["foret", "Lumière", "#2b2118", "#ffe9c2"], ["braise", "Rouge", "#4a0d11", "#ffffff"], ["brume", "Nuit", "#05060a", "#8f939c"]];
 const Sec = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => <section className="set" id={id}><h2>{title}</h2>{children}</section>;
 
 export function SettingsView() {

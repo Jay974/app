@@ -17,7 +17,7 @@ const total = sc.plans.reduce((s, p) => s + net(p.dit).length, 0);
 const quand = (i) => AVANT + lettres[Math.min(lettres.length - 1, Math.max(0, Math.round((i * lettres.length) / total)))] / VITE;
 const fin = AVANT + tr.words.at(-1).end / VITE + (sc.queue ?? 1.4);
 
-const T = { decor: [], cam: [], pierres: [], vide: [], mots: [], manque: [], ecrans: [], titres: [], sous: [] };
+const T = { decor: [], cam: [], pierres: [], vide: [], mots: [], manque: [], ecrans: [], titres: [], sous: [], impacts: [], whooshs: [], musique: [] };
 let car = 0, nb = 0;
 const plans = sc.plans.map((p) => { const d = car; car += net(p.dit).length; return { ...p, d, t: d ? quand(d) : 0 }; });
 plans.forEach((p, k) => {
@@ -30,16 +30,19 @@ plans.forEach((p, k) => {
     else { const t0 = p.pose ? mot(p.pose) : p.t + 0.2; for (let i = nb; i < p.pierres; i++) T.pierres.push({ i, t: t0 + (i - nb) * (p.rythme ?? 0.3) }); }
     nb = p.pierres;
   }
-  if (p.mot) T.mots.push({ t: p.t, fin: suiv, texte: p.mot, y: p.motY, rate: p.rate ? mot(p.rate) - p.t : 0 });
+  if (p.impact) T.impacts.push({ t: p.impact.sur ? mot(p.impact.sur) : p.t, f: p.impact.force ?? 1 });
+  if (k && (p.decor || p.whoosh)) T.whooshs.push(p.t);
+  if (p.musique !== undefined) T.musique.push({ t: p.t, v: p.musique });
+  if (p.mot) T.mots.push({ t: p.motSur ? mot(p.motSur) : p.t, fin: suiv, rouge: p.motRouge, compte: p.compte, taille: p.motTaille, texte: p.mot, y: p.motY, rate: p.rate ? mot(p.rate) - p.t : 0 });
   if (p.manque) T.manque.push({ t: mot(p.rate ?? p.dit), fin: suiv, i: nb });
   if (p.ecran) T.ecrans.push({ t: p.t, fin: p.ecran.jusquaFin ? fin + 1 : suiv, images: p.ecran.images.map((f) => `/contenu/jours/j${String(jour).padStart(3, "0")}/${f}`), tap: p.ecran.tap ? mot(p.ecran.tap) : 1e9, px: p.ecran.point?.[0], py: p.ecran.point?.[1] });
-  if (p.titre) T.titres.push({ t: p.t, fin: p.titreFin ? fin + 1 : suiv, lignes: p.titre, y: p.titreY, des: (p.titreSur ?? []).map((w) => (w ? mot(w) - p.t : 0)) });
+  if (p.titre) { let c = p.d, rg = false, av = p.t; T.titres.push({ t: p.t, fin: p.titreFin ? fin + 1 : suiv, y: p.titreY, taille: p.titreTaille, lignes: p.titre.map((l) => l.split(" ").map((w) => { const deb = w.startsWith("*"); if (deb) rg = true; const r = rg; if (w.endsWith("*")) rg = false; const x = w.replace(/\*/g, ""), t = p.titreFixe ? p.t : net(x) ? Math.max(p.t, quand(c)) : av; av = t; c += net(x).length; return { x: x.toUpperCase(), r, t }; })) }); }
   if (!p.sansSous) {
     const mots = p.dit.split(" "), bl = []; let b = "";
-    for (const m of mots) { if (b && (b + " " + m).length > 21) { bl.push(b); b = m; } else b = b ? b + " " + m : m; if (/[.,:]$/.test(m)) { bl.push(b); b = ""; } } if (b) bl.push(b);
-    for (let i = bl.length - 1; i > 0; i--) if (bl[i].length < 9 && !/[.,:]$/.test(bl[i - 1]) && (bl[i - 1] + bl[i]).length < 30) bl.splice(i - 1, 2, bl[i - 1] + " " + bl[i]);
-    let c = p.d; const deb = bl.map((x) => { const t = Math.max(p.t, quand(c)); c += net(x).length; return t; });
-    bl.forEach((x, i) => T.sous.push({ t: deb[i], fin: deb[i + 1] ?? (k === plans.length - 1 ? fin : suiv), texte: x.replace(/[.,:]$/, "") }));
+    for (const m of mots) { if (b && (b + " " + m).length > 18) { bl.push(b); b = m; } else b = b ? b + " " + m : m; if (/[.,:]$/.test(m)) { bl.push(b); b = ""; } } if (b) bl.push(b);
+    for (let i = bl.length - 1; i > 0; i--) if (bl[i].length < 9 && !/[.,:]$/.test(bl[i - 1]) && (bl[i - 1] + bl[i]).length < 24) bl.splice(i - 1, 2, bl[i - 1] + " " + bl[i]);
+    let c = p.d; const gr = bl.map((x) => x.split(" ").map((m) => { const t = Math.max(p.t, quand(c)); c += net(m).length; return { x: m.replace(/[.,:]$/, "").toUpperCase().replace("'", "’"), t }; }));
+    gr.forEach((g, i) => T.sous.push({ t: g[0].t, fin: gr[i + 1]?.[0].t ?? (k === plans.length - 1 ? fin : suiv), mots: g.filter((m) => m.x) }));
   }
 });
 
@@ -47,13 +50,22 @@ plans.forEach((p, k) => {
 const SR = 48000, N = Math.ceil(fin * SR), son = new Float32Array(N); let g = 1;
 const al = () => ((g = (g * 16807) % 2147483647) / 2147483647) * 2 - 1;
 for (const s of T.pierres.filter((s) => !s.la)) { const o = Math.floor(s.t * SR), b = 150 + s.i * 26; for (let i = 0; i < SR * 0.5 && o + i < N; i++) { const t = i / SR; let v = 0; [[1, 0.9, 26], [2.32, 0.5, 38], [4.25, 0.35, 55], [6.63, 0.22, 80]].forEach(([m, a, d]) => { v += a * Math.exp(-t * d) * Math.sin(6.283 * b * m * t); }); v += al() * Math.exp(-t * 190) * 0.8; son[o + i] += v * (0.34 - s.i * 0.012); const e = o + i + Math.floor(SR * 0.11); if (e < N) son[e] += v * 0.06; } }
-let br = 0, lp = 0;
-const decorA = (t) => T.decor.filter((d) => d.t <= t).at(-1)?.nom;
-const accords = { aube: [73.4, 110, 146.8, 220], soleil: [73.4, 110, 185, 220, 293.7], orage: [55, 82.4, 110, 130.8], nuit: [65.4, 98, 130.8, 196] }; let vols = {};
+const A = (t, l, d = 0) => l.filter((m) => m.t <= t).at(-1)?.v ?? d, TAU = 6.283185;
+// impacts (coup grave + souffle) et whooshs avant chaque changement de lumière
+for (const e of T.impacts) { const o = Math.floor(e.t * SR); let ph = 0; for (let i = 0; i < SR * 1.3 && o + i < N; i++) { const t = i / SR; ph += (TAU * (38 + 90 * Math.exp(-t * 22))) / SR; son[o + i] += (Math.sin(ph) * Math.exp(-t * 3.4) * 0.85 + al() * Math.exp(-t * 26) * 0.35) * e.f * 0.8; } }
+for (const w of T.whooshs) { const d = 0.42, o = Math.floor((w - d) * SR); let b1 = 0, b2 = 0; for (let i = 0; i < SR * (d + 0.16); i++) { if (o + i < 0 || o + i >= N) continue; const k = i / (SR * d), v = k < 1 ? k ** 3 : Math.exp(-(k - 1) * 14), f = 0.03 + 0.3 * Math.min(1, k) ** 2; b1 += (al() - b1) * f; b2 += (b1 - b2) * f; son[o + i] += (b1 - b2 * 0.6) * v * 0.55; } }
+// musique : pulsation sombre à 96 bpm, basse, nappe et montée ; elle se coupe quand un plan le demande
+const BT = 60 / 96, BAS = [36.71, 36.71, 29.14, 32.7], NAP = [[146.8, 174.6, 220], [146.8, 174.6, 220], [116.5, 146.8, 174.6], [130.8, 164.8, 196]]; let vol = 0, lf = 0, kph = 0, hp = 0;
 for (let i = 0; i < N; i++) {
-  const t = i / SR; if (i % 480 === 0) { const d = decorA(t); for (const k in accords) vols[k] = (vols[k] ?? 0) + ((d === k ? 1 : 0) - (vols[k] ?? 0)) * 0.03; }
-  br = br * 0.997 + al() * 0.03; lp += (br - lp) * 0.08; son[i] += lp * (0.10 + 0.45 * vols.orage) * (0.7 + 0.3 * Math.sin(t * 0.9)) + (vols.orage > 0.05 ? al() * 0.012 * vols.orage : 0);
-  const env = Math.min(1, t / 1.2, (fin - t) / 1.2); for (const k in accords) if (vols[k] > 0.01) accords[k].forEach((f, j) => { son[i] += Math.sin(6.283 * f * t + Math.sin(t * 0.7 + j) * 0.6) * (0.03 / (1 + j * 0.35)) * vols[k] * env; });
+  const t = i / SR; vol += (A(t, T.musique) - vol) * 0.0003; const m = vol * Math.min(1, (fin - t) / 0.8);
+  const b = t / BT, n = Math.floor(b), fb = (b - n) * BT, bar = Math.floor(n / 4) % 4, duck = 1 - 0.65 * Math.exp(-fb * 9);
+  if (fb < 1 / SR) kph = 0; kph += (TAU * (44 + 110 * Math.exp(-fb * 32))) / SR;
+  let v = n % 4 === 3 && vol < 0.9 ? 0 : Math.sin(kph) * Math.exp(-fb * 8) * 0.42;
+  const f = BAS[bar], sw = ((t * f * 2) % 1) * 2 - 1; lf += (sw - lf) * (0.03 + 0.03 * vol); v += (lf * 0.26 + Math.sin(TAU * f * t) * 0.26) * duck;
+  NAP[bar].forEach((q, j) => { v += (Math.sin(TAU * q * t) + Math.sin(TAU * q * 1.004 * t)) * (0.022 - j * 0.004) * duck; });
+  const h8 = (b * 2) % 1, hn = al(); v += (hn - hp) * Math.exp(-h8 * 16) * (Math.floor(b * 2) % 2 ? 0.05 : 0.02) * vol; hp = hn;
+  if (n % 4 === 2) v += al() * Math.exp(-fb * 16) * 0.13 * vol;
+  son[i] += v * m * 0.5;
 }
 const pcm = Buffer.alloc(N * 2); for (let i = 0; i < N; i++) pcm.writeInt16LE(Math.round(Math.tanh(son[i]) * 32000), i * 2);
 

@@ -1,4 +1,4 @@
-# Suivi d'habitudes (nom provisoire : Kairn)
+# The Original Sparta : suivi d'habitudes
 
 Application vendable, indépendante du reste du dépôt. Chaque client a son espace : objectifs de l'année, pointage du jour, retard, séries, cairn de 12 pierres, journal, statistiques, rappels, paiement.
 

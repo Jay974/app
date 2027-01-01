@@ -1,9 +1,57 @@
-{ "slides": [
- { "decor": "orage", "pierres": 1, "k": 0.95, "taille": 148, "titre": "Tu as raté *hier ?*", "texte": "Lis ça avant demain.", "bas": "Fais glisser" },
- { "decor": "orage", "pierres": 2, "k": 0.85, "titre": "Ce raté ne t'a presque *rien coûté*", "texte": "Un jour sur 365, c'est _0,3 %_ de ton année. Personne ne perd son année sur 0,3 %." },
- { "decor": "orage", "pierres": 3, "k": 0.72, "titre": "Ce qui coûte cher, c'est cette phrase", "cite": "« Foutu pour foutu, je reprends lundi. »", "suite": "Dite un mercredi, elle transforme _1 jour_ raté en _5_." },
- { "decor": "aube", "pierres": 4, "k": 0.6, "titre": "Demain, fais la version *ridicule*", "texte": "Courir 5 km devient sortir 5 minutes. Lire 15 pages devient en lire une. Tu réduis la taille, jamais le rendez-vous." },
- { "decor": "aube", "pierres": 5, "k": 0.52, "titre": "Décide *ce soir* quand et où", "texte": "« Demain, après mon café, je sors marcher 5 minutes. » Si l'heure est déjà choisie, tu n'as plus à négocier avec toi-même." },
- { "decor": "soleil", "pierres": 6, "k": 0.4, "titre": "Compte les jours *tenus*", "image": "grille.png", "suite": "Il y a des trous. Regarde le reste." },
- { "decor": "soleil", "pierres": 7, "k": 0.62, "titre": "La prochaine pierre se pose *demain*", "texte": "Enregistre ce post pour ton prochain raté. L'outil de la slide 6 est dans la bio." }
-] }
+{
+ "slides": [
+  {
+   "decor": "eteint",
+   "pierres": 1,
+   "k": 0.95,
+   "taille": 280,
+   "titre": "T'as raté *hier ?*",
+   "texte": "Lis ça avant demain.",
+   "bas": "Fais glisser"
+  },
+  {
+   "decor": "noir",
+   "pierres": 2,
+   "k": 0.85,
+   "titre": "Ce raté t'a presque *rien coûté*",
+   "texte": "Un jour sur 365, c'est _0,3 %_ de ton année. Personne ne perd son année sur 0,3 %."
+  },
+  {
+   "decor": "rouge",
+   "pierres": 3,
+   "k": 0.72,
+   "titre": "Ce qui coûte cher, c'est cette phrase",
+   "cite": "« Foutu pour foutu, je reprends lundi. »",
+   "suite": "Dite un mercredi, elle transforme _1 jour_ raté en _5_."
+  },
+  {
+   "decor": "noir",
+   "pierres": 4,
+   "k": 0.6,
+   "titre": "Demain, fais la version *minuscule*",
+   "texte": "Courir 5 km devient sortir 5 minutes. Lire 15 pages devient en lire une. Tu réduis la taille, jamais le rendez-vous."
+  },
+  {
+   "decor": "noir",
+   "pierres": 5,
+   "k": 0.52,
+   "titre": "Décide *ce soir* quand et où",
+   "texte": "« Demain, après mon café, je sors marcher 5 minutes. » L'heure est choisie : t'as plus rien à négocier avec toi-même."
+  },
+  {
+   "decor": "noir",
+   "pierres": 6,
+   "k": 0.42,
+   "titre": "Compte les jours *tenus*",
+   "image": "grille.png",
+   "suite": "Il y a des trous. Regarde le reste."
+  },
+  {
+   "decor": "rayon",
+   "pierres": 7,
+   "k": 0.62,
+   "titre": "La prochaine pierre se pose *demain*",
+   "texte": "Enregistre ce post pour ton prochain raté. L'outil de la slide 6 est dans la bio."
+  }
+ ]
+}
