@@ -23,7 +23,7 @@ Application vendable, indépendante du reste du dépôt. Chaque client a son esp
 Ne colle jamais une clé dans un fichier, un message ou une capture. Aucune variable ne doit commencer par `NEXT_PUBLIC_`.
 
 ### 3. Stripe (d'abord en mode test)
-1. Crée le produit Premium et ses prix. Copie les identifiants `price_…` dans `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` ou `STRIPE_PRICE_LIFETIME`. L'app n'affiche que ceux que tu remplis, avec le vrai montant.
+1. Crée le produit Premium et ses prix. Copie les identifiants `price_…` dans `STRIPE_PRICE_LIFETIME` (prix **ponctuel**, puisque le Premium se vend à vie). Laisse `STRIPE_PRICE_MONTHLY` et `STRIPE_PRICE_YEARLY` vides : l'app n'affiche que les prix remplis, avec le vrai montant.
 2. *Webhooks* : ajoute `https://ton-domaine.fr/api/stripe/webhook` avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`. Copie le secret `whsec_…` dans `STRIPE_WEBHOOK_SECRET`.
 3. *Settings > Billing > Customer portal* : active-le avec l'annulation.
 4. Teste avec la carte `4242 4242 4242 4242`, puis refais ces étapes en mode réel.

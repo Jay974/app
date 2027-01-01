@@ -34,7 +34,7 @@ export function SettingsView() {
       </Sec>
       <Sec id="objectifs" title="Ordre des objectifs"><ReorderGoals /><p className="note"><Link href={`${base}/archives`}>Voir les archives</Link></p></Sec>
       <Sec id="rappels" title="Rappels"><Reminders /></Sec>
-      <Sec id="abonnement" title="Abonnement"><Plan /></Sec>
+      <Sec id="abonnement" title="Ton offre"><Plan /></Sec>
       {mode === "live" ? <><Sec id="securite" title="Connexion et sécurité"><Security /></Sec><Sec id="donnees" title="Mes données"><Data /></Sec></> : <p className="note">La sécurité du compte et l'export des données apparaissent ici une fois ton espace créé.</p>}
       <Sec id="aide" title="Aide"><p>Une question, un souci ? Écris à {BRAND.email}.</p><p className="links"><Link href="/cgv">Conditions de vente</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/mentions-legales">Mentions légales</Link></p>{mode === "live" ? <form action={signOut}><button className="btn ghost">Me déconnecter</button></form> : null}</Sec>
       {mode === "live" ? <p className="quiet">Connecté avec {account.email}</p> : null}
@@ -118,7 +118,7 @@ function Data() {
       <p>Tes données t'appartiennent. Télécharge-les quand tu veux, même sans Premium.</p>
       <div className="row"><a className="btn ghost" href="/api/export?format=csv">Tableur (CSV)</a><a className="btn ghost" href="/api/export">Tout exporter (JSON)</a></div>
       <button className="btn ghost danger" onClick={() => setDel(true)}>Supprimer mon compte</button>
-      <Modal open={del} onClose={() => setDel(false)} label="Supprimer mon compte"><h2>Supprimer ton compte ?</h2><p>Ton abonnement est arrêté et toutes tes données sont effacées tout de suite. Personne ne pourra les retrouver, nous non plus.</p>
+      <Modal open={del} onClose={() => setDel(false)} label="Supprimer mon compte"><h2>Supprimer ton compte ?</h2><p>Ton accès Premium est perdu et toutes tes données sont effacées tout de suite. Personne ne pourra les retrouver, nous non plus.</p>
         <ActionForm action={deleteAccount} submit="Supprimer définitivement" btn="btn danger-fill"><Field label="Mot de passe actuel" name="current" type="password" autoComplete="current-password" required /><Field label="Écris SUPPRIMER pour confirmer" name="confirm" autoComplete="off" required /></ActionForm></Modal>
     </>
   );

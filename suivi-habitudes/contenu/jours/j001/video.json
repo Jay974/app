@@ -1,0 +1,124 @@
+{
+ "voix": "Charon",
+ "plans": [
+  {
+   "dit": "Ta résolution ne meurt pas le jour où tu rates.",
+   "decor": "orage",
+   "pierres": 4,
+   "cam": [
+    1.12,
+    0
+   ],
+   "titre": [
+    "Ta résolution",
+    "ne meurt pas",
+    "le jour où",
+    "tu rates"
+   ],
+   "sansSous": true
+  },
+  {
+   "dit": "Elle meurt le lendemain.",
+   "cam": [
+    1.3,
+    40,
+    1.2
+   ],
+   "titre": [
+    "Elle meurt",
+    "*le lendemain"
+   ],
+   "titreSur": [
+    "",
+    "lendemain"
+   ],
+   "titreY": 460,
+   "sansSous": true
+  },
+  {
+   "dit": "Lundi, tu tiens.",
+   "decor": "aube",
+   "pierres": 1,
+   "cam": [
+    1.35,
+    0
+   ],
+   "mot": "LUNDI",
+   "remise": 0,
+   "pose": "tiens"
+  },
+  {
+   "dit": "Mardi, tu tiens.",
+   "mot": "MARDI",
+   "pierres": 2,
+   "pose": "tiens"
+  },
+  {
+   "dit": "Mercredi, tu rates.",
+   "decor": "orage",
+   "fondu": 0.9,
+   "mot": "MERCREDI",
+   "rate": "rates",
+   "manque": true
+  },
+  {
+   "dit": "Et là, tu te dis : c'est foutu, je reprendrai lundi.",
+   "cam": [
+    1.15,
+    0,
+    2.5
+   ]
+  },
+  {
+   "dit": "Sauf que regarde. Ce que tu as posé est toujours là.",
+   "decor": "soleil",
+   "fondu": 1.4,
+   "cam": [
+    1.75,
+    60,
+    3
+   ]
+  },
+  {
+   "dit": "Alors jeudi, tu poses la suivante.",
+   "cam": [
+    1.35,
+    0,
+    0.8
+   ],
+   "mot": "JEUDI"
+  },
+  {
+   "dit": "Une petite. Deux minutes, ça compte.",
+   "pierres": 3,
+   "pose": "Une petite"
+  },
+  {
+   "dit": "Ne cherche pas l'année parfaite. Cherche la prochaine pierre.",
+   "cam": [
+    1.0,
+    0,
+    2.6
+   ],
+   "pierres": 12,
+   "pose": "la prochaine",
+   "rythme": 0.13
+  },
+  {
+   "dit": "Pour voir monter la tienne, le lien est dans la bio.",
+   "ecran": {
+    "images": [
+     "ecran-1.png",
+     "ecran-2.png"
+    ],
+    "tap": "lien",
+    "jusquaFin": true,
+    "point": [
+     0.092,
+     0.758
+    ]
+   },
+   "titreFin": true
+  }
+ ]
+}

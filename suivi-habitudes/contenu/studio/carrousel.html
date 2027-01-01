@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:A;src:url(/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;overflow:hidden;background:#0b1014;font-family:A;color:#f8f5ee}
+#s{position:relative;width:1080px;height:1350px;overflow:hidden}
+.plate{position:absolute;left:50%;top:-36px;width:1120px;height:1500px;margin-left:-560px}.plate>img.sky{position:absolute;inset:0;width:100%;height:100%}
+.shade{position:absolute;inset:0;background:linear-gradient(#0c141bee,#0c141bd0 38%,#0c141b66 58%,transparent 74%)}
+.cairn{position:absolute;inset:0;transform-origin:50% 79.5%}.cairn img{position:absolute;filter:drop-shadow(0 9px 9px #0008)}
+.orage .cairn img{filter:brightness(.66) saturate(.6) drop-shadow(0 9px 9px #0008)}.nuit .cairn img{filter:brightness(.55) saturate(.55) drop-shadow(0 9px 9px #0008)}
+.t{position:absolute;left:76px;right:76px;top:88px;display:grid;gap:30px}h1{font-weight:760;font-stretch:118%;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}h1 em,p em{font-style:normal;color:#f3d27a}
+p{font-size:42px;line-height:1.36;font-weight:480;color:#e6e4dd;text-wrap:pretty;max-width:900px}.t>p:last-child:not(:nth-child(2)){text-wrap:balance}p b{font-weight:720;color:#fff}
+.cite{font-size:46px;font-weight:640;line-height:1.3;background:#f3d27a;color:#1b1607;padding:28px 34px;border-radius:20px;justify-self:start;max-width:900px}
+.carte{background:#11191f;border-radius:28px;padding:36px;box-shadow:0 24px 60px #0008}.carte img{display:block;width:100%}
+.bas{position:absolute;left:76px;right:76px;bottom:56px;display:flex;justify-content:space-between;align-items:center;font-size:31px;font-weight:620;color:#f8f5ee}.fl{width:66px;height:24px}
+</style><div id="s"></div>
+<script type="module">
+const R=[.427,.406,.427,.392,.417,.415,.406,.44,.408,.377,.406,.356],P=[[1,37,.6,0],[7,32.5,-.8,1],[4,30,1.2,-1],[8,26.5,-.5,1.5],[3,25.5,1,-1],[6,22,-1.1,.5],[2,20.5,.7,-1.5],[9,17.5,-.3,1],[5,16,.8,0],[10,13,-.6,-2],[11,11,.5,1],[12,8,-.2,0]];
+const g=s=>s.replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/_(.+?)_/g,'<b>$1</b>').replace(/ ([:;?!»])/g,'\u00a0$1').replace(/'/g,'’').replace(/(\d) /g,'$1\u00a0').replace(/« /g,'«\u00a0');
+window.slide=async(d,i,n)=>{let y=20,st='';P.slice(0,d.pierres).forEach(([k,w,x,r],j)=>{const h=w*R[k-1]*1120/1500;st+=`<img src="/public/img/pierre-${k}.webp" style="width:${w}%;left:${50+x-w/2}%;bottom:${y}%;rotate:${r}deg;z-index:${j}">`;y+=h*.85});
+ const e=document.getElementById('s');e.className=d.decor;e.innerHTML=`<div class="plate"><img class="sky" src="/contenu/studio/decor/${d.decor}.webp"><div class="shade"></div><div class="cairn" style="transform:translateX(${d.x??0}px) scale(${d.k??.56})">${st}</div></div><div class="t"><h1 style="font-size:${d.taille??84}px">${g(d.titre)}</h1>${d.texte?`<p>${g(d.texte)}</p>`:''}${d.cite?`<div class="cite">${g(d.cite)}</div>`:''}${d.image?`<div class="carte"><img src="${d.image}"></div>`:''}${d.suite?`<p>${g(d.suite)}</p>`:''}</div><div class="bas"><span>${d.bas??''}</span>${i<n-1?'<svg class="fl" viewBox="0 0 66 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h60M52 2l10 10-10 10"/></svg>':''}</div>`;
+ await document.fonts.load('700 50px A');await Promise.all([...document.images].map(i=>i.decode()))};
+window.pret=true</script>

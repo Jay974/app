@@ -9,7 +9,7 @@ const FAQ = [
   ["Que se passe-t-il si je rate un jour ?", "Ta série repart à zéro, mais ton cairn ne perd aucune pierre. Ce sont les jours tenus qui comptent, pas la perfection."],
   ["Est-ce que ça marche sur mon téléphone ?", "Oui, sur iPhone, Android et ordinateur. Ajoute le site à ton écran d'accueil et il s'ouvre comme une application."],
   ["Qui peut voir mes objectifs ?", "Toi, et aucun autre client. Chaque espace est cloisonné dans la base de données, et tu peux tout exporter ou supprimer."],
-  ["Je peux arrêter quand je veux ?", "Oui, depuis les réglages. Tes données restent disponibles dans l'offre gratuite."],
+  ["Le Premium est-il un abonnement ?", "Non. Tu paies une fois et tu gardes toutes les fonctions à vie. Rien n'est prélevé ensuite."],
 ];
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const offers = await getOffers(), gone = (await searchParams).compte === "supprime";
@@ -25,7 +25,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div><h2>Un geste par jour</h2><p>Tu ouvres, tu pointes, tu refermes. Tu peux corriger hier si tu as oublié, et prévoir tes jours de repos.</p></div>
           <div><h2>Rater ne détruit rien</h2><p>Douze pierres à poser dans l'année, de ton premier jour à ton trois-centième. Une pierre posée le reste.</p></div>
         </section>
-        <section className="price" id="tarifs"><h2>Gratuit pour commencer</h2><p>{FREE_GOALS} objectifs, le cairn et le journal, sans limite de temps. Le Premium s'ouvre quand tu en veux plus.</p><Compare />
+        <section className="price" id="tarifs"><h2>Gratuit pour commencer</h2><p>{FREE_GOALS} objectifs, le cairn et le journal, sans limite de temps. Le Premium se paie une fois et se garde à vie.</p><Compare />
           {offers.length ? <ul className="tags">{offers.map((o) => <li key={o.id}><span>{o.label}</span><b>{o.price}</b><small>{o.suffix}</small></li>)}</ul> : null}
           <div className="row"><Link className="btn" href="/inscription">Créer mon espace gratuit</Link></div></section>
         <section className="faq"><h2>Questions fréquentes</h2>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
