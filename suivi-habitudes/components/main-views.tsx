@@ -8,7 +8,7 @@ import { Icon } from "./ui";
 
 export function statusText(g: Goal, s: ReturnType<typeof goalStatus>) {
   const gap = qty(s.gap, g.unit);
-  return { done: "Objectif atteint", late: `Retard : ${gap}`, ahead: `Avance : ${gap}`, ontrack: "Dans les temps", notstarted: `Commence le ${frDay(g.start_date, { day: "numeric", month: "long" })}`, over: "Période terminée" }[s.state];
+  return { done: "Objectif atteint", late: `Retard\u00a0: ${gap}`, ahead: `Avance\u00a0: ${gap}`, ontrack: "Dans les temps", notstarted: `Commence le ${frDay(g.start_date, { day: "numeric", month: "long" })}`, over: "Période terminée" }[s.state];
 }
 
 export function Bar({ value, mark, late }: { value: number; mark?: number; late?: boolean }) {

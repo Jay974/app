@@ -128,7 +128,7 @@ export const PERKS: [string, string, string][] = [
   ["Objectifs actifs", `${FREE_GOALS}`, "Sans limite"], ["Pointage, séries et cairn", "Oui", "Oui"], ["Journal quotidien", "Oui", "Oui"], ["Export de tes données", "Oui", "Oui"],
   ["Statistiques détaillées", "–", "Oui"], ["Bilan de la semaine", "–", "Oui"], ["Rappels sur ton téléphone", "–", "Oui"], ["Ambiances", "2", "5"],
 ];
-export const Compare = () => <table className="compare"><thead><tr><th scope="col"><span className="sr">Fonction</span></th><th scope="col">Gratuit</th><th scope="col">Premium</th></tr></thead><tbody>{PERKS.map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody></table>;
+export const Compare = () => <div className="pane"><table className="compare"><thead><tr><th scope="col"><span className="sr">Fonction</span></th><th scope="col">Gratuit</th><th scope="col">Premium</th></tr></thead><tbody>{PERKS.map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>;
 
 export function PremiumView() {
   const { account, space, mode, goYear } = useSpace(), paid = useSearchParams().has("merci");

@@ -10,6 +10,7 @@ Le nom n'apparaît nulle part tant qu'il n'est pas choisi.
 | Pierres | 12 pierres, toujours dans le même ordre, de la plus large à la plus petite |
 | Police | Archivo, large et grasse pour les titres |
 | Couleurs | Blanc cassé `#F8F5EE`, or `#F3D27A` (le mot qui compte), corail `#F2A48E` (le raté, et rien d'autre), nuit `#11191F` |
+| Verre | Les écrans et cartes de l'app sont en verre dépoli : fond flouté, reflet clair sur le bord haut, paysage visible derrière |
 | Son | Choc de pierre à chaque pose, vent, nappe grave. Créé par le studio, donc sans droits à payer |
 | Voix | « Charon » : grave, proche, sans ton de coach |
 
