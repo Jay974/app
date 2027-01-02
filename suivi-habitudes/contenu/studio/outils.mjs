@@ -3,6 +3,8 @@ import { createReadStream, existsSync, readFileSync, writeFileSync } from "node:
 import { createRequire } from "node:module";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+// « Chapitre 1 · Le départ » pour un jour donné, lu dans calendrier.txt
+export const chapitre = (jour) => { let c = "", n = 0; for (const l of readFileSync(join(RACINE, "contenu/calendrier.txt"), "utf8").split("\n")) { if (l.startsWith("## ")) { const [i, , t] = l.slice(3).split(" · "); c = `Chapitre ${i} · ${t}`; } else if (l.includes(" | ") && !l.startsWith("#") && ++n === jour) return c; } return ""; };
 export const RACINE = join(dirname(fileURLToPath(import.meta.url)), "../..");
 export const dossier = (n) => join(RACINE, "contenu/jours", `j${String(n).padStart(3, "0")}`);
 export const lire = (f) => JSON.parse(readFileSync(f, "utf8"));

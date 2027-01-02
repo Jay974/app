@@ -22,7 +22,13 @@ Un grand frère exigeant mais bienveillant. On tutoie, « t'as raté » plutôt 
 - Jamais de contenu qui rabaisse les femmes ou un groupe, jamais de complotisme.
 - Pas de statue grecque, de casque ni de marbre : c'est l'univers de la vidéo qui a servi de modèle à l'app.
 
-## La vidéo (1080 × 1920, 25 à 32 s)
+## La série : 365 jours, 12 chapitres
+- Chaque vidéo s'ouvre sur le compteur : il défile depuis 365 et s'arrête sur le numéro du jour, avec le nom du chapitre. Le numéro reste ensuite en haut, avec la barre de l'année.
+- La première page de chaque carrousel et la couverture de la vidéo portent le même numéro.
+- Le numéro et le chapitre sont calculés par le studio à partir du dossier `jNNN`. Le détail des chapitres est dans `chapitres.md`.
+
+## La vidéo (1080 × 1920, 40 s à 1 min)
+- **Récit :** numéro du jour, accroche, promesse (« je vais te montrer… »), histoire qui monte, coup dur, règle, geste à faire, annonce du lendemain, lien. Entre 130 et 190 mots.
 - **Un changement visuel toutes les 2 à 4 s :** lumière, plan, mot géant, compteur ou pierre.
 - **Texte mot à mot**, calé sur la voix ; le mot en cours est sur fond rouge.
 - **Son :** pulsation sombre à 96 bpm, impact à chaque révélation, souffle avant chaque changement de lumière. La musique **se coupe** au moment du raté. Tout est créé par le studio : aucun droit, aucun crédit à ajouter.

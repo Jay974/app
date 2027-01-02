@@ -3,8 +3,8 @@
   {
    "decor": "eteint",
    "pierres": 1,
-   "k": 0.95,
-   "taille": 280,
+   "k": 0.8,
+   "taille": 230,
    "titre": "T'as raté *hier ?*",
    "texte": "Lis ça avant demain.",
    "bas": "Fais glisser"
@@ -28,19 +28,26 @@
    "decor": "noir",
    "pierres": 4,
    "k": 0.6,
+   "titre": "La règle : un raté, *jamais deux*",
+   "texte": "Le premier, c'est la vie. Le deuxième, c'est une nouvelle habitude qui commence : celle de lâcher."
+  },
+  {
+   "decor": "noir",
+   "pierres": 5,
+   "k": 0.6,
    "titre": "Demain, fais la version *minuscule*",
    "texte": "Courir 5 km devient sortir 5 minutes. Lire 15 pages devient en lire une. Tu réduis la taille, jamais le rendez-vous."
   },
   {
    "decor": "noir",
-   "pierres": 5,
+   "pierres": 6,
    "k": 0.52,
    "titre": "Décide *ce soir* quand et où",
    "texte": "« Demain, après mon café, je sors marcher 5 minutes. » L'heure est choisie : t'as plus rien à négocier avec toi-même."
   },
   {
    "decor": "noir",
-   "pierres": 6,
+   "pierres": 7,
    "k": 0.42,
    "titre": "Compte les jours *tenus*",
    "image": "grille.png",
@@ -48,10 +55,10 @@
   },
   {
    "decor": "rayon",
-   "pierres": 7,
-   "k": 0.62,
+   "pierres": 8,
+   "k": 0.55,
    "titre": "La prochaine pierre se pose *demain*",
-   "texte": "Enregistre ce post pour ton prochain raté. L'outil de la slide 6 est dans la bio."
+   "texte": "Enregistre ce post pour ton prochain raté. On se retrouve demain pour le _jour 2_. L'outil de la slide 7 est dans la bio."
   }
  ]
 }

@@ -45,18 +45,30 @@ window.draw=t=>{
  x.restore();
  // bas de mur fondu au noir
  g=x.createLinearGradient(0,1400,0,1850);g.addColorStop(0,'rgba(10,10,10,0)');g.addColorStop(1,'rgba(10,10,10,1)');x.fillStyle=g;x.fillRect(0,1400,W,520);
+ // les 365 jours de l'année : rouges = perdus, blancs = tenus
+ for(const e of T.grilles)if(t>=e.t&&t<e.fin){const q=t-e.t,o=cl((e.fin-t)/.12),C=25,cs=36,x0=(W-C*cs)/2,y0=e.y||340,nr=Math.round(e.rouges*ease((q-e.des)/(e.duree||.6))),nb=q>=e.des?e.blancs:0;for(let i=0;i<365;i++){const k=ease((q-(i%C)*.008-Math.floor(i/C)*.012)/.2);if(k<=0)continue;const on=i<nr||i<nb,neuf=on?ease((q-e.des-(i/Math.max(nr,nb,1))*(e.duree||.6))/.25):0,s=(cs-8)*k*(1+.5*(on?1-neuf:0));x.globalAlpha=o*(on?1:.9);x.fillStyle=i<nr?ROUGE:i<nb?'#fff':'rgba(255,255,255,.17)';x.beginPath();x.roundRect(x0+(i%C)*cs+cs/2-s/2,y0+Math.floor(i/C)*cs+cs/2-s/2,s,s,6);x.fill()}x.globalAlpha=1}
  // écran de l'app
- for(const e of T.ecrans)if(t>=e.t&&t<e.fin){const q=t-e.t,k=ease(q/.5),im=E[e.images[t>=e.tap?1:0]],w=530,h=w*im.height/im.width,X=(W-w)/2,Y=300+(1-k)*1500;x.fillStyle=`rgba(10,10,10,${.6*k})`;x.fillRect(0,0,W,H);x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=70;x.shadowOffsetY=30;x.fillStyle='#05080a';x.beginPath();x.roundRect(X-16,Y-16,w+32,h+32,70);x.fill();x.restore();x.save();x.beginPath();x.roundRect(X,Y,w,h,54);x.clip();x.drawImage(im,X,Y,w,h);x.restore();
+ for(const e of T.ecrans)if(t>=e.t&&t<e.fin){const q=t-e.t,k=ease(q/.5),im=E[e.images[t>=e.tap?1:0]],w=505,h=w*im.height/im.width,X=(W-w)/2,Y=345+(1-k)*1500;x.fillStyle=`rgba(10,10,10,${.6*k})`;x.fillRect(0,0,W,H);x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=70;x.shadowOffsetY=30;x.fillStyle='#05080a';x.beginPath();x.roundRect(X-16,Y-16,w+32,h+32,70);x.fill();x.restore();x.save();x.beginPath();x.roundRect(X,Y,w,h,54);x.clip();x.drawImage(im,X,Y,w,h);x.restore();
   const u=t-e.tap+.25;if(u>0&&u<.7){x.strokeStyle=x.fillStyle=`rgba(208,34,43,${.75*(1-u/.7)})`;x.beginPath();x.arc(X+e.px*w,Y+e.py*h,26+70*ease(u/.7),0,7);x.fill()}}
  // titres : chaque mot claque au moment où il est dit ; *rouge*
  for(const m of T.titres)if(t>=m.t&&t<m.fin){const o=cl((m.fin-t)/.08),L=m.lignes;x.textBaseline='alphabetic';x.textAlign='left';let s=300;font(s);const wl=l=>l.reduce((a,w)=>a+x.measureText(w.x).width,0)+(l.length-1)*s*.22;s=Math.min(m.taille||250,...L.map(l=>s*(W-120)/wl(l)));font(s);let y=m.y||330+s*.3;
   L.forEach((l,i)=>{let X=(W-wl(l))/2;for(const w of l){const q=t-w.t,ww=x.measureText(w.x).width;if(q>=0){const k=ease(q/.13),sc=1+.35*(1-k);x.save();x.globalAlpha=o*k;x.translate(X+ww/2,y+i*s*.96-s*.35);x.scale(sc,sc);x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=24;x.fillStyle=w.r?ROUGE:'#fff';x.textAlign='center';x.fillText(w.x,0,s*.35);x.restore()}X+=ww+s*.22}})}
  for(const s of T.sous)if(t>=s.t&&t<s.fin){let z2=104;font(z2);const gap=()=>z2*.34,tot=()=>s.mots.reduce((a,w)=>a+x.measureText(w.x).width,0)+(s.mots.length-1)*gap();if(tot()>W-150){z2*=(W-150)/tot();font(z2)}let X=(W-tot())/2;x.textBaseline='middle';x.textAlign='center';const cur=s.mots.findLastIndex(w=>w.t<=t);
   s.mots.forEach((w,i)=>{const ww=x.measureText(w.x).width,q=t-w.t;if(q>=0){const k=ease(q/.1);x.save();x.translate(X+ww/2,1530);x.scale(1.22-.22*k,1.22-.22*k);x.globalAlpha=k;if(i==cur&&s.mots.length>1){x.fillStyle=ROUGE;x.beginPath();x.roundRect(-ww/2-13,-z2*.47,ww+24,z2*.86,12);x.fill()}x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=i==cur?0:18;x.fillStyle='#fff';x.fillText(w.x,0,0);x.restore()}X+=ww+gap()})}
+ // compteur de la série : le nombre défile de 365 jusqu'au jour, puis reste en haut
+ const num=T.jour+'/365';
+ for(const e of T.compteurs)if(t>=e.t&&t<e.fin){const q=t-e.t,k=ease(q/.5),n=Math.round(365+(T.jour-365)*k),o=cl((e.fin-t)/.1),fix=q>=.5,a=String(n),b='/365';x.globalAlpha=o;x.textBaseline='alphabetic';x.textAlign='left';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=26;
+  font(120);const wj=x.measureText('JOUR').width;x.fillStyle='#fff';x.fillText('JOUR',(W-wj)/2,400);
+  let s=520;font(s);const wa=()=>x.measureText(a).width,mes=()=>{font(s);const A=wa();font(s*.5);return A+x.measureText(b).width+s*.04};if(mes()>W-120)s*=(W-120)/mes();const tot=mes(),z=fix?1+.14*(1-ease((q-.5)/.2)):1;x.save();x.translate(W/2,820);x.scale(z,z);font(s);const A=wa();x.fillStyle='#fff';x.fillText(a,-tot/2,0);font(s*.5);x.fillStyle=ROUGE;x.fillText(b,-tot/2+A+s*.04,0);x.restore();font(62);x.fillStyle='rgba(255,255,255,.8)';x.fillText(T.chapitre,(W-x.measureText(T.chapitre).width)/2,250);x.shadowBlur=0;x.globalAlpha=1}
+ if(t>=T.badge){const k=ease((t-T.badge)/.3);x.save();x.globalAlpha=k;x.textBaseline='middle';x.textAlign='left';font(54);const g1='JOUR ',w1=x.measureText(g1).width,w2=x.measureText(String(T.jour)).width,w3=x.measureText('/365').width,X=(W-w1-w2-w3)/2;x.fillStyle='rgba(13,13,13,.72)';x.beginPath();x.roundRect(W/2-190,118,380,112,26);x.fill();x.fillStyle='#fff';x.fillText(g1+T.jour,X,168);x.fillStyle='#ff4a53';x.fillText('/365',X+w1+w2,168);x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.25)';x.fillRect(W/2-150,206,300,5);x.fillStyle=ROUGE;x.fillRect(W/2-150,206,Math.max(5,300*T.jour/365),5);x.restore()}
  // éclair d'impact
  for(const e of T.impacts){const q=t-e.t;if(e.f>=1&&q>=0&&q<.12){x.fillStyle=`rgba(255,255,255,${.22*(1-q/.12)})`;x.fillRect(0,0,W,H)}}
  // grain fixe : évite les paliers dans le ciel sans alourdir le fichier
  for(let i=0;i<3;i++)for(let j=0;j<4;j++)x.drawImage(grain,i*512,j*512);
 };
+// couverture : numéro du jour + accroche, lisible en miniature (zone 4:5 centrale)
+window.couverture=lignes=>{const g={...T,titres:[],sous:[],mots:[],impacts:[],grilles:[],ecrans:[],manque:[],compteurs:[],badge:1e9};const s=T;T=g;window.draw(.3);T=s;const V=x.createLinearGradient(0,0,0,1100);V.addColorStop(0,'rgba(13,13,13,.75)');V.addColorStop(1,'rgba(13,13,13,0)');x.fillStyle=V;x.fillRect(0,0,W,1100);x.textAlign='left';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=20;
+ const ecrit=(l,y,s)=>{const p=l.split('*');font(s);const w=p.reduce((a,v)=>a+x.measureText(v).width,0);if(w>W-130){s*=(W-130)/w;font(s)}let X=(W-p.reduce((a,v)=>a+x.measureText(v).width,0))/2;p.forEach((v,i)=>{x.fillStyle=i%2?ROUGE:'#fff';x.fillText(v,X,y);X+=x.measureText(v).width})};
+ ecrit('JOUR '+T.jour+'*/365*',390,170);lignes.forEach((l,i)=>ecrit(l.toUpperCase(),612+i*208,222))};
 window.pret=true;
 </script>
