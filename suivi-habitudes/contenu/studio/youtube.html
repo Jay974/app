@@ -6,8 +6,8 @@ const f=(px,a)=>{x.font=a?`${a} ${px}px A`:`400 ${px}px B`;x.letterSpacing=a?'0p
 const img=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>no(Error(s));i.src=s});
 window.init=async t=>{T=t;await Promise.all([document.fonts.load('50px B'),document.fonts.load('600 50px A')]);AV=t.avatar;
  const L={noir:'/contenu/studio/decor/noir.webp',rouge:'/contenu/studio/decor/rouge.webp',rayon:'/contenu/studio/decor/rayon.webp'};
- for(const p of 'ab'){L[p]=`/contenu/youtube/avatar/${p}.webp`;for(const k of 'AEIOY')L[p+k]=`/contenu/youtube/avatar/${p}-${k}.webp`}
- for(const k of 'AEIO')L['s'+k]=`/contenu/youtube/avatar/s-${k}.webp`;L.aP='/contenu/youtube/avatar/a-P.webp';for(const p of t.plans)for(const e of[p.expr??[]].flat()){if(!AV.expr[e])throw Error('expression inconnue : '+e);L['x'+e]=`/contenu/youtube/avatar/expressions/${e}.webp`}
+
+ L.a='/contenu/youtube/avatar/a.webp';L.b='/contenu/youtube/avatar/b.webp';L.xsurpris='/contenu/youtube/avatar/expressions/surpris.webp';for(const p of t.plans)for(const e of[p.expr??[]].flat()){if(!AV.expr[e])throw Error('expression inconnue : '+e);L['x'+e]=`/contenu/youtube/avatar/expressions/${e}.webp`}
  for(const p of t.plans)if(p.img)L[p.img]=`${t.dos}/scenes/${p.img}.webp`;for(let i=1;i<7;i++)L['p'+i]=`/public/img/pierre-${i}.webp`;L.app1=t.dos+'/scenes/app-1.webp';L.app2=t.dos+'/scenes/app-2.webp';
  await Promise.all(Object.entries(L).map(async([k,s])=>{P[k]=await createImageBitmap(await img(s))}));
  grain=document.createElement('canvas');grain.width=W+200;grain.height=H+200;const g=grain.getContext('2d'),d=g.createImageData(grain.width,grain.height);let q=7;for(let i=0;i<d.data.length;i+=4){q=(q*16807)%2147483647;const v=q%255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=11}g.putImageData(d,0,0);window.pret=true};
@@ -23,14 +23,12 @@ const verre=(X,Y,w,h,r=26,a=.5)=>{x.beginPath();x.roundRect(X,Y,w,h,r);x.fillSty
 const ROT=[0,.01,-.012,.014,-.01,.008],RA=[,.427,.406,.427,.392,.42,.415];
 const pierres=(n,cx,sol,l,t,t0)=>{let y=sol;for(let i=0;i<n;i++){const im=P['p'+(i%6+1)],w=l*(1-i*.1),h=w*im.height/im.width,q=i==n-1&&t0!==undefined?t-t0:9;if(q<0)break;const ch=q<.28?(1-(q/.28)**2)*-700:0;x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=22;x.shadowOffsetY=10;x.drawImage(im,cx-w/2+(i%2?9:-7),y-h+ch,w,h);x.restore();y-=h*.84}};
 const fond=(nom,t,z=1.06)=>{const im=P[nom],s=W/im.width*z*1.0,w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2+Math.sin(t*.25)*14,H-h*.93,w,h);x.fillStyle='rgba(10,10,10,.42)';x.fillRect(0,0,W,H)};
-function avatar(p,q,t){const ph=p.phrases.findLastIndex(s=>s<=t),ex=[p.expr??[]].flat(),en=ex[Math.min(Math.max(ph,0),ex.length-1)],E=AV.expr[en],im=P[E?'x'+en:p.v],bo=E?E.bouche:p.v,mains=E?E.mains:p.v=='b',serre=p.cadre=='serre'&&!(E&&mains),a=ph%2; // une expression par phrase ; les gestes restent dans le cadre
+function avatar(p,q,t){const ph=p.phrases.findLastIndex(s=>s<=t),ex=[p.expr??[]].flat(),en=ex[Math.min(Math.max(ph,0),ex.length-1)],E=AV.expr[en],im=P[E?'x'+en:p.v],mains=E?E.mains:p.v=='b',serre=p.cadre=='serre'&&!(E&&mains),a=ph%2; // une expression par phrase ; les gestes restent dans le cadre
  let z=(serre?1.72:mains?1.04:1.24)*(a?(p.cote=='g'?1:1.17):1)+q*.012,fx=.5,fy=serre||a?.42:.5,dx=p.cote=='g'?-430:0;
  if(p.cote=='g'){z=1.0+q*.006;fy=.5}
- // respiration et hochement : légers mouvements continus, plus vifs quand la voix monte
- const e=T.env[Math.floor(t*50)]||0;fx+=Math.sin(t*.9)*.0022+Math.sin(t*2.3)*.0008;fy+=Math.sin(t*1.25)*.0022-e*.0035;
+ // visage fixe (ni lèvres ni yeux animés) : seule la caméra respire
+ fx+=Math.sin(t*.9)*.0022;fy+=Math.sin(t*1.25)*.0022;
  x.fillStyle='#101012';x.fillRect(0,0,W,H);const r=cadre(im,z,fx,fy,dx);if(dx){x.drawImage(im,im.width-3,0,2,im.height,r[0]+r[2]-2,r[1],W-(r[0]+r[2])+4,r[3])}
- const sp=(k,b=bo)=>{const m=AV[b][k];x.drawImage(P[b+k],r[0]+m[0]*r[2],r[1]+m[1]*r[3],m[2]*r[2],m[3]*r[3])};
- const k=T.bouche[Math.floor(t*25)]||'-';if(k!='-')sp(k);const cb=3.1,b=(t+rnd(Math.floor(t/cb))*1.4)%cb;if(b<.13&&(!E||E.yeux))E?sp('P','a'):sp('Y');
  const g=x.createRadialGradient(W/2+dx,H*.45,H*.35,W/2+dx,H*.5,W*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,H)}
 function scene(p,q,t){const im=P[p.img],d=p.fin-p.t,[a,b]=p.cam||[1,1.12],ph=p.phrases.findLastIndex(s=>s<=t),[fx,fy]=p.foc||[.5,.45];const z=(a+(b-a)*(q/d))*(ph%2?1.16:1);cadre(im,z,fx+Math.sin(t*.7)*.002,fy+Math.cos(t*.6)*.002)}
 window.draw=t=>{const i=Math.max(0,T.plans.findLastIndex(p=>p.t<=t)),p=T.plans[i],q=t-p.t,S=p.sur??p.t,d=p.fin-p.t;x.globalAlpha=1;x.shadowBlur=0;x.shadowOffsetY=0;x.save();
@@ -71,5 +69,5 @@ window.draw=t=>{const i=Math.max(0,T.plans.findLastIndex(p=>p.t<=t)),p=T.plans[i
  const o=Math.min(t/.3,(T.fin-t)/.5);if(o<1){x.fillStyle=`rgba(0,0,0,${1-cl(o)})`;x.fillRect(0,0,W,H)}
 };
 // miniature : visage, 5 erreurs, lisible en tout petit
-window.mini=()=>{const s=P.a;x.fillStyle='#0d0d0d';x.fillRect(0,0,W,H);const r=cadre(s,1.62,.5,.43,400);x.drawImage(s,2,0,2,s.height,0,r[1],Math.max(0,r[0])+3,r[3]);const m=AV.a.E;x.drawImage(P.aE,r[0]+m[0]*r[2],r[1]+m[1]*r[3],m[2]*r[2],m[3]*r[3]);voile(.9,0,'g');voile(.5,0);x.fillStyle=R;f(760);x.textAlign='left';x.fillText('5',80,690);f(200);titre('erreurs',400,690,240,700,99,0);titre('qui te font',90,850,140,900,99,0);titre('tout *lâcher*',90,1020,190,1000,99,0,'g',.1,RC)};
+window.mini=()=>{const s=P.xsurpris;x.fillStyle='#0d0d0d';x.fillRect(0,0,W,H);const r=cadre(s,1.62,.5,.43,400);x.drawImage(s,2,0,2,s.height,0,r[1],Math.max(0,r[0])+3,r[3]);voile(.9,0,'g');voile(.5,0);x.fillStyle=R;f(760);x.textAlign='left';x.fillText('5',80,690);f(200);titre('erreurs',400,690,240,700,99,0);titre('qui te font',90,850,140,900,99,0);titre('tout *lâcher*',90,1020,190,1000,99,0,'g',.1,RC)};
 </script>

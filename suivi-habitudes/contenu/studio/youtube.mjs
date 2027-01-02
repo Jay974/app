@@ -1,4 +1,4 @@
-// node contenu/studio/youtube.mjs 1            → vidéo longue n° 1 (voix, lèvres, images, son, sous-titres, miniature)
+// node contenu/studio/youtube.mjs 1            → vidéo longue n° 1 (voix, images, son, sous-titres, miniature)
 // node contenu/studio/youtube.mjs 1 --apercu   → planches de contrôle
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { caler, chromium, lire, net, RACINE, serveur, voix } from "./outils.mjs"
 import { son as fabriquer, SR } from "./son.mjs";
 
 const num = `y${String(Number(process.argv[2])).padStart(3, "0")}`, dir = join(RACINE, "contenu/youtube", num), sc = lire(join(dir, "script.json")), FPS = 25, VS = sc.vitesse ?? 1;
-const T = { dos: `/contenu/youtube/${num}`, avatar: lire(join(RACINE, "contenu/youtube/avatar/avatar.json")), marque: sc.marque ?? ["The Original", "Sparta"], plans: [], impacts: [], whooshs: [], musique: [], tons: [], pierres: [], long: true, bouche: [], env: [] };
+const T = { dos: `/contenu/youtube/${num}`, avatar: lire(join(RACINE, "contenu/youtube/avatar/avatar.json")), marque: sc.marque ?? ["The Original", "Sparta"], plans: [], impacts: [], whooshs: [], musique: [], tons: [], pierres: [], long: true };
 const tmp = mkdtempSync(join(tmpdir(), "yt-")), pistes = [], srt = [], chapitres = []; let t0 = 0.5;
 
 // ── Montage : chaque plan tombe sur sa phrase ──
@@ -16,20 +16,7 @@ for (const [n, s] of sc.sections.entries()) {
   const d = join(dir, "voix", s.nom); mkdirSync(d, { recursive: true });
   const [wav, tr] = await voix(d, s.plans.map((p) => p.dit).join("\n"), sc.voix), dits = s.plans.flatMap((p) => p.dit.split(" ")).map(net).filter(Boolean), { tps, lettres } = caler(dits, tr.words);
   const debut = t0, quand = (i) => debut + lettres[Math.min(lettres.length - 1, Math.max(0, i))] / VS;
-  // voix remise à plat (16 kHz) pour mesurer son énergie image par image
-  const pcm = execFileSync("ffmpeg", ["-v", "error", "-i", wav, "-af", `atempo=${VS}`, "-f", "s16le", "-ar", "16000", "-ac", "1", "-"], { maxBuffer: 1 << 28 }), ech = new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length >> 1);
-  const rms = (t, l) => { const a = Math.max(0, Math.floor((t - debut) * 16000)), b = Math.min(ech.length, a + Math.floor(l * 16000)); let e = 0; for (let i = a; i < b; i++) e += ech[i] ** 2; return b > a ? Math.sqrt(e / (b - a)) / 32768 : 0; };
-  const sec = ech.length / 16000, fin = debut + sec; let mx = 0; for (let t = debut; t < fin; t += 0.05) mx = Math.max(mx, rms(t, 0.05));
-  for (let t = Math.floor(debut * 50); t < fin * 50; t++) T.env[t] = Math.min(1, rms(t / 50 - 0.04, 0.1) / (mx * 0.6));
-  // lèvres : la lettre prononcée choisit la bouche, le volume décide si elle s'ouvre
-  const plat = s.plans.flatMap((p) => p.dit.split(" ")).filter((m) => net(m)).join("").toLowerCase().replace(/[^a-zàâäéèêëîïôöùûüç0-9]/g, "").replace(/ç/g, "c"); let li = 0;
-  for (let k = Math.ceil(debut * FPS); k < fin * FPS; k++) {
-    const t = k / FPS, v = rms(t - 0.02, 0.06) / mx; while (li < lettres.length - 1 && quand(li + 1) <= t + 0.03) li++;
-    let b = "-"; const z = plat.slice(li, li + 3), c = z[0];
-    if (v > 0.09) { b = /^(ou|on|au|eau|eu|oi|o|u|û|ù|ô)/.test(z) ? "O" : /^[mbp]/.test(c) ? "-" : /^(a|à|â)/.test(c) ? "A" : /^[eéèêë]/.test(c) ? "E" : /^[iîy]/.test(c) ? "I" : v > 0.5 ? "E" : "I"; if (b === "A" && v < 0.25) b = "I"; if (b === "E" && v < 0.2) b = "I"; if (b === "-" && v > 0.55) b = "I"; }
-    T.bouche[k] = b;
-  }
-  for (let k = Math.ceil(debut * FPS) + 1; k < fin * FPS - 1; k++) if (T.bouche[k] !== T.bouche[k - 1] && T.bouche[k] !== T.bouche[k + 1]) T.bouche[k] = T.bouche[k - 1]; // jamais moins de 2 images
+  const sec = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", wav])) / VS, fin = debut + sec;
   let car = 0; if (s.titre) chapitres.push([debut, s.num ? `Erreur ${s.num} : ${s.titre}` : s.titre]);
   const plans = s.plans.map((p) => { const d0 = car; car += net(p.dit).length; return { ...p, d0, n: car - d0 }; });
   plans.forEach((p, k) => {
@@ -42,6 +29,9 @@ for (const [n, s] of sc.sections.entries()) {
     p.duo = p.duo?.map(([a, b, w], i, l) => ({ a, b, t: mot(w), t0: 0 })); p.duo?.forEach((l, i) => { l.t0 = i ? p.duo[i - 1].t + 0.9 : p.t + 0.1; if (l.t0 > l.t - 0.3) l.t0 = l.t - 0.3; });
     p.duo2 = p.duo2?.map(([a, b]) => ({ a, b, t: mot(a === "Le truc bien" ? "le truc bien" : "le truc nul") }));
     p.lignes2 = p.lignes2?.map(([a, b, w]) => ({ a, b, t: mot(w) })); if (p.semaine) { p.jt = p.semaine.map(mot); p.ratee = mot("raté mercredi"); p.total = p.impactSur; }
+    // jamais de décor vide : un plan de texte attend son premier mot, l'image d'avant reste et se recadre
+    const vu = p.v === "n" ? Math.min(...[(p.mot || p.compte || p.message) && p.sur, p.liste?.[0].t, p.duo2?.[0].t, p.lignes2?.[0].t].filter(Boolean)) : Infinity, av = T.plans.at(-1);
+    if (vu < Infinity && vu - p.t > 0.5 && av) { av.phrases.push(p.t); p.t = vu - 0.3; p.phrases = [p.t]; }
     if (p.impact) T.impacts.push({ t: p.sur ?? p.t, f: 0.8 }); if (p.impactSur) T.impacts.push({ t: p.impactSur, f: 1 });
     if (p.v === "chap") { T.impacts.push({ t: p.t + 0.05, f: 0.9 }); T.pierres.push({ i: p.num, t: p.t + 0.8 }); T.whooshs.push(p.t); T.tons.push({ t: p.t, v: [1, 0.944, 1.059, 0.891, 1][s.num - 1] }); } else if (k % 3 === 0 && p.v !== "a") T.whooshs.push(p.t);
     for (const l of [...(p.liste ?? []), ...(p.duo ?? [])]) T.impacts.push({ t: l.t, f: 0.25 });
@@ -56,6 +46,9 @@ T.plans.forEach((p, i) => { p.fin = T.plans[i + 1]?.t ?? t0 + 1.2; }); const fin
 for (const s of T.impacts) s.t = Math.max(0, s.t); const mn = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 console.log(`${T.plans.length} plans, ${mn(fin)}, changement d'image toutes les ${(fin / T.plans.reduce((a, p) => a + p.phrases.length, 0)).toFixed(1)} s en moyenne`);
 T.plans.forEach((p) => p.fin - p.t > 11 && console.log("plan long", (p.fin - p.t).toFixed(1), p.dit.slice(0, 60)));
+
+// un visage fixe ne reste jamais plus de 4,5 s : on passe à l'expression suivante
+for (const p of T.plans) if (p.v === "a" || p.v === "b") p.phrases = p.phrases.flatMap((q, i) => { const f = p.phrases[i + 1] ?? p.fin; return f - q > 4.5 ? [q, (q + f) / 2] : [q]; });
 
 // ── Images ──
 const [srv, url] = await serveur(), navs = [], page = async () => { const nav = await chromium().launch(); navs.push(nav); const p = await nav.newPage(); p.on("pageerror", (e) => console.error(e.message)); await p.goto(url + "/contenu/studio/youtube.html"); await p.evaluate((t) => window.init(t), T); return p; };

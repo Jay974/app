@@ -41,7 +41,7 @@ Un grand frère exigeant mais bienveillant. On tutoie, « t'as raté » plutôt 
 - **Personnage :** dessin 3D stylisé, jamais réaliste. Cheveux « textured flow », barbe courte. Deux poses : ferme (`a`) et ouverte, mains levées (`b`), celle des phrases bienveillantes.
 - **20 expressions fixes**, générées une seule fois, dans `avatar/expressions/` : sourire, fier, determine, surpris, choque, sceptique, agace, colere, decu, triste, fatigue, inquiet, reflechit, idee, attention, montre, toi, compte, complice, calme. Dans le script : `"expr": ["surpris", "sourire"]`, une par phrase.
 - **Gestes (mains visibles) :** jamais sous un gros titre ni à côté d'un texte à droite. `compte` montre trois doigts, donc seulement pour le chiffre trois.
-- **Lèvres :** 5 positions de bouche, calées sur la voix par le studio. Aucun service d'avatar payant.
+- **Visage fixe :** ni les lèvres ni les yeux ne bougent. La vie vient du changement d'expression à chaque phrase et de la caméra. Aucun service d'avatar payant.
 - **Rythme :** une image nouvelle toutes les 2 à 4 s (scène, recadrage, chiffre, schéma). Une pierre de plus à chaque partie.
 - **Structure :** accroche, promesse, parties numérotées (erreur, histoire, conseil), plan à recopier, question en commentaire. Entre 1 500 et 1 900 mots.
 - **Études :** auteur et année à l'écran. Un graphique sans les vraies données porte la mention « schéma illustratif ».
