@@ -14,7 +14,8 @@
      "texte": [
       "15 jours"
      ],
-     "sur": "quinze jours"
+     "sur": "quinze jours",
+     "expr": "colere"
     },
     {
      "dit": "Pas parce que t'es faible. Pas parce que t'as pas de volonté.",
@@ -44,7 +45,11 @@
      "cote": "g",
      "grand": "5",
      "sous": "erreurs",
-     "sur": "cinq"
+     "sur": "cinq",
+     "expr": [
+      "agace",
+      "complice"
+     ]
     },
     {
      "dit": "Et à la fin, je te donne un plan qui tient sur une feuille. Tu le remplis ce soir, en trois minutes.",
@@ -67,7 +72,11 @@
       "La troisième"
      ],
      "sur": "la troisième",
-     "impact": true
+     "impact": true,
+     "expr": [
+      "sceptique",
+      "colere"
+     ]
     }
    ]
   },
@@ -138,7 +147,11 @@
     {
      "dit": "Et le pire, c'est que les trois premiers jours, ça marche.",
      "v": "a",
-     "cadre": "large"
+     "cadre": "large",
+     "expr": [
+      "agace",
+      "compte"
+     ]
     },
     {
      "dit": "T'as mal partout, t'es fier, tu le racontes à tout le monde.",
@@ -189,7 +202,12 @@
     {
      "dit": "Et ton plan parfait, lui, il demande une journée parfaite. Des journées parfaites, t'en as combien par mois ? Deux ? Trois ?",
      "v": "b",
-     "cote": "c"
+     "cote": "c",
+     "expr": [
+      "sceptique",
+      "reflechit",
+      "reflechit"
+     ]
     },
     {
      "dit": "Ton objectif, il doit pas tenir ton meilleur jour. Il doit tenir ton pire jour.",
@@ -199,7 +217,11 @@
       "Ton *pire jour*"
      ],
      "sur": "ton pire jour",
-     "impact": true
+     "impact": true,
+     "expr": [
+      "sceptique",
+      "complice"
+     ]
     },
     {
      "dit": "Donc voilà ce que tu fais. Tu gardes une seule habitude. Une. Et tu la réduis, jusqu'à ce que ce soit presque ridicule.",
@@ -207,7 +229,12 @@
      "cote": "g",
      "grand": "1",
      "sous": "habitude",
-     "sur": "une seule"
+     "sur": "une seule",
+     "expr": [
+      "sourire",
+      "complice",
+      "sourire"
+     ]
     },
     {
      "dit": "Courir cinq kilomètres ? Tu mets tes baskets et tu sors cinq minutes. Lire un livre par semaine ? Une page. La salle ? Dix pompes dans ta chambre.",
@@ -233,7 +260,8 @@
     {
      "dit": "Tu vas me dire : dix pompes, ça sert à rien.",
      "v": "a",
-     "cadre": "large"
+     "cadre": "large",
+     "expr": "sceptique"
     },
     {
      "dit": "Pour tes bras, pas grand-chose, c'est vrai. Mais c'est pas tes bras qu'on entraîne au début. C'est le fait de revenir.",
@@ -251,7 +279,12 @@
     {
      "dit": "T'auras tout le temps d'en faire plus. On agrandit un truc qui existe. On agrandit pas un truc qu'on a arrêté.",
      "v": "b",
-     "cadre": "serre"
+     "cadre": "serre",
+     "expr": [
+      "complice",
+      "fier",
+      "determine"
+     ]
     }
    ],
    "num": 1
@@ -267,7 +300,11 @@
     {
      "dit": "T'as réduit, c'est bien. Mais quand je te demande c'est quand, tu me réponds : quand j'aurai le temps.",
      "v": "a",
-     "cadre": "large"
+     "cadre": "large",
+     "expr": [
+      "sourire",
+      "agace"
+     ]
     },
     {
      "dit": "Quand j'aurai le temps, c'est pas une heure.",
@@ -323,7 +360,12 @@
      "texte": [
       "Décide *quand*"
      ],
-     "sur": "décidé quand"
+     "sur": "décidé quand",
+     "expr": [
+      "surpris",
+      "surpris",
+      "sceptique"
+     ]
     },
     {
      "dit": "L'envie, c'est comme la météo. Des fois il fait beau, des fois non. Tu construis pas une maison qui tient debout seulement quand il fait beau.",
@@ -351,6 +393,10 @@
        "à tel endroit",
        "à tel"
       ]
+     ],
+     "expr": [
+      "sourire",
+      "complice"
      ]
     },
     {
@@ -382,7 +428,10 @@
     {
      "dit": "Alors ta phrase, fais-la maintenant, dans ta tête.",
      "v": "b",
-     "cadre": "serre"
+     "cadre": "serre",
+     "expr": [
+      "toi"
+     ]
     },
     {
      "dit": "Après mon café, je fais dix pompes dans la cuisine.",
@@ -411,7 +460,12 @@
     {
      "dit": "T'as remarqué ? On a accroché l'habitude à un truc que tu fais déjà. Le café, tu l'oublies pas. C'est lui, ton rappel.",
      "v": "b",
-     "cote": "c"
+     "cote": "c",
+     "expr": [
+      "idee",
+      "complice",
+      "sourire"
+     ]
     },
     {
      "dit": "Et si ton moment saute ? Un matin, t'es en retard, y'a pas de café. Il te faut une roue de secours.",
@@ -420,7 +474,12 @@
      "texte": [
       "Roue de *secours*"
      ],
-     "sur": "roue de secours"
+     "sur": "roue de secours",
+     "expr": [
+      "surpris",
+      "decu",
+      "sourire"
+     ]
     },
     {
      "dit": "Une deuxième phrase, une seule : si j'ai raté le matin, je le fais juste avant de me brosser les dents.",
@@ -441,7 +500,11 @@
     {
      "dit": "Une roue de secours. Pas quatre. Sinon, tu vas négocier avec toi-même toute la journée.",
      "v": "a",
-     "cadre": "large"
+     "cadre": "large",
+     "expr": [
+      "attention",
+      "complice"
+     ]
     }
    ],
    "num": 2
@@ -457,7 +520,11 @@
     {
      "dit": "Celle dont je te parlais au début. La plus chère.",
      "v": "a",
-     "cadre": "serre"
+     "cadre": "serre",
+     "expr": [
+      "attention",
+      "determine"
+     ]
     },
     {
      "dit": "Ça fait neuf jours que tu tiens. Neuf. Ça faisait longtemps.",
@@ -514,7 +581,8 @@
      "dit": "Cette phrase, elle a été étudiée en laboratoire.",
      "v": "a",
      "cadre": "large",
-     "musique": 0.7
+     "musique": 0.7,
+     "expr": "reflechit"
     },
     {
      "dit": "En mille neuf cent soixante-quinze, des chercheurs font goûter des glaces à des gens. À certains, ils donnent d'abord un milkshake.",
@@ -588,7 +656,8 @@
     {
      "dit": "Alors que ce raté, tout seul, il pèse presque rien.",
      "v": "b",
-     "cadre": "serre"
+     "cadre": "serre",
+     "expr": "calme"
     },
     {
      "dit": "En deux mille dix, à Londres, Phillippa Lally et son équipe ont suivi quatre-vingt-seize personnes qui installaient une habitude.",
@@ -617,12 +686,20 @@
      ],
      "sur": "un raté",
      "impact": true,
-     "musique": 1
+     "musique": 1,
+     "expr": [
+      "agace",
+      "colere"
+     ]
     },
     {
      "dit": "Le premier, c'est un accident. Le deuxième, c'est le début d'une nouvelle habitude : celle de pas le faire.",
      "v": "b",
-     "cote": "c"
+     "cote": "c",
+     "expr": [
+      "sourire",
+      "attention"
+     ]
     },
     {
      "dit": "Et le lendemain, tu reviens en tout petit. T'as pas besoin de rattraper. T'as besoin de revenir.",
@@ -655,7 +732,11 @@
     {
      "dit": "Au bout de trois semaines, je te demande : ça se passe comment ? Et tu me dis : bof, j'ai l'impression que j'avance pas.",
      "v": "b",
-     "cote": "c"
+     "cote": "c",
+     "expr": [
+      "reflechit",
+      "decu"
+     ]
     },
     {
      "dit": "L'impression.",
@@ -664,7 +745,8 @@
      "texte": [
       "L'*impression*"
      ],
-     "impact": true
+     "impact": true,
+     "expr": "sceptique"
     },
     {
      "dit": "T'as raté deux jours sur vingt et un, et t'as l'impression d'avoir tout raté. Parce que les ratés, tu les rumines. Les jours tenus, tu les oublies.",
@@ -678,7 +760,8 @@
     {
      "dit": "Regarde la même histoire, mais dessinée.",
      "v": "a",
-     "cadre": "large"
+     "cadre": "large",
+     "expr": "montre"
     },
     {
      "dit": "Dix-neuf jours tenus. Deux ratés. C'est l'histoire de quelqu'un qui avance pas, ça ?",
@@ -747,7 +830,11 @@
      "texte": [
       "Les *faits*"
      ],
-     "sur": "les faits"
+     "sur": "les faits",
+     "expr": [
+      "complice",
+      "sceptique"
+     ]
     },
     {
      "dit": "Et en notant, tu vas découvrir un truc. Ton jour fragile. Chez certains, c'est le mercredi. Chez d'autres, c'est le dimanche soir.",
@@ -758,7 +845,12 @@
     {
      "dit": "Si tu rates trois fois le même jour, le problème c'est peut-être pas toi. C'est ton planning.",
      "v": "b",
-     "cote": "c"
+     "cote": "c",
+     "expr": [
+      "inquiet",
+      "surpris",
+      "complice"
+     ]
     },
     {
      "dit": "Alors ce jour-là, tu prévois la version minuscule d'avance. Ton jour fragile, tu le subis plus. Tu l'as prévu.",
@@ -787,7 +879,11 @@
     {
      "dit": "Tu comptes sur ta volonté, et tu laisses ta maison jouer contre toi.",
      "v": "a",
-     "cadre": "large"
+     "cadre": "large",
+     "expr": [
+      "agace",
+      "colere"
+     ]
     },
     {
      "dit": "Le téléphone est sur la table de nuit. Le paquet de gâteaux est ouvert, juste à côté.",
@@ -805,7 +901,11 @@
     {
      "dit": "Et tes baskets, elles sont où ? Dans un carton, au fond du placard.",
      "v": "b",
-     "cote": "c"
+     "cote": "c",
+     "expr": [
+      "surpris",
+      "decu"
+     ]
     },
     {
      "dit": "Donc à chaque fois, le truc bien te demande un effort. Et le truc nul te demande rien.",
@@ -824,7 +924,8 @@
     {
      "dit": "Et tu t'étonnes de perdre ?",
      "v": "a",
-     "cadre": "serre"
+     "cadre": "serre",
+     "expr": "sceptique"
     },
     {
      "dit": "Arrête de te battre. Change le terrain.",
@@ -891,6 +992,12 @@
        "Arrêter : *rajoute*",
        "Rajoutes"
       ]
+     ],
+     "expr": [
+      "sourire",
+      "complice",
+      "sceptique",
+      "complice"
      ]
     },
     {
@@ -909,7 +1016,11 @@
     {
      "dit": "Et le terrain, c'est aussi les gens. Dis à une seule personne ce que tu fais, et à quelle heure.",
      "v": "a",
-     "cadre": "large"
+     "cadre": "large",
+     "expr": [
+      "idee",
+      "toi"
+     ]
     },
     {
      "dit": "Pas ton grand rêve. Juste ton rendez-vous. Demain, sept heures, je marche cinq minutes. Demande-moi si je l'ai fait.",
@@ -923,7 +1034,11 @@
     {
      "dit": "C'est gratuit. Et c'est pas facile de mentir à quelqu'un qui te pose la question.",
      "v": "b",
-     "cadre": "serre"
+     "cadre": "serre",
+     "expr": [
+      "sourire",
+      "complice"
+     ]
     }
    ],
    "num": 5
@@ -978,7 +1093,10 @@
     {
      "dit": "Cinq lignes. Trois minutes. C'est tout.",
      "v": "b",
-     "cadre": "serre"
+     "cadre": "serre",
+     "expr": [
+      "fier"
+     ]
     },
     {
      "dit": "C'est pas impressionnant. Tu peux pas le poster. Personne va t'applaudir.",
@@ -1012,7 +1130,11 @@
     {
      "dit": "Une dernière chose. Combien de temps avant que ça devienne automatique ?",
      "v": "a",
-     "cadre": "large"
+     "cadre": "large",
+     "expr": [
+      "reflechit",
+      "surpris"
+     ]
     },
     {
      "dit": "Dans l'étude de Londres, soixante-six jours en moyenne. Mais selon les gens, ça allait de dix-huit à deux cent cinquante-quatre jours.",
@@ -1051,7 +1173,8 @@
      "cote": "g",
      "grand": "?",
      "sous": "ton erreur",
-     "sur": "laquelle"
+     "sur": "laquelle",
+     "expr": "sourire"
     },
     {
      "dit": "Allez. Et si t'as raté aujourd'hui, c'est pas grave. Jamais deux.",
@@ -1062,7 +1185,12 @@
      ],
      "sur": "Jamais deux",
      "impact": true,
-     "final": true
+     "final": true,
+     "expr": [
+      "sourire",
+      "sourire",
+      "complice"
+     ]
     }
    ]
   }
