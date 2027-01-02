@@ -15,3 +15,6 @@ contenu/jours/*/*.wav
 contenu/jours/*/*.png
 contenu/jours/*/*.jpg
 contenu/jours/*/mots.json
+contenu/youtube/*/*.mp4
+contenu/youtube/*/*.jpg
+contenu/youtube/*/voix/

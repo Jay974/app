@@ -1,0 +1,1070 @@
+{
+ "titre": "5 erreurs qui te font tout lâcher en janvier",
+ "voix": "Charon",
+ "vitesse": 1.0,
+ "sections": [
+  {
+   "nom": "intro",
+   "titre": null,
+   "plans": [
+    {
+     "dit": "Si tu fais comme l'année dernière, dans quinze jours, t'auras tout lâché.",
+     "v": "a",
+     "cadre": "serre",
+     "texte": [
+      "15 jours"
+     ],
+     "sur": "quinze jours"
+    },
+    {
+     "dit": "Pas parce que t'es faible. Pas parce que t'as pas de volonté.",
+     "v": "s",
+     "img": "s08",
+     "cam": [
+      1.05,
+      1.16
+     ]
+    },
+    {
+     "dit": "Parce que tu vas refaire les mêmes erreurs. Dans le même ordre.",
+     "v": "s",
+     "img": "s18",
+     "cam": [
+      1.25,
+      1.05
+     ],
+     "foc": [
+      0.5,
+      0.38
+     ]
+    },
+    {
+     "dit": "Il y en a cinq. Je vais te les montrer une par une.",
+     "v": "b",
+     "cote": "g",
+     "grand": "5",
+     "sous": "erreurs",
+     "sur": "cinq"
+    },
+    {
+     "dit": "Et à la fin, je te donne un plan qui tient sur une feuille. Tu le remplis ce soir, en trois minutes.",
+     "v": "s",
+     "img": "s14",
+     "cam": [
+      1.02,
+      1.14
+     ],
+     "foc": [
+      0.5,
+      0.32
+     ]
+    },
+    {
+     "dit": "Attention à la troisième. C'est celle qui fait le plus de dégâts, et presque personne la voit venir.",
+     "v": "a",
+     "cadre": "serre",
+     "texte": [
+      "La troisième"
+     ],
+     "sur": "la troisième",
+     "impact": true
+    }
+   ]
+  },
+  {
+   "nom": "e1",
+   "titre": "Tu commences trop gros",
+   "plans": [
+    {
+     "dit": "Première erreur. Tu commences trop gros.",
+     "v": "chap"
+    },
+    {
+     "dit": "Premier janvier. T'es chaud.",
+     "v": "s",
+     "img": "s01",
+     "cam": [
+      1.0,
+      1.12
+     ],
+     "texte": [
+      "1er janvier"
+     ]
+    },
+    {
+     "dit": "Salle de sport cinq fois par semaine. Réveil à cinq heures. Zéro sucre. Un livre par semaine. Et tant qu'on y est, apprendre l'anglais.",
+     "v": "n",
+     "liste": [
+      [
+       "Salle 5 fois par semaine",
+       "Salle"
+      ],
+      [
+       "Réveil à 5 h",
+       "Réveil"
+      ],
+      [
+       "Zéro sucre",
+       "Zéro"
+      ],
+      [
+       "Un livre par semaine",
+       "Un livre"
+      ],
+      [
+       "Apprendre l'anglais",
+       "apprendre"
+      ]
+     ]
+    },
+    {
+     "dit": "T'as pas pris une résolution, là. T'as pris cinq boulots.",
+     "v": "s",
+     "img": "s18",
+     "cam": [
+      1.0,
+      1.15
+     ],
+     "foc": [
+      0.5,
+      0.38
+     ],
+     "texte": [
+      "5 boulots"
+     ],
+     "sur": "cinq boulots",
+     "impact": true
+    },
+    {
+     "dit": "Et le pire, c'est que les trois premiers jours, ça marche.",
+     "v": "a",
+     "cadre": "large"
+    },
+    {
+     "dit": "T'as mal partout, t'es fier, tu le racontes à tout le monde.",
+     "v": "s",
+     "img": "s02",
+     "cam": [
+      1.15,
+      1.03
+     ]
+    },
+    {
+     "dit": "Jour quatre, tu dors mal.",
+     "v": "s",
+     "img": "s06",
+     "cam": [
+      1.1,
+      1.16
+     ],
+     "texte": [
+      "Jour 4"
+     ]
+    },
+    {
+     "dit": "Jour cinq, t'as du boulot qui déborde.",
+     "v": "s",
+     "img": "s16",
+     "cam": [
+      1.05,
+      1.12
+     ],
+     "texte": [
+      "Jour 5"
+     ]
+    },
+    {
+     "dit": "Jour six, il pleut.",
+     "v": "s",
+     "img": "s03",
+     "cam": [
+      1.1,
+      1.18
+     ],
+     "texte": [
+      "Jour 6"
+     ],
+     "impact": true
+    },
+    {
+     "dit": "Et ton plan parfait, lui, il demande une journée parfaite. Des journées parfaites, t'en as combien par mois ? Deux ? Trois ?",
+     "v": "b",
+     "cote": "c"
+    },
+    {
+     "dit": "Ton objectif, il doit pas tenir ton meilleur jour. Il doit tenir ton pire jour.",
+     "v": "a",
+     "cadre": "serre",
+     "texte": [
+      "Ton *pire jour*"
+     ],
+     "sur": "ton pire jour",
+     "impact": true
+    },
+    {
+     "dit": "Donc voilà ce que tu fais. Tu gardes une seule habitude. Une. Et tu la réduis, jusqu'à ce que ce soit presque ridicule.",
+     "v": "b",
+     "cote": "g",
+     "grand": "1",
+     "sous": "habitude",
+     "sur": "une seule"
+    },
+    {
+     "dit": "Courir cinq kilomètres ? Tu mets tes baskets et tu sors cinq minutes. Lire un livre par semaine ? Une page. La salle ? Dix pompes dans ta chambre.",
+     "v": "n",
+     "duo": [
+      [
+       "Courir 5 km",
+       "Sortir 5 minutes",
+       "Tu mets"
+      ],
+      [
+       "Un livre par semaine",
+       "Une page",
+       "Une page"
+      ],
+      [
+       "La salle",
+       "10 pompes",
+       "Dix pompes"
+      ]
+     ]
+    },
+    {
+     "dit": "Tu vas me dire : dix pompes, ça sert à rien.",
+     "v": "a",
+     "cadre": "large"
+    },
+    {
+     "dit": "Pour tes bras, pas grand-chose, c'est vrai. Mais c'est pas tes bras qu'on entraîne au début. C'est le fait de revenir.",
+     "v": "s",
+     "img": "s04",
+     "cam": [
+      1.0,
+      1.14
+     ],
+     "texte": [
+      "Revenir"
+     ],
+     "sur": "de revenir"
+    },
+    {
+     "dit": "T'auras tout le temps d'en faire plus. On agrandit un truc qui existe. On agrandit pas un truc qu'on a arrêté.",
+     "v": "b",
+     "cadre": "serre"
+    }
+   ],
+   "num": 1
+  },
+  {
+   "nom": "e2",
+   "titre": "Tu attends d'avoir envie",
+   "plans": [
+    {
+     "dit": "Deuxième erreur. Tu attends d'avoir envie.",
+     "v": "chap"
+    },
+    {
+     "dit": "T'as réduit, c'est bien. Mais quand je te demande c'est quand, tu me réponds : quand j'aurai le temps.",
+     "v": "a",
+     "cadre": "large"
+    },
+    {
+     "dit": "Quand j'aurai le temps, c'est pas une heure.",
+     "v": "n",
+     "mot": "*Pas* une heure",
+     "sur": "pas une heure",
+     "impact": true
+    },
+    {
+     "dit": "Regarde ta soirée. Dix-neuf heures, tu rentres. Tu te dis : je me pose cinq minutes.",
+     "v": "s",
+     "img": "s05",
+     "cam": [
+      1.0,
+      1.14
+     ],
+     "heure": "19:00",
+     "sur": "Dix-neuf"
+    },
+    {
+     "dit": "Vingt et une heures, t'as toujours le téléphone dans la main.",
+     "v": "s",
+     "img": "s05",
+     "cam": [
+      1.5,
+      1.7
+     ],
+     "foc": [
+      0.67,
+      0.28
+     ],
+     "heure": "21:00"
+    },
+    {
+     "dit": "Vingt-trois heures quarante-sept, encore une dernière vidéo.",
+     "v": "s",
+     "img": "s06",
+     "cam": [
+      1.05,
+      1.25
+     ],
+     "foc": [
+      0.7,
+      0.5
+     ],
+     "heure": "23:47",
+     "impact": true
+    },
+    {
+     "dit": "Et t'as jamais décidé de pas le faire. C'est ça qui est fou. T'as juste jamais décidé quand tu le ferais.",
+     "v": "a",
+     "cadre": "serre",
+     "texte": [
+      "Décide *quand*"
+     ],
+     "sur": "décidé quand"
+    },
+    {
+     "dit": "L'envie, c'est comme la météo. Des fois il fait beau, des fois non. Tu construis pas une maison qui tient debout seulement quand il fait beau.",
+     "v": "s",
+     "img": "s03",
+     "cam": [
+      1.25,
+      1.05
+     ]
+    },
+    {
+     "dit": "La solution, elle tient en une phrase. Tu écris : après tel moment, je fais tel truc, à tel endroit.",
+     "v": "b",
+     "cote": "g",
+     "lignes": [
+      [
+       "Après…",
+       "après"
+      ],
+      [
+       "je fais…",
+       "je fais"
+      ],
+      [
+       "à tel endroit",
+       "à tel"
+      ]
+     ]
+    },
+    {
+     "dit": "En deux mille six, deux chercheurs, Gollwitzer et Sheeran, ont rassemblé quatre-vingt-quatorze études là-dessus.",
+     "v": "n",
+     "compte": [
+      0,
+      94
+     ],
+     "sous": "études",
+     "sur": "quatre-vingt-quatorze",
+     "source": "Gollwitzer et Sheeran, 2006"
+    },
+    {
+     "dit": "Résultat : décider à l'avance quand, où et comment, ça aide vraiment à atteindre son objectif. Plus que d'avoir juste l'intention.",
+     "v": "n",
+     "barres": [
+      [
+       "Juste l'intention",
+       0.42
+      ],
+      [
+       "Quand, où, comment",
+       0.78
+      ]
+     ],
+     "source": "Gollwitzer et Sheeran, 2006. Schéma illustratif, effet moyen à fort (d = 0,65)"
+    },
+    {
+     "dit": "Alors ta phrase, fais-la maintenant, dans ta tête.",
+     "v": "b",
+     "cadre": "serre"
+    },
+    {
+     "dit": "Après mon café, je fais dix pompes dans la cuisine.",
+     "v": "s",
+     "img": "s07",
+     "cam": [
+      1.0,
+      1.14
+     ],
+     "texte": [
+      "Après mon *café*"
+     ]
+    },
+    {
+     "dit": "Après ma douche, je lis une page sur mon lit.",
+     "v": "s",
+     "img": "s19",
+     "cam": [
+      1.05,
+      1.18
+     ],
+     "texte": [
+      "Après ma *douche*"
+     ]
+    },
+    {
+     "dit": "T'as remarqué ? On a accroché l'habitude à un truc que tu fais déjà. Le café, tu l'oublies pas. C'est lui, ton rappel.",
+     "v": "b",
+     "cote": "c"
+    },
+    {
+     "dit": "Et si ton moment saute ? Un matin, t'es en retard, y'a pas de café. Il te faut une roue de secours.",
+     "v": "a",
+     "cadre": "serre",
+     "texte": [
+      "Roue de *secours*"
+     ],
+     "sur": "roue de secours"
+    },
+    {
+     "dit": "Une deuxième phrase, une seule : si j'ai raté le matin, je le fais juste avant de me brosser les dents.",
+     "v": "n",
+     "lignes2": [
+      [
+       "Le matin",
+       "Après mon café",
+       "Une deuxième"
+      ],
+      [
+       "Sinon le soir",
+       "Avant les dents",
+       "juste avant"
+      ]
+     ]
+    },
+    {
+     "dit": "Une roue de secours. Pas quatre. Sinon, tu vas négocier avec toi-même toute la journée.",
+     "v": "a",
+     "cadre": "large"
+    }
+   ],
+   "num": 2
+  },
+  {
+   "nom": "e3",
+   "titre": "Foutu pour foutu",
+   "plans": [
+    {
+     "dit": "Troisième erreur. Foutu pour foutu.",
+     "v": "chap"
+    },
+    {
+     "dit": "Celle dont je te parlais au début. La plus chère.",
+     "v": "a",
+     "cadre": "serre"
+    },
+    {
+     "dit": "Ça fait neuf jours que tu tiens. Neuf. Ça faisait longtemps.",
+     "v": "n",
+     "jours": {
+      "n": 14,
+      "ok": 9
+     },
+     "sur": "neuf"
+    },
+    {
+     "dit": "Et le dixième jour, tu rates.",
+     "v": "n",
+     "jours": {
+      "n": 14,
+      "ok": 9,
+      "rate": 1,
+      "fixe": true
+     },
+     "sur": "tu rates",
+     "impact": true,
+     "musique": 0
+    },
+    {
+     "dit": "T'étais malade, t'étais crevé, t'as oublié, peu importe. Maintenant écoute bien la petite voix qui arrive.",
+     "v": "s",
+     "img": "s08",
+     "cam": [
+      1.0,
+      1.15
+     ],
+     "musique": 0
+    },
+    {
+     "dit": "C'est mort, j'ai cassé ma série. Foutu pour foutu, je reprendrai lundi.",
+     "v": "s",
+     "img": "s08",
+     "cam": [
+      1.4,
+      1.6
+     ],
+     "foc": [
+      0.55,
+      0.4
+     ],
+     "texte": [
+      "Foutu pour",
+      "*foutu*"
+     ],
+     "sur": "Foutu pour foutu",
+     "musique": 0
+    },
+    {
+     "dit": "Cette phrase, elle a été étudiée en laboratoire.",
+     "v": "a",
+     "cadre": "large",
+     "musique": 0.7
+    },
+    {
+     "dit": "En mille neuf cent soixante-quinze, des chercheurs font goûter des glaces à des gens. À certains, ils donnent d'abord un milkshake.",
+     "v": "s",
+     "img": "s09",
+     "cam": [
+      1.0,
+      1.15
+     ],
+     "source": "Herman et Mack, 1975"
+    },
+    {
+     "dit": "Logiquement, si t'as déjà bu un milkshake, tu manges moins de glace après. Et chez ceux qui se surveillaient pas, c'est ce qui se passe.",
+     "v": "n",
+     "barres": [
+      [
+       "Sans milkshake",
+       0.7
+      ],
+      [
+       "Avec milkshake",
+       0.42
+      ]
+     ],
+     "titre": "Ceux qui ne se surveillent pas",
+     "source": "Herman et Mack, 1975. Schéma illustratif"
+    },
+    {
+     "dit": "Mais ceux qui étaient en train de se priver, eux, ils en mangent plus. Pas moins. Plus.",
+     "v": "n",
+     "barres": [
+      [
+       "Sans milkshake",
+       0.4
+      ],
+      [
+       "Avec milkshake",
+       0.74
+      ]
+     ],
+     "titre": "Ceux qui se privent",
+     "rouge": 1,
+     "source": "Herman et Mack, 1975. Schéma illustratif",
+     "impact": true
+    },
+    {
+     "dit": "Le milkshake avait cassé la règle. Alors il y avait plus de règle du tout.",
+     "v": "s",
+     "img": "s09",
+     "cam": [
+      1.5,
+      1.7
+     ],
+     "foc": [
+      0.4,
+      0.6
+     ],
+     "source": "Herman et Mack, 1975"
+    },
+    {
+     "dit": "Et toi, tu fais pareil avec ta semaine. T'as raté mercredi, alors tu jettes jeudi, vendredi, samedi, dimanche. Un raté, cinq jours perdus.",
+     "v": "n",
+     "semaine": [
+      "jeudi",
+      "vendredi",
+      "samedi",
+      "dimanche"
+     ],
+     "impactSur": "cinq jours"
+    },
+    {
+     "dit": "Alors que ce raté, tout seul, il pèse presque rien.",
+     "v": "b",
+     "cadre": "serre"
+    },
+    {
+     "dit": "En deux mille dix, à Londres, Phillippa Lally et son équipe ont suivi quatre-vingt-seize personnes qui installaient une habitude.",
+     "v": "n",
+     "compte": [
+      0,
+      96
+     ],
+     "sous": "personnes suivies",
+     "sur": "quatre-vingt-seize",
+     "source": "Lally et al., 2010, University College London"
+    },
+    {
+     "dit": "Rater une seule fois, ça n'a pas vraiment freiné l'habitude. Par contre, ceux qui étaient très irréguliers, eux, n'y arrivaient pas.",
+     "v": "n",
+     "courbe": true,
+     "source": "Lally et al., 2010. Courbe illustrative"
+    },
+    {
+     "dit": "Donc la règle, elle est simple. Un raté, jamais deux.",
+     "v": "a",
+     "cadre": "serre",
+     "texte": [
+      "Un raté",
+      "*jamais deux*"
+     ],
+     "sur": "un raté",
+     "impact": true,
+     "musique": 1
+    },
+    {
+     "dit": "Le premier, c'est un accident. Le deuxième, c'est le début d'une nouvelle habitude : celle de pas le faire.",
+     "v": "b",
+     "cote": "c"
+    },
+    {
+     "dit": "Et le lendemain, tu reviens en tout petit. T'as pas besoin de rattraper. T'as besoin de revenir.",
+     "v": "s",
+     "img": "s10",
+     "cam": [
+      1.0,
+      1.18
+     ],
+     "foc": [
+      0.6,
+      0.4
+     ],
+     "texte": [
+      "Reviens"
+     ],
+     "sur": "de revenir"
+    }
+   ],
+   "num": 3
+  },
+  {
+   "nom": "e4",
+   "titre": "Tu comptes de tête",
+   "plans": [
+    {
+     "dit": "Quatrième erreur. Tu comptes de tête.",
+     "v": "chap"
+    },
+    {
+     "dit": "Au bout de trois semaines, je te demande : ça se passe comment ? Et tu me dis : bof, j'ai l'impression que j'avance pas.",
+     "v": "b",
+     "cote": "c"
+    },
+    {
+     "dit": "L'impression.",
+     "v": "a",
+     "cadre": "serre",
+     "texte": [
+      "L'*impression*"
+     ],
+     "impact": true
+    },
+    {
+     "dit": "T'as raté deux jours sur vingt et un, et t'as l'impression d'avoir tout raté. Parce que les ratés, tu les rumines. Les jours tenus, tu les oublies.",
+     "v": "s",
+     "img": "s16",
+     "cam": [
+      1.3,
+      1.1
+     ]
+    },
+    {
+     "dit": "Regarde la même histoire, mais dessinée.",
+     "v": "a",
+     "cadre": "large"
+    },
+    {
+     "dit": "Dix-neuf jours tenus. Deux ratés. C'est l'histoire de quelqu'un qui avance pas, ça ?",
+     "v": "n",
+     "jours": {
+      "n": 21,
+      "ok": 21,
+      "rates": [
+       8,
+       15
+      ]
+     },
+     "sur": "Dix-neuf"
+    },
+    {
+     "dit": "Et ça aussi, ça a été mesuré. Cent trente-huit études, presque vingt mille personnes.",
+     "v": "n",
+     "compte": [
+      0,
+      138
+     ],
+     "sous": "études",
+     "sur": "Cent trente-huit",
+     "source": "Harkin et al., 2016"
+    },
+    {
+     "dit": "Suivre ses progrès, ça aide à atteindre son objectif. Et ça aide encore plus quand c'est noté, noir sur blanc.",
+     "v": "s",
+     "img": "s14",
+     "cam": [
+      1.25,
+      1.08
+     ],
+     "foc": [
+      0.5,
+      0.3
+     ],
+     "texte": [
+      "Note-le"
+     ],
+     "sur": "noté",
+     "source": "Harkin et al., 2016"
+    },
+    {
+     "dit": "Donc tu notes. Un calendrier sur le frigo, une croix dessus, ça marche très bien.",
+     "v": "s",
+     "img": "s11",
+     "cam": [
+      1.0,
+      1.18
+     ],
+     "foc": [
+      0.3,
+      0.45
+     ]
+    },
+    {
+     "dit": "Nous, on a fait une app pour ça. Chaque jour tenu fait monter ta pile de pierres. Et quand tu rates, aucune pierre tombe.",
+     "v": "n",
+     "app": true
+    },
+    {
+     "dit": "Mais papier ou téléphone, c'est pareil. Ce que je veux, c'est que tu regardes les faits. Pas ton impression.",
+     "v": "a",
+     "cadre": "serre",
+     "texte": [
+      "Les *faits*"
+     ],
+     "sur": "les faits"
+    },
+    {
+     "dit": "Et en notant, tu vas découvrir un truc. Ton jour fragile. Chez certains, c'est le mercredi. Chez d'autres, c'est le dimanche soir.",
+     "v": "n",
+     "fragile": true,
+     "sur": "le mercredi"
+    },
+    {
+     "dit": "Si tu rates trois fois le même jour, le problème c'est peut-être pas toi. C'est ton planning.",
+     "v": "b",
+     "cote": "c"
+    },
+    {
+     "dit": "Alors ce jour-là, tu prévois la version minuscule d'avance. Ton jour fragile, tu le subis plus. Tu l'as prévu.",
+     "v": "s",
+     "img": "s04",
+     "cam": [
+      1.05,
+      1.2
+     ],
+     "texte": [
+      "C'est *prévu*"
+     ],
+     "sur": "tu prévois"
+    }
+   ],
+   "num": 4
+  },
+  {
+   "nom": "e5",
+   "titre": "Ta maison joue contre toi",
+   "plans": [
+    {
+     "dit": "Cinquième et dernière erreur. Ta maison joue contre toi.",
+     "v": "chap"
+    },
+    {
+     "dit": "Tu comptes sur ta volonté, et tu laisses ta maison jouer contre toi.",
+     "v": "a",
+     "cadre": "large"
+    },
+    {
+     "dit": "Le téléphone est sur la table de nuit. Le paquet de gâteaux est ouvert, juste à côté.",
+     "v": "s",
+     "img": "s12",
+     "cam": [
+      1.0,
+      1.3
+     ],
+     "foc": [
+      0.75,
+      0.7
+     ]
+    },
+    {
+     "dit": "Et tes baskets, elles sont où ? Dans un carton, au fond du placard.",
+     "v": "b",
+     "cote": "c"
+    },
+    {
+     "dit": "Donc à chaque fois, le truc bien te demande un effort. Et le truc nul te demande rien.",
+     "v": "n",
+     "duo2": [
+      [
+       "Le truc bien",
+       "4 étapes"
+      ],
+      [
+       "Le truc nul",
+       "0 étape"
+      ]
+     ]
+    },
+    {
+     "dit": "Et tu t'étonnes de perdre ?",
+     "v": "a",
+     "cadre": "serre"
+    },
+    {
+     "dit": "Arrête de te battre. Change le terrain.",
+     "v": "n",
+     "mot": "Change le *terrain*",
+     "sur": "Change",
+     "impact": true
+    },
+    {
+     "dit": "Ce soir, tu déplaces trois objets. Le téléphone, il dort dans la cuisine.",
+     "v": "s",
+     "img": "s17",
+     "cam": [
+      1.08,
+      1.0
+     ],
+     "foc": [
+      0.4,
+      0.45
+     ],
+     "texte": [
+      "1. Le téléphone"
+     ],
+     "sur": "Le téléphone"
+    },
+    {
+     "dit": "Les baskets, elles dorment devant la porte.",
+     "v": "s",
+     "img": "s13",
+     "cam": [
+      1.05,
+      1.2
+     ],
+     "foc": [
+      0.25,
+      0.7
+     ],
+     "texte": [
+      "2. Les baskets"
+     ]
+    },
+    {
+     "dit": "Le livre, il dort sur l'oreiller.",
+     "v": "s",
+     "img": "s19",
+     "cam": [
+      1.0,
+      1.15
+     ],
+     "texte": [
+      "3. Le livre"
+     ]
+    },
+    {
+     "dit": "Tu veux faire un truc ? Enlève des étapes. Tu veux arrêter un truc ? Rajoutes-en.",
+     "v": "b",
+     "cote": "g",
+     "lignes": [
+      [
+       "Faire : *enlève*",
+       "Enlève"
+      ],
+      [
+       "Arrêter : *rajoute*",
+       "Rajoutes"
+      ]
+     ]
+    },
+    {
+     "dit": "Si tu dois te lever pour attraper ton téléphone, des fois, ça suffit pour te demander ce que t'allais y faire.",
+     "v": "s",
+     "img": "s17",
+     "cam": [
+      1.3,
+      1.5
+     ],
+     "foc": [
+      0.3,
+      0.8
+     ]
+    },
+    {
+     "dit": "Et le terrain, c'est aussi les gens. Dis à une seule personne ce que tu fais, et à quelle heure.",
+     "v": "a",
+     "cadre": "large"
+    },
+    {
+     "dit": "Pas ton grand rêve. Juste ton rendez-vous. Demain, sept heures, je marche cinq minutes. Demande-moi si je l'ai fait.",
+     "v": "n",
+     "message": [
+      "Demain, 7 h, je marche 5 minutes.",
+      "Demande-moi si je l'ai fait."
+     ],
+     "sur": "Demain"
+    },
+    {
+     "dit": "C'est gratuit. Et c'est pas facile de mentir à quelqu'un qui te pose la question.",
+     "v": "b",
+     "cadre": "serre"
+    }
+   ],
+   "num": 5
+  },
+  {
+   "nom": "plan",
+   "titre": "Le plan, sur une feuille",
+   "plans": [
+    {
+     "dit": "Bon. Maintenant, la feuille. Mets pause si t'as besoin, et prends de quoi écrire.",
+     "v": "s",
+     "img": "s14",
+     "cam": [
+      1.0,
+      1.12
+     ],
+     "foc": [
+      0.5,
+      0.32
+     ]
+    },
+    {
+     "dit": "Ligne un : mon habitude. Une seule. En version minuscule.",
+     "v": "n",
+     "feuille": 1
+    },
+    {
+     "dit": "Ligne deux : après quoi, et où. Après mon café, dans la cuisine.",
+     "v": "n",
+     "feuille": 2
+    },
+    {
+     "dit": "Ligne trois : ma version mauvais jour. Ce que je fais quand tout va mal. Deux pompes. Une phrase. Une minute.",
+     "v": "n",
+     "feuille": 3
+    },
+    {
+     "dit": "Ligne quatre : où je note mes jours.",
+     "v": "n",
+     "feuille": 4
+    },
+    {
+     "dit": "Ligne cinq : l'objet que je déplace ce soir.",
+     "v": "n",
+     "feuille": 5
+    },
+    {
+     "dit": "Un exemple. Mon habitude : dix pompes. Après mon café, dans la cuisine. Mauvais jour : deux pompes. Je note sur le frigo. Et ce soir, je pose mon tapis à côté de la cafetière.",
+     "v": "n",
+     "feuille": 6
+    },
+    {
+     "dit": "Cinq lignes. Trois minutes. C'est tout.",
+     "v": "b",
+     "cadre": "serre"
+    },
+    {
+     "dit": "C'est pas impressionnant. Tu peux pas le poster. Personne va t'applaudir.",
+     "v": "s",
+     "img": "s04",
+     "cam": [
+      1.4,
+      1.2
+     ]
+    },
+    {
+     "dit": "Mais dans un mois, pendant que les autres racontent ce qu'ils voulaient faire, toi, tu l'auras fait trente fois. Peut-être vingt-sept. Et vingt-sept, c'est énorme.",
+     "v": "s",
+     "img": "s15",
+     "cam": [
+      1.0,
+      1.18
+     ],
+     "texte": [
+      "27 fois"
+     ],
+     "sur": "Et vingt-sept",
+     "impact": true
+    }
+   ]
+  },
+  {
+   "nom": "fin",
+   "titre": null,
+   "plans": [
+    {
+     "dit": "Une dernière chose. Combien de temps avant que ça devienne automatique ?",
+     "v": "a",
+     "cadre": "large"
+    },
+    {
+     "dit": "Dans l'étude de Londres, soixante-six jours en moyenne. Mais selon les gens, ça allait de dix-huit à deux cent cinquante-quatre jours.",
+     "v": "n",
+     "compte": [
+      0,
+      66
+     ],
+     "sous": "jours en moyenne, de 18 à 254",
+     "sur": "soixante-six",
+     "source": "Lally et al., 2010"
+    },
+    {
+     "dit": "Donc si au bout de trois semaines c'est encore dur, t'es pas cassé. T'es juste au milieu.",
+     "v": "s",
+     "img": "s15",
+     "cam": [
+      1.25,
+      1.05
+     ]
+    },
+    {
+     "dit": "Nous, on s'y colle aussi : une vidéo courte par jour, pendant trois cent soixante-cinq jours. Tu peux compter les tiens en même temps.",
+     "v": "n",
+     "annee": true,
+     "sur": "trois cent"
+    },
+    {
+     "dit": "L'app est dans la description, et tu peux commencer gratuitement.",
+     "v": "n",
+     "app": true
+    },
+    {
+     "dit": "Et dis-moi en commentaire : sur les cinq, c'est laquelle, ton erreur ?",
+     "v": "b",
+     "cote": "g",
+     "grand": "?",
+     "sous": "ton erreur",
+     "sur": "laquelle"
+    },
+    {
+     "dit": "Allez. Et si t'as raté aujourd'hui, c'est pas grave. Jamais deux.",
+     "v": "b",
+     "cadre": "serre",
+     "texte": [
+      "*Jamais deux*"
+     ],
+     "sur": "Jamais deux",
+     "impact": true,
+     "final": true
+    }
+   ]
+  }
+ ]
+}

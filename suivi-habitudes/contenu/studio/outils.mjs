@@ -28,3 +28,17 @@ export async function voix(dir, texte, nom = "Charon") {
   }
   return [wav, lire(mots)];
 }
+
+export const net = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+/** Cale un script sur sa transcription : temps de début et de fin de chaque mot, puis de chaque lettre. */
+export function caler(dits, words) {
+  // Alignement mot à mot du script sur la transcription : un nombre écrit en chiffres ou un mot mal entendu ne décale pas la suite.
+  const ent = words.map((w) => ({ n: net(w.word), a: w.start, b: w.end })).filter((w) => w.n);
+  const M = Array.from({ length: dits.length + 1 }, () => new Uint16Array(ent.length + 1));
+  for (let i = dits.length - 1; i >= 0; i--) for (let j = ent.length - 1; j >= 0; j--) M[i][j] = dits[i] === ent[j].n ? M[i + 1][j + 1] + 1 : Math.max(M[i + 1][j], M[i][j + 1]);
+  const tps = Array(dits.length); for (let i = 0, j = 0; i < dits.length && j < ent.length; ) if (dits[i] === ent[j].n && M[i][j] === M[i + 1][j + 1] + 1) tps[i++] = ent[j++]; else if (M[i + 1][j] >= M[i][j + 1]) i++; else j++;
+  console.log(`${tps.filter(Boolean).length}/${dits.length} mots calés sur la voix`);
+  for (let i = 0; i < dits.length; i++) if (!tps[i]) { let k = i; while (k < dits.length && !tps[k]) k++; const a = i ? tps[i - 1].b : ent[0].a, b = k < dits.length ? tps[k].a : ent.at(-1).b, tot = dits.slice(i, k).join("").length; let c = 0; for (let m = i; m < k; m++) { const l = dits[m].length; tps[m] = { a: a + ((b - a) * c) / tot, b: a + ((b - a) * (c + l)) / tot }; c += l; } }
+  const lettres = dits.flatMap((m, i) => Array.from(m, (_, k) => tps[i].a + ((tps[i].b - tps[i].a) * k) / m.length));
+  return { tps, lettres };
+}

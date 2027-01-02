@@ -34,7 +34,16 @@ Un grand frère exigeant mais bienveillant. On tutoie, « t'as raté » plutôt 
 - **Son :** pulsation sombre à 96 bpm, impact à chaque révélation, souffle avant chaque changement de lumière. La musique **se coupe** au moment du raté. Tout est créé par le studio : aucun droit, aucun crédit à ajouter.
 - **Voix :** Charon en attendant le choix définitif, environ 180 mots par minute. Mets `voix.wav` dans le dossier du jour pour la remplacer par la tienne.
 - **Fin :** l'app, THE ORIGINAL **SPARTA**, puis l'appel à l'action.
-- **Avatar :** prévu, pas encore branché.
+- **Avatar :** réservé aux vidéos longues YouTube pour l'instant.
+
+## La vidéo longue YouTube (1920 × 1080, 7 à 10 min, 3 par semaine)
+- **L'avatar joue deux rôles.** En sweat noir, face caméra, il explique. En tee-shirt gris, dans un décor, il joue « toi » en train de faire l'erreur, puis de la corriger.
+- **Personnage :** dessin 3D stylisé, jamais réaliste. Cheveux « textured flow », barbe courte. Deux poses : ferme (`a`) et ouverte, mains levées (`b`), celle des phrases bienveillantes.
+- **Lèvres :** 5 positions de bouche, calées sur la voix par le studio. Aucun service d'avatar payant.
+- **Rythme :** une image nouvelle toutes les 2 à 4 s (scène, recadrage, chiffre, schéma). Une pierre de plus à chaque partie.
+- **Structure :** accroche, promesse, parties numérotées (erreur, histoire, conseil), plan à recopier, question en commentaire. Entre 1 500 et 1 900 mots.
+- **Études :** auteur et année à l'écran. Un graphique sans les vraies données porte la mention « schéma illustratif ».
+- **Fabrication :** `contenu/youtube/yNNN/script.json` et ses images dans `scenes/`, puis `node contenu/studio/youtube.mjs N`. Il sort la vidéo, la miniature, les sous-titres et les chapitres.
 
 ## Le carrousel (1080 × 1350, 7 slides)
 Une pierre de plus à chaque glissement. Accroche, 5 slides utiles (une idée chacune), puis l'action à faire.
