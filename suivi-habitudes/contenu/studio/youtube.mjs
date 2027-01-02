@@ -67,7 +67,7 @@ try {
   } else {
     const L = 4, part = Math.ceil(tot / L);
     const images = Promise.all(Array.from({ length: L }, async (_, k) => {
-      const p = await page(), f = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-maxrate", "12M", "-bufsize", "20M", "-pix_fmt", "yuv420p", "-threads", "1", join(tmp, `p${k}.mp4`)], { stdio: ["pipe", "inherit", "inherit"] });
+      const p = await page(), f = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p", "-threads", "1", join(tmp, `p${k}.mp4`)], { stdio: ["pipe", "inherit", "inherit"] });
       for (let i = k * part; i < Math.min(tot, (k + 1) * part); i++) { if (!f.stdin.write(await prise(p, i / FPS))) await new Promise((r) => f.stdin.once("drain", r)); if (!k && i % 500 === 0) console.log(`images ${Math.round((100 * i) / part)} %`); }
       f.stdin.end(); await new Promise((ok, no) => f.on("close", (c) => (c ? no(Error("images")) : ok())));
     }));
